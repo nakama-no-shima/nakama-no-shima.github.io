@@ -40,6 +40,7 @@ function tanken(){if(lock||mode!=='home')return;mode='tanken';document.body.clas
 // 目線の切りかえ：島・家の中・屋上・友達の島で、キャラの目から見る
 let meOn=false,meCan=false;Scene.hook.me=()=>{const c=['tanken','ie','oku','visit'].includes(mode);if(c!==meCan){meCan=c;document.body.classList.toggle('mesel',c)}return c&&meOn};
 Scene.hook.mesen=on=>{document.body.classList.toggle('me',on);$('mebtn').setAttribute('aria-pressed',on);$('metx').textContent=on?'はなれて 見る':'キャラの目';nub(0,0)};
+Scene.hook.seki=n=>{$('seki').textContent=n;$('seki').hidden=!n};$('seki').onclick=()=>{Oto.play('tap');say('');Scene.seki()};
 $('mebtn').onclick=()=>{meOn=!meOn;Oto.play('tap');say(meOn?'なぞると まわりが 見えるよ<br>左下の まるを うごかすと 歩くよ':'')};
 const nub=(x,y)=>{$('stick').firstChild.style.transform=`translate(${x*34}px,${y*34}px)`;Scene.stick(x,-y)};
 {const el=$('stick');let id=null;const mv=e=>{const b=el.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/40,y=(e.clientY-b.top-b.height/2)/40,n=Math.max(1,Math.hypot(x,y));nub(x/n,y/n)};
