@@ -3,7 +3,7 @@
 const CHU1=(()=>{
 const C=globalThis.Core||require('../core.js'),E=globalThis.EIGO||require('./eigo.js'),K=globalThis.SHAKAI||require('./shakai.js'),S=globalThis.SUGAKU||require('./sugaku.js'),R=globalThis.RIKA||require('./rika.js'),J=globalThis.KOKUGO||require('./kokugo.js');
 // [分野, 名前, 1回に出す数, そのうち復習は何問まで]
-const GROUPS={eng:[['tango','単語',6,4],['bunpo','文法',4,3]],soc:[['chiri','地理',5,3],['rekishi','歴史',5,3]],math:[['keisan','数と式',6,4],['zukei','関数・図形・データ',4,3]],sci:[['shizen','生物・大地',5,3],['butsuri','物質・光や力',5,3]],koku:[['kotoba','言葉と漢字',5,3],['bunpou','文法・古文・読解',5,3]]},
+const GROUPS={eng:[['tango','単語',3,2],['bunpo','文法',2,1]],soc:[['chiri','地理',3,2],['rekishi','歴史',2,1]],math:[['keisan','数と式',3,2],['zukei','関数・図形・データ',2,1]],sci:[['shizen','生物・大地',3,2],['butsuri','物質・光や力',2,1]],koku:[['kotoba','言葉と漢字',3,2],['bunpou','文法・古文・読解',2,1]]},
 NAME={koku:'国語',math:'数学',eng:'英語',sci:'理科',soc:'社会'};
 const UNITS={eng:[...E.tango,...E.bunpo],soc:[...K.chiri,...K.rekishi],math:[...S.keisan,...S.zukei],sci:[...R.shizen,...R.butsuri],koku:[...J.kotoba,...J.bunpou]},N=k=>GROUPS[k].reduce((a,g)=>a+g[2],0);
 const ITEM={};for(const k in UNITS)for(const u of UNITS[k])for(const i of u.items)ITEM[i.id]={...i,k,u};

@@ -54,6 +54,8 @@ function put(m,k,i){if(!LIST[k]?.[i]||!has(m,k,i))return false;if(k==='deco'){co
 function buy(m,k,i){const c=LIST[k]?.[i]?.[1];if(c==null||has(m,k,i)||m.star<c)return false;m.star-=c;m.got.push(k+i);if(!isOn(m,k,i))put(m,k,i);return true}
 // 着てみる・置いてみる ときの見た目（記録は変えない）
 const trial=(m,k,i)=>k==='deco'?{...m.on,deco:[...new Set([...m.on.deco,i])]}:{...m.on,[k]:i};
+// 体験版で見せる物。はじめから持っている物と、決めた物だけ
+const deru=(k,i)=>!root.TAIKEN||LIST[k][i][1]===0||root.TAIKEN.mono.includes(k+i),erabe=k=>!LIST[k]||LIST[k].filter((x,i)=>deru(k,i)).length>1;
 const left=m=>Object.keys(LIST).reduce((n,k)=>n+LIST[k].filter((x,i)=>!has(m,k,i)).length,0);
 // ── しょうたい：見た目だけを短い文字にする。べんきょうの記録は入れない ──
 const KEYS=[...FUKU,...HEYA.filter(k=>k!=='deco')],SEI=['g','b'],HK=['size','roof','wall','win','yard','x0','x1','x2'];
@@ -68,6 +70,6 @@ const fixTomo=l=>(Array.isArray(l)?l:[]).filter(x=>x&&typeof x.n==='string'&&vis
 const addTomo=(l,n,c)=>fixTomo([{n,c},...l.filter(x=>x.n!==n&&x.c!==c)]);
 // 送られた文の中から、行き先の文字だけ取り出す
 const codeOf=t=>/[#&]t=([\w-]+)/.exec(t||'')?.[1]||'';
-const api={NIWA,fixTomo,addTomo,codeOf,LIST,HEAD,FUKU,HEYA,POS,MIH,MI,miList,miName,miCol,newMono,fixMono,has,isOn,put,buy,trial,left,invite,visit};
+const api={NIWA,fixTomo,addTomo,codeOf,LIST,HEAD,FUKU,HEYA,POS,MIH,MI,miList,miName,miCol,newMono,fixMono,has,isOn,put,buy,trial,deru,erabe,left,invite,visit};
 if(typeof module!=='undefined')module.exports=api;else root.Mono=api;
 })(typeof window!=='undefined'?window:globalThis);

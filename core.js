@@ -1,17 +1,18 @@
 // 出題・復習・工事・記録のしくみ。画面のことは知らない
 (root=>{
-const Mono=root.Mono||require('./mono.js'),GR=root.GRADES||require('./grade.js'),SUB=['calc','kanji','story'],G=(s,k)=>GR[s.sub[k]],
+// TK＝体験版の設定（taiken.js）。ふつうの版では無い
+const TK=root.TAIKEN,Mono=root.Mono||require('./mono.js'),GR=root.GRADES||require('./grade.js'),SUB=['calc','kanji','story'],G=(s,k)=>GR[s.sub[k]],
 // 中1の教科と、今日の問題を入れておく所。中1は6教科になるので、どれでも3つ終われば1周
 QK={eng:'e',soc:'s',math:'m',sci:'r',koku:'j'},jobs=s=>[s.sub.calc===2?'kuku':s.sub.calc===7?'eng':'calc','kanji',s.sub.story===7?'soc':'story',...(s.sub.calc===7?['math']:[]),...(s.sub.kanji===7?['koku']:[]),...(s.sub.story===7?['sci']:[])];
-const ORDER=[5,2,3,4,6,7,8,9,1],GAP=[1,7];
+const ORDER=TK?.dan||[5,2,3,4,6,7,8,9,1],GAP=[1,7];
 const p2=n=>String(n).padStart(2,'0');
 const dayKey=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return dayKey(new Date(y,m-1,d+n))};
 // ── 家：1日1つずつ選ぶ。n＝選んだ数、wait＝まだ選んでいない、pick＝今の形、got＝持っているもの、isl＝島の工事、old＝前の版でできていた家（1かべ、2やね、3全部）
-const IE={order:['size','roof','wall','win','yard','extra'],
+const IE={order:TK?['size']:['size','roof','wall','win','yard','extra'],
  head:{size:'家の 大きさ',roof:'やねの かたち',wall:'かべ',win:'まどと ドア',yard:'にわ',extra:'とくべつな へや'},
  name:{size:['小さな 家','よこに 長い家','2かいだて'],roof:['とんがり やね','まるい やね','おくじょう'],wall:['木の かべ','白い かべ','れんが'],win:['まるい まど','大きな まど','お店ふう'],yard:['花だん','はたけ','小さな 池'],
-  x0:['木の上の へや','きのこの へや','ちかの 入り口'],x1:['パンやさん','こうさく室','おんしつ'],x2:['ベランダ','見はり台','すべり台']}},ISL=25,OLD={size:1,wall:1,win:1,roof:2,yard:3};
+  x0:['木の上の へや','きのこの へや','ちかの 入り口'],x1:['パンやさん','こうさく室','おんしつ'],x2:['ベランダ','見はり台','すべり台']}},ISL=TK?0:25,OLD={size:1,wall:1,win:1,roof:2,yard:3};
 const newIe=()=>({n:0,wait:false,pick:{},got:[],isl:0,old:0}),num=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(v)||0));
 // 記録を読むとき：前の版の「工事の回数」から、できている所を引きつぐ。おかしな値は直す
 function fixIe(o,steps){if(!o||typeof o!=='object'||Array.isArray(o))return{...newIe(),old:num(steps,0,3),isl:num(steps-3,0,ISL)};
@@ -29,11 +30,11 @@ function choose(s,i){const k=nextSlot(s);if(!s.ie.wait||!k||![0,1,2].includes(i)
 const owned=(s,k)=>{const q=slotKey(s,k);return[0,1,2].filter(i=>s.ie.got.includes(q+i)).concat(s.ie.old>=(OLD[k]||9)?[3]:[])};
 const change=(s,k,i)=>owned(s,k).includes(i)&&(s.ie.pick[slotKey(s,k)]=i,true);
 // 選ばなかったものを1つずつ。今の家に使えるものが先。ほかの大きさの部屋は、その大きさを持ってから
-function gift(s){const e=s.ie,z=look(s).size,has=[...e.got],cnt=k=>has.filter(g=>g.startsWith(k)).length;
+function gift(s){if(TK)return'';const e=s.ie,z=look(s).size,has=[...e.got],cnt=k=>has.filter(g=>g.startsWith(k)).length;
  const l=['roof','wall','win','yard','x'+z,'size'].filter(k=>IE.name[k]&&cnt(k)<3).sort((a,b)=>cnt(a)-cnt(b));for(const i of[0,1,2])if(i!==z&&has.includes('size'+i)&&cnt('x'+i)<3)l.push('x'+i);
  if(!l.length)return'';const k=l[0],i=[0,1,2].find(i=>!has.includes(k+i));e.got.push(k+i);return k+i}
 const giftName=g=>IE.name[g.slice(0,-1)]?.[+g.slice(-1)]||'';
-const giftLeft=s=>s.ie.got.length<Object.keys(IE.name).length*3;
+const giftLeft=s=>!TK&&s.ie.got.length<Object.keys(IE.name).length*3;
 // g＝最初に選んだ学年。0は、まだ選んでいない。sub＝教科ごとの今のレベル
 // 島の名前。空なら、もとの題名を使う
 const nameFix=t=>typeof t==='string'?[...t.replace(/\s+/g,' ').trim()].slice(0,12).join(''):'';
@@ -56,7 +57,7 @@ function pickKuku(s,day,rnd=Math.random){
  if(!good)for(const x of L)if(!f(x)?.ok.length&&!f(x)?.due)put(...x);
  // ばらばらに出すときも、まだおぼえていないもの、おぼえたもの、今日もうやったものの順。あした復習するものは最後
  const late=x=>f(x)?.due&&!f(x).gap?3:f(x)?.last===day?2:learned(s,...x)?1:0;L.map(x=>[late(x),rnd(),x]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).forEach(x=>put(...x[2]));
- while(out.length<6)put(1+Math.floor(rnd()*9),1+Math.floor(rnd()*9));
+ while(out.length<6)put(ORDER[Math.floor(rnd()*ORDER.length)],1+Math.floor(rnd()*9));
  return out}
 function answerKuku(s,a,b,{ok,hint},day){mark(s.kuku[a+'x'+b]||(s.kuku[a+'x'+b]={ok:[],due:null,gap:0,miss:0}),ok,hint,day)}
 // 復習の決まり：まちがえたら次の日。ヒントなしで合格するまで毎日。合格したら1週間後にもう一度。それもできたら終わり
@@ -105,14 +106,15 @@ const repick=s=>{for(const k of['q','k','c',...Object.values(QK)])if(s.today[k]&
 const weak=(o,skip=()=>false)=>Object.entries(o).filter(([k,f])=>f.miss>0&&(f.due||f.ok.length<2)&&!skip(k)).sort((a,b)=>b[1].miss-a[1].miss).slice(0,5).map(([k,f])=>[k,f.miss]);
 // 記録の控え：縮めて文字にする。とちゅうで切れた文字は、もどすときにはじく
 const pipe=async(d,t)=>new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(t)).arrayBuffer());
-async function pack(s){const b=await pipe(new TextEncoder().encode(JSON.stringify(s)),new CompressionStream('gzip'));let t='';for(const c of b)t+=String.fromCharCode(c);return'SHIMA2.'+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'.'}
+// 体験版は おはなしが少なく、くり返すと進みが先へ行きすぎる。本編で とばさないように、数を合わせる
+async function pack(s){if(TK)s={...s,at:Object.fromEntries(Object.entries(s.at).map(([k,n])=>[k,Math.min(n,TK.story)]))};const b=await pipe(new TextEncoder().encode(JSON.stringify(s)),new CompressionStream('gzip'));let t='';for(const c of b)t+=String.fromCharCode(c);return'SHIMA2.'+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'.'}
 async function unpack(t){try{const m=String(t).replace(/\s/g,'').match(/SHIMA2\.([\w-]+)\./);if(!m)return null;const b=Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),r=parseSave(new TextDecoder().decode(await pipe(b,new DecompressionStream('gzip'))));if(r.bad||!GR[r.save.g])return null;
  const s=r.save,n=newSave();for(const k in n)if(typeof s[k]!==typeof n[k]||Array.isArray(s[k])!==Array.isArray(n[k])||s[k]===null)return null;s.today={day:String(s.today.day||''),done:s.today.done||{},built:!!s.today.built};return s}catch{return null}}
 // 3つ終わるたびに1周。1日に何周でもできる（built は、前の版で1周終わったしるし）
 const roll=(s,day)=>{if(s.today.day!==day||s.today.built)s.today={day,done:{},built:false};return s.today};
-function finishJob(s,job,day){const t=roll(s,day);t.done[job]=true;s.mono.star++;if(!s.days.includes(day))s.days.push(day);if(jobs(s).filter(j=>t.done[j]).length>=3){t.done={};s.steps++;const e=s.ie;if(e.n<6){e.wait=true;return{built:true,pick:true}}const isl=e.isl<ISL;if(isl)e.isl++;return{built:true,isl,gift:gift(s)}}return{built:false}}
+function finishJob(s,job,day){const t=roll(s,day);t.done[job]=true;s.mono.star++;if(!s.days.includes(day))s.days.push(day);if(jobs(s).filter(j=>t.done[j]).length>=3){t.done={};s.steps++;const e=s.ie;if(e.n<IE.order.length){e.wait=true;return{built:true,pick:true}}const isl=e.isl<ISL;if(isl)e.isl++;return{built:true,isl,gift:gift(s)}}return{built:false}}
 const SITES=[['花畑',5],['はし',5],['ツリーハウス',5],['とうだい',5],['つぎの島',5]];
-function site(s){let n=s.ie.isl;if(s.ie.n<6)return{name:'家',at:s.ie.n,need:6};for(const [name,need] of SITES){if(n<need)return{name,at:n,need};n-=need}return{name:'',at:0,need:0}}
+function site(s){let n=s.ie.isl;if(s.ie.n<IE.order.length)return{name:'家',at:s.ie.n,need:IE.order.length};if(TK)return{name:'',at:0,need:0};for(const [name,need] of SITES){if(n<need)return{name,at:n,need};n-=need}return{name:'',at:0,need:0}}
 const T={1:'いんいちが いち,いんにが に,いんさんが さん,いんしが し,いんごが ご,いんろくが ろく,いんしちが しち,いんはちが はち,いんくが く',
 2:'にいちが に,ににんが し,にさんが ろく,にしが はち,にご じゅう,にろく じゅうに,にしち じゅうし,にはち じゅうろく,にく じゅうはち',
 3:'さんいちが さん,さんにが ろく,さざんが く,さんし じゅうに,さんご じゅうご,さぶろく じゅうはち,さんしち にじゅういち,さんぱ にじゅうし,さんく にじゅうしち',
