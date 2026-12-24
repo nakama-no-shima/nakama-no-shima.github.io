@@ -43,6 +43,9 @@ const pad=dot=>os()?'<button id="kbon">キーボードを 出す</button>':`<div
 const padOn=(max,dot)=>{padMax=max;padDot=dot;put('');if(os()){if(document.activeElement!==kb)kb.focus({preventScroll:true});$('kbon').onclick=()=>{kb.blur();kb.focus({preventScroll:true})};return}
  const add=c=>{if(!lock&&job.text.length<max)put(job.text+c)};for(let n=0;n<10;n++)$('n'+n).onclick=()=>add(n);if(dot)$('dot').onclick=()=>{if(!job.text.includes('.'))add('.')};$('del').onclick=()=>{if(!lock)put(job.text.slice(0,-1))}};
 kb.oninput=()=>{if(!job||lock)kb.value=job?.text||'';else put(kb.value)};kb.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('go')?.click()}};
+// パソコンのキーボード：数字ボタンが出ているときは、そのまま打てる。Enterで こたえる、Backspaceで 1つ けす
+document.addEventListener('keydown',e=>{if(!$('pad')||!$('oya').hidden||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;
+ const n=/^(?:Digit|Numpad)(\d)$/.exec(e.code)?.[1]??/^\d$/.exec(e.key)?.[0],b=n!==undefined&&!e.shiftKey?'n'+n:{'.':'dot',Backspace:'del',Enter:'go'}[e.key];if(!b||!$(b))return;e.preventDefault();if(!(e.repeat&&b==='go'))$(b).click()});
 // ボタンをおしても、キーボードは出したままにする
 document.addEventListener('mousedown',e=>{if(document.activeElement===kb&&e.target.closest('button'))e.preventDefault()});
 {const vv=self.visualViewport,f=()=>{const on=document.activeElement===kb&&innerHeight-vv.height>120;document.body.classList.toggle('kbd',on);document.body.style.height=on?vv.height+'px':'';if(on){scrollTo(0,0);$('go')?.scrollIntoView({block:'nearest'})}};if(vv){vv.addEventListener('resize',f);vv.addEventListener('scroll',f);kb.addEventListener('blur',f)}}
