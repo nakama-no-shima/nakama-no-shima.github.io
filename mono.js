@@ -33,12 +33,19 @@ const miCol=(j,i,sei)=>i||j===3?MI[j][i]:MI0[sei][j];
 const fixMi=a=>MI.map((l,j)=>Array.isArray(a)&&Number.isInteger(a[j])&&l[a[j]]?a[j]:0);
 // 2階の部屋（2かいだての家だけ）。持ち物は1階といっしょに使い、置き方は べつべつに残る
 const zeroUp=()=>({wall:0,floor:0,rug:0,bed:0,desk:3,shelf:0,table:0,deco:[],pos:{}});
-const zero=()=>({up:zeroUp(),mi:[0,0,0,0],...Object.fromEntries(Object.keys(LIST).map(k=>[k,k==='deco'?[]:0])),pos:{}});
+// 島の物の場所：t木 b しげみ r岩 h花 dかざり（船はのぞく） g花だん。{番号:[x cm, z cm, 向き0〜7]}。動かしていない物は書かない
+const NIWA=[['t',0,7],['b',0,8],['r',0,5],['h',0,42],['d',1,10],['g',0,5]].flatMap(([k,a,b])=>Array.from({length:b-a},(_,i)=>k+(a+i))).filter(k=>k!=='d6');
+const fixNiwa=o=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k of NIWA){const v=o[k];if(Array.isArray(v)&&v.length===3&&v.every(Number.isInteger)&&Math.abs(v[0])<=900&&Math.abs(v[1])<=900&&v[2]>=0&&v[2]<8)r[k]=[...v]}return r};
+// 1つを6文字に：番号と向き・x・z
+const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',duo=n=>B64[n>>6]+B64[n&63],nuo=(s,i)=>B64.indexOf(s[i])*64+B64.indexOf(s[i+1]);
+const niwaS=o=>Object.entries(fixNiwa(o)).map(([k,[x,z,r]])=>duo(NIWA.indexOf(k)*8+r)+duo(x+900)+duo(z+900)).join('');
+const niwaO=s=>{const r={};if(typeof s==='string')for(let i=0;i+5<s.length&&i<600;i+=6){const n=nuo(s,i);r[NIWA[n>>3]]=[nuo(s,i+2)-900,nuo(s,i+4)-900,n&7]}return fixNiwa(r)};
+const zero=()=>({up:zeroUp(),niwa:{},mi:[0,0,0,0],...Object.fromEntries(Object.keys(LIST).map(k=>[k,k==='deco'?[]:0])),pos:{}});
 const newMono=()=>({star:0,got:[],on:zero()});
 // 前の版で手に入れた服（工事1〜3回）と、それまでのしごとの分のほしを引きつぐ
 const OLD=[['hat1','back1'],['hat2','back2'],['hat3','fuku1','back3']],SET=[{},{hat:1,back:1},{hat:2,back:2},{hat:3,fuku:1,back:3}];
 const has=(m,k,i)=>LIST[k]?.[i]?.[1]===0||m.got.includes(k+i),num=v=>Number.isInteger(v)&&v>0?v:0;
-function fixOn(o,ok,r=zero()){if(o&&typeof o==='object')for(const k in LIST){if(!(k in r))continue;if(k==='deco'){if(Array.isArray(o.deco))r.deco=[...new Set(o.deco)].filter(i=>num(i)&&LIST.deco[i]&&ok(k,i))}else if(num(o[k])&&LIST[k][o[k]]&&ok(k,o[k]))r[k]=o[k]}r.pos=fixPos(o?.pos);if(r.up){r.mi=fixMi(o?.mi);r.up=fixOn(o?.up,ok,zeroUp())}return r}
+function fixOn(o,ok,r=zero()){if(o&&typeof o==='object')for(const k in LIST){if(!(k in r))continue;if(k==='deco'){if(Array.isArray(o.deco))r.deco=[...new Set(o.deco)].filter(i=>num(i)&&LIST.deco[i]&&ok(k,i))}else if(num(o[k])&&LIST[k][o[k]]&&ok(k,o[k]))r[k]=o[k]}r.pos=fixPos(o?.pos);if(r.up){r.mi=fixMi(o?.mi);r.niwa=fixNiwa(o?.niwa);r.up=fixOn(o?.up,ok,zeroUp())}return r}
 function fixMono(o,s={}){if(!o||typeof o!=='object'||Array.isArray(o)){const st=num(Number(s.steps)),m=newMono();m.star=Math.min(30,st*3);m.got=OLD.slice(0,st).flat();m.on=fixOn(SET[s.wear]||{},(k,i)=>has(m,k,i));return m}
  const m=newMono();m.star=Math.min(9999,num(o.star));m.got=[...new Set(Array.isArray(o.got)?o.got:[])].filter(x=>{const q=/^([a-z]+)([1-9]\d*)$/.exec(x);return q&&LIST[q[1]]?.[q[2]]});m.on=fixOn(o.on,(k,i)=>has(m,k,i));return m}
 const isOn=(m,k,i)=>k==='deco'?m.on.deco.includes(i):m.on[k]===i;
@@ -51,16 +58,16 @@ const left=m=>Object.keys(LIST).reduce((n,k)=>n+LIST[k].filter((x,i)=>!has(m,k,i
 // ── しょうたい：見た目だけを短い文字にする。べんきょうの記録は入れない ──
 const KEYS=[...FUKU,...HEYA.filter(k=>k!=='deco')],SEI=['g','b'],HK=['size','roof','wall','win','yard','x0','x1','x2'];
 const UK=HEYA.filter(k=>k!=='deco'),posA=p=>Object.entries(p||{}).map(([k,v])=>[POS.indexOf(k),...v]),posO=a=>Object.fromEntries((Array.isArray(a)?a:[]).filter(Array.isArray).map(([k,...v])=>[POS[k],v]));
-function invite(s,decor=[]){const e=s.ie,d=[1,Math.max(0,SEI.indexOf(s.sei)),KEYS.map(k=>s.mono.on[k]),s.mono.on.deco,HK.map(k=>e.pick[k]??-1),[e.old,e.isl,s.roof|0],s.nm||'',decor,posA(s.mono.on.pos),fixMi(s.mono.on.mi),s.mono.on.up?[UK.map(k=>s.mono.on.up[k]),s.mono.on.up.deco,posA(s.mono.on.up.pos)]:0];
+function invite(s,decor=[]){const e=s.ie,d=[1,Math.max(0,SEI.indexOf(s.sei)),KEYS.map(k=>s.mono.on[k]),s.mono.on.deco,HK.map(k=>e.pick[k]??-1),[e.old,e.isl,s.roof|0],s.nm||'',decor,posA(s.mono.on.pos),fixMi(s.mono.on.mi),s.mono.on.up?[UK.map(k=>s.mono.on.up[k]),s.mono.on.up.deco,posA(s.mono.on.up.pos)]:0,niwaS(s.mono.on.niwa)];
  return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function visit(t){try{if(typeof t!=='string'||t.length>1500)return null;const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(!Array.isArray(d)||d[0]!==1||!SEI[d[1]]||![2,3,4,5,7].every(i=>Array.isArray(d[i])))return null;
- const on=fixOn({...Object.fromEntries(KEYS.map((k,i)=>[k,d[2][i]])),deco:d[3],pos:posO(d[8]),mi:d[9],up:Array.isArray(d[10])&&Array.isArray(d[10][0])?{...Object.fromEntries(UK.map((k,i)=>[k,d[10][0][i]])),deco:d[10][1],pos:posO(d[10][2])}:0},()=>true),pick={};HK.forEach((k,i)=>{if([0,1,2,3].includes(d[4][i]))pick[k]=d[4][i]});
+function visit(t){try{if(typeof t!=='string'||t.length>2400)return null;const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(!Array.isArray(d)||d[0]!==1||!SEI[d[1]]||![2,3,4,5,7].every(i=>Array.isArray(d[i])))return null;
+ const on=fixOn({...Object.fromEntries(KEYS.map((k,i)=>[k,d[2][i]])),deco:d[3],pos:posO(d[8]),mi:d[9],up:Array.isArray(d[10])&&Array.isArray(d[10][0])?{...Object.fromEntries(UK.map((k,i)=>[k,d[10][0][i]])),deco:d[10][1],pos:posO(d[10][2])}:0,niwa:niwaO(d[11])},()=>true),pick={};HK.forEach((k,i)=>{if([0,1,2,3].includes(d[4][i]))pick[k]=d[4][i]});
  return{sei:SEI[d[1]],mono:{star:0,got:[],on},ie:{n:6,wait:false,pick,got:[],isl:Math.min(25,num(d[5][1])),old:Math.min(3,num(d[5][0]))},roof:Math.min(3,num(d[5][2])),nm:typeof d[6]==='string'?d[6]:'',decor:d[7].filter(x=>typeof x==='string'||Number.isInteger(x)).slice(0,60)}}catch{return null}}
 // 友達の島の 行き先。新しい順に8つまで
 const fixTomo=l=>(Array.isArray(l)?l:[]).filter(x=>x&&typeof x.n==='string'&&visit(x.c)).slice(0,8).map(x=>({n:x.n.slice(0,24),c:x.c}));
 const addTomo=(l,n,c)=>fixTomo([{n,c},...l.filter(x=>x.n!==n&&x.c!==c)]);
 // 送られた文の中から、行き先の文字だけ取り出す
 const codeOf=t=>/[#&]t=([\w-]+)/.exec(t||'')?.[1]||'';
-const api={fixTomo,addTomo,codeOf,LIST,HEAD,FUKU,HEYA,POS,MIH,MI,miList,miName,miCol,newMono,fixMono,has,isOn,put,buy,trial,left,invite,visit};
+const api={NIWA,fixTomo,addTomo,codeOf,LIST,HEAD,FUKU,HEYA,POS,MIH,MI,miList,miName,miCol,newMono,fixMono,has,isOn,put,buy,trial,left,invite,visit};
 if(typeof module!=='undefined')module.exports=api;else root.Mono=api;
 })(typeof window!=='undefined'?window:globalThis);

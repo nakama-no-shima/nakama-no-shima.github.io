@@ -74,9 +74,9 @@ function make(S,re,G){
  // 木
  const bark=mats.Bark_NormalTree;bark.color.set('#c9a487');
  const tree=(n,x,z,s,c,r=0,p=S)=>{const g=new T.Group(),lf=leaf(c);parts(n).forEach(o=>{const m=new T.Mesh(o.geometry,/Bark/.test(o.material.name)?bark:/Pine/.test(o.material.name)?Object.assign(leaf(c),{map:mats.Leaves_Pine.map}):lf);m.castShadow=m.receiveShadow=true;g.add(m)});g.position.set(x,h(x,z)-.03,z);g.rotation.y=r;g.scale.setScalar(s);p.add(g);return g};
- tree('CommonTree_1',-5,-3.1,.62,'#5e8f22',.4);tree('CommonTree_2',5.1,-3,.64,'#6c9a26',2);tree('CommonTree_5',-6.6,-.1,.5,'#86a828',1);tree('CommonTree_3',2.9,-6.3,.56,'#4f8426',.2);tree('Pine_1',-2.9,-6.4,.6,'#3f7a35',0);tree('CommonTree_1',6.7,.5,.44,'#8fae2c',3);tree('Pine_5',.2,-7.1,.5,'#3b7238',1.2);
+ const trees=[tree('CommonTree_1',-5,-3.1,.62,'#5e8f22',.4),tree('CommonTree_2',5.1,-3,.64,'#6c9a26',2),tree('CommonTree_5',-6.6,-.1,.5,'#86a828',1),tree('CommonTree_3',2.9,-6.3,.56,'#4f8426',.2),tree('Pine_1',-2.9,-6.4,.6,'#3f7a35',0),tree('CommonTree_1',6.7,.5,.44,'#8fae2c',3),tree('Pine_5',.2,-7.1,.5,'#3b7238',1.2)];
  // しげみ・岩・花
- const put=(n,items,mm,cast=true)=>parts(n).forEach(o=>scatter(S,o.geometry,mm&&mm[o.material.name]||o.material,items.map(i=>({...i,p:[i.p[0],h(i.p[0],i.p[1])+(i.p[2]||0),i.p[1]],r:[0,i.a||0,0]})),cast));
+ const sets=[],put=(n,items,mm,cast=true)=>sets.push({items,ms:parts(n).map(o=>scatter(S,o.geometry,mm&&mm[o.material.name]||o.material,items.map(i=>({...i,p:[i.p[0],h(i.p[0],i.p[1])+(i.p[2]||0),i.p[1]],r:[0,i.a||0,0]})),cast))});
  const bl=leaf('#6f9a24',.02),bl2=leaf('#54852a',.02);[bl,bl2].forEach(m=>{});
  mats.Flowers.alphaTest=mats.Leaves.alphaTest=.4;mats.Flowers.side=mats.Leaves.side=T.DoubleSide;sway(mats.Flowers,.05,2);sway(mats.Leaves,.05,2);
  put('Bush_Common_Flowers',[{p:[-3.6,-4.1],s:.85},{p:[4,-4.4],s:.9,a:1},{p:[6,-1.5],s:.8,a:2},{p:[-6.2,1.7],s:.75,a:4}],{Leaves_NormalTree:bl});
@@ -106,7 +106,7 @@ function make(S,re,G){
  const wood=std('#a87447',{roughness:.85,normalMap:tx(bark.normalMap),normalScale:new T.Vector2(.5,.5)}),dark=std('#6b4327',{roughness:.85,normalMap:wood.normalMap,normalScale:new T.Vector2(.6,.6)});
  const house=House.make(home,{wood,dark,mats,parts});
  const tick=(t,calm)=>{time.value=calm?0:t;house.tick(t,calm);if(!calm){dust.position.y=Math.sin(t*.4)*.25;dust.rotation.y=t*.02}};
- return{home,house,tick,wood,dark,sun,tree,mats,parts,h}}
+ return{trees,sets,home,house,tick,wood,dark,sun,tree,mats,parts,h}}
 // 動かない部品を、材質ごとに1つの形へまとめる（スマホで重くならないように）。動く物は userData.move を付けておく
 const bake=(g,ok=()=>true)=>{g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),lots=new Map();
  (function look(o){for(const c of o.children){if(c.userData.move){if(c.isGroup&&g!==c)bake(c,ok);continue}if(c.isMesh&&!c.isInstancedMesh&&!c.renderOrder&&ok(c.material)){const k=c.material.uuid+c.castShadow;lots.has(k)||lots.set(k,[]);lots.get(k).push(c)}look(c)}})(g);

@@ -64,11 +64,11 @@ function erabu(){const k=Core.nextSlot(save);let c=-1;mode='erabu';lock=true;$('
  $('kime').onclick=async()=>{if(c<0)return;const n=nameOf(k,c);if(!Core.choose(save,c))return;keep();title();setIe();$('main').innerHTML=`<h2>${n}に きまり！</h2>`;say(Core.nextSlot(save)?`${n}が できた！`:'家が かんせい！');Scene.cheer(1.6);await Scene.wait(2400);Scene.focus(false);home(tsugi()?`つぎは「${tsugi()}」を えらべるよ`:'つぎは 島の 工事だよ。家は「もようがえ」で かえられるよ')}}
 // もようがえ：持っているものに変える
 const ROOF=['赤','青','むらさき','みどり'],DOT=['#b5472f','#2f6f94','#6d4a92','#3e7a4e'];
-function moyo(k){if(!k&&mode!=='home')return;const l=Core.look(save),tabs=IE.order.filter(t=>t==='extra'?l.size<3&&l.size>=0&&save.ie.n>5:l[t]>=0);if(!tabs.length)return say('家が できたら かえられるよ');
+function moyo(k){if(!k&&mode!=='home')return;const l=Core.look(save),tabs=IE.order.filter(t=>t==='extra'?l.size<3&&l.size>=0&&save.ie.n>5:l[t]>=0);if(!tabs.length)return niwaru();
  k=k||tabs[0];const enter=mode!=='moyo';mode='moyo';lock=true;$('panel').className='';if(enter)Scene.focus(true);const own=k==='color'?[]:Core.owned(save,k),name={size:'大きさ',roof:'やね',wall:'かべ',win:'まど',yard:'にわ',extra:'へや',color:'やねの色'};
- $('main').innerHTML=`<div class="top"><h2>もようがえ</h2><button id="owari">おわる</button></div><div class="tabs">${[...tabs,...(l.roof>=0?['color']:[])].map(t=>`<button id="t_${t}" aria-pressed="${t===k}">${name[t]}</button>`).join('')}</div>`+(k==='color'?`<div class="pic">${ROOF.map((n,i)=>`<button id="p${i}"><i style="background:${DOT[i]}"></i>${n}</button>`).join('')}</div>`:pics(k,own.includes(3)?[0,1,2,3]:[0,1,2],i=>!own.includes(i)));
+ $('main').innerHTML=`<div class="top"><h2>もようがえ</h2><button id="owari">おわる</button></div><div class="tabs"><button id="t_niwa">木や 花</button>${[...tabs,...(l.roof>=0?['color']:[])].map(t=>`<button id="t_${t}" aria-pressed="${t===k}">${name[t]}</button>`).join('')}</div>`+(k==='color'?`<div class="pic">${ROOF.map((n,i)=>`<button id="p${i}"><i style="background:${DOT[i]}"></i>${n}</button>`).join('')}</div>`:pics(k,own.includes(3)?[0,1,2,3]:[0,1,2],i=>!own.includes(i)));
  mark(l[k]);say(k!=='color'&&own.length<3?'「？」は、しごとを すると もらえるよ':'すきな ものを おしてね');$('owari').onclick=()=>{Scene.focus(false);home('')};
- for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>moyo(b.id.slice(2));
+ for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>b.id==='t_niwa'?(Scene.focus(false),niwaru()):moyo(b.id.slice(2));
  for(const b of document.querySelectorAll('.pic button[id]'))b.onclick=()=>{const i=+b.id[1];if(k==='color')save.roof=i;else if(!Core.change(save,k,i))return;keep();setIe(k==='color'?'roof':k);mark(i);say(k==='color'?ROOF[i]+'の やね':nameOf(k,i));if(k==='size')setTimeout(()=>{if(mode==='moyo'&&$('t_size')?.getAttribute('aria-pressed')==='true'&&!!$('t_extra')!==(Core.look(save).size<3&&save.ie.n>5))moyo('size')},900)}}
 // はじめて開いたときだけ：学年、つぎに男の子・女の子を選ぶ
 function chooseGrade(){mode='sei';title();Scene.pair();const l=Object.keys(GRADES).filter(g=>GRADES[g].sub.calc);$('main').innerHTML=`<h2>なん年生？</h2><div class="row two lvs">${l.map(g=>`<button id="g_${g}">${GRADES[g].name}</button>`).join('')}</div><p class="sub">あとから おうちの人が かえられるよ。</p>`;say('');for(const g of l)$('g_'+g).onclick=()=>{Core.setGrade(save,+g);use(save);keep();home()}}
@@ -261,6 +261,14 @@ function naraberu(){mode='nara';$('panel').className='';const P=heya(),old=[],pu
  $('mawasu').onclick=()=>{if(Scene.spin())put(Scene.placed(),'ki');else say('ここでは まわせないよ。ひろい ところへ うごかしてね')};
  $('modosu').onclick=()=>{if(!old.length)return;P.pos=old.pop();keep();show();bt()};$('hajime').onclick=()=>{put({},'don');show()};
  $('owari').onclick=()=>{Scene.arrange(false);naka('すてきな へやに なったね')}}
+// 島の木・花・かざりを うごかす
+function niwaru(){mode='niwa';lock=true;$('panel').className='';const P=save.mono.on,old=[],put=(p,s)=>{old.push(P.niwa);P.niwa={...p};keep();Oto.play(s);bt()};Scene.niwaru(true);
+ $('main').innerHTML='<div class="top"><h2>島の ならべかえ</h2><button id="owari">おわる</button></div><div class="row"><button id="mawasu">まわす</button><button id="muki">見る むき</button></div><div class="row"><button id="modosu">1つ もどす</button><button id="hajime">はじめから</button></div>';
+ const bt=()=>{$('mawasu').disabled=!Scene.niSel();$('modosu').disabled=!old.length;$('hajime').disabled=!Object.keys(P.niwa).length};bt();say('木や 花を ひっぱると うごくよ<br>じめんを ひっぱると ほかが 見えるよ');
+ Scene.hook.grab=k=>{bt();if(k)Oto.play('tap');say('')};Scene.hook.place=p=>put(p,'don');
+ $('mawasu').onclick=()=>{if(Scene.niSpin())put(Scene.niPos(),'ki')};$('muki').onclick=()=>{Oto.play('tap');Scene.niYaw()};
+ $('modosu').onclick=()=>{if(!old.length)return;P.niwa=old.pop();keep();Scene.setNiwa(P.niwa);bt()};$('hajime').onclick=()=>{put({},'don');Scene.setNiwa({})};
+ $('owari').onclick=()=>{Scene.niwaru(false);home('すてきな 島に なったね')}}
 const shas={};
 function kagu(k='bed'){const enter=mode!=='kagu';mode='kagu';if(enter)say('しごとを 1つ すると ほしが 1こ もらえるよ');
  if(!shas[k])shas[k]=k==='wall'||k==='floor'?Mono.LIST[k].map((x,i)=>Heya.swatch(k,i)):[k==='bed'||k==='desk'?Scene.shots(k,[0])[0]:'',...Scene.shots(k,Mono.LIST[k].map((x,i)=>i).filter(i=>i&&Mono.LIST[k][i][0]!=='なし'))];
@@ -276,14 +284,14 @@ function tomo(){if(mode!=='home')return;mode='tomo';lock=true;title();$('panel')
  save.tomo.forEach((x,i)=>$('f'+i).onclick=()=>iku(x.c))}
 let saki=null;
 function iku(c){const v=Mono.visit(c);if(!v)return false;memo(false,true);hush();Scene.clear();Scene.near(false);mode='visit';lock=true;v.nm=Core.nameFix(v.nm)||'ともだちの島';saki=v;if(save.g){save.tomo=Mono.addTomo(save.tomo,v.nm,c);keep()}title();$('nm').textContent=v.nm;$('lv').textContent='';$('panel').className='';
- if(!save.sei)Scene.setSei(v.sei==='g'?'b':'g');Scene.setGuest({sei:v.sei,on:v.mono.on});Scene.setHouse(Core.look(v));Scene.setBuild(v.ie.isl+3);Scene.setDecor(v.decor.map(Number));Scene.home();Scene.cheer(1.4);tomoSoto(true);return true}
+ if(!save.sei)Scene.setSei(v.sei==='g'?'b':'g');Scene.setGuest({sei:v.sei,on:v.mono.on});Scene.setHouse(Core.look(v));Scene.setBuild(v.ie.isl+3);Scene.setDecor(v.decor.map(Number));Scene.setNiwa(v.mono.on.niwa);Scene.home();Scene.cheer(1.4);tomoSoto(true);return true}
 function tomoSoto(first){if(!first)Scene.goOut();const ok=Core.look(saki).size>=0;$('main').innerHTML=`<h2>${esc(saki.nm)}に きたよ！</h2><div class="row two">${ok?'<button id="v_in">家に 入る</button>':''}<button id="v_end">島へ 帰る</button></div>`;say('じめんを タップすると 歩くよ');if(ok)$('v_in').onclick=tomoNaka;$('v_end').onclick=()=>{saki=null;Scene.setGuest(null);brand();apply();Scene.home();home('おかえり！')}}
 function tomoNaka(uchi){const z=Core.look(saki).size;if(z<0)return;if(uchi!==true){kai=0;Scene.goIn(saki.mono.on,z)}$('main').innerHTML=`<h2>${esc(saki.nm)}の 家の 中</h2><div class="row two">${z===2?`<button id="v_kai">${kai?'1かいへ 下りる':'2かいへ 上がる'}</button>`:''}<button id="v_out">外に 出る</button></div>`;say('');if($('v_kai'))$('v_kai').onclick=()=>Scene.kaidan();$('v_out').onclick=()=>tomoSoto()}
 // リンクを開いて来たとき
 const link=()=>{const c=Mono.codeOf(location.hash);if(!c)return false;history.replaceState(null,'',location.pathname+location.search);return c};
 addEventListener('hashchange',()=>{const c=link();if(c&&mode==='home')iku(c)});
 // ── おうちの人の画面 ──
-const apply=()=>{if(!SEI[save.sei])save.sei='';Scene.setSei(save.sei);Scene.setHero(save.mono.on);setIe();Scene.setBuild(save.ie.isl+3);Scene.setDecor(dans())};
+const apply=()=>{if(!SEI[save.sei])save.sei='';Scene.setSei(save.sei);Scene.setHero(save.mono.on);setIe();Scene.setBuild(save.ie.isl+3);Scene.setDecor(dans());Scene.setNiwa(save.mono.on.niwa)};
 const swap=s=>{const old=JSON.stringify(save);use(s);who.setPrev(old);keep();apply()};
 const enter=s=>{use(s);apply()};
 Oya.hold($('oyabtn'),()=>mode==='home'||(mode!=='load'&&!lock&&say('さきに しごとを おわらせてね'),false),()=>{mode='oya';hush();

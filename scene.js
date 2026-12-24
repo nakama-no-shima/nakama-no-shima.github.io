@@ -7,7 +7,7 @@ let pr=Math.min(devicePixelRatio,2);re.setPixelRatio(pr);re.outputEncoding=T.sRG
 const S=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.2,200);
 
 // ── キャラクター ──
-const me=new T.Group();S.add(me);me.position.set(0,0,1.5);let clips={},cur='',rig=null,sei='',hero=null,H=null,room=false,toDoor=false,pal2=null;
+const me=new T.Group();S.add(me);me.position.set(0,0,1.5);let clips={},cur='',rig=null,sei='',hero=null,H=null,N=null,niwa=null,room=false,toDoor=false,pal2=null;
 // 形は使うときに1人分だけ作る。変えたら前の分は片づける
 function dress(){const k=sei+Mono.FUKU.map(p=>wear[p]|0).join('')+(wear.mi||'');if(!rig||hero?.k===k)return;if(hero){hero.mx.stopAllAction();me.remove(hero.o);hero.o.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose();m.skeleton.dispose()}});hero.tx.forEach(x=>x.dispose());hero=null}
  cur='';if(!sei)return;const c=Chara.make(rig,sei,wear),mx=new T.AnimationMixer(c.o),ac={};for(const n in clips)ac[n]=mx.clipAction(clips[n]);c.o.scale.setScalar(.8);me.add(c.o);hero={k,...c,mx,ac};anim('Idle_A')}
@@ -78,10 +78,16 @@ const sparks=Array.from({length:18},(_,i)=>{const m=new T.Mesh(new T.OctahedronG
 
 // ── 操作とカメラ ──
 let exp=false,off=0,yaw=.3,yawGoal=.3,party=0,down=null,now=0;const clock=new T.Clock(),ray=new T.Raycaster(),flat=new T.Plane(new T.Vector3(0,1,0),0),cv=re.domElement;
-cv.onpointerdown=e=>{if(room&&edit){pick(e);down={ed:H.grab(ray)};cv.setPointerCapture(e.pointerId);hook.grab(down.ed);return}down={x:e.clientX,y:e.clientY,l:e.clientX,m:false};cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!down)return;if(room&&edit){if(down.ed){pick(e);H.drag(ray)}return}if(room){aimIn(e);return}if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)down.m=true;if(down.m)yawGoal-=(e.clientX-down.l)*.008;down.l=e.clientX};
-cv.onpointercancel=()=>down=null;
-cv.onpointerup=e=>{if(room&&edit){if(down?.ed&&H.moved())hook.place(H.pos());down=null;return}if(room){if(down&&!down.m){pick(e);const r=H.touch(ray);if(r===null){const s=!climb&&!H.stairs(ray)&&H.seat(ray);s?suwaru(s):aimIn(e)}}down=null;return}if(down&&!down.m&&!slots.length&&!busy){const b=cv.getBoundingClientRect(),p=new T.Vector3();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(ray.ray.intersectPlane(flat,p)){p.y=0;limit(p);toDoor=Math.abs(p.x)<.75&&p.z<-1.2&&p.z>-5.4;if(toDoor){p.x=0;p.z=-1.1}else if(Math.abs(p.x)<hx()+.25&&p.z<-1.2&&p.z>-5.4)p.z=-1;me.goal=p;hook.walk()}}down=null};
+// 島の ならべかえ：物をひっぱると動き、地面をひっぱると見る所が動く。はしまで持っていくと、その先が見えてくる
+const niDown=e=>{pick(e);const b=cv.getBoundingClientRect(),id=N.grab(ray,cam,(e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2,b.width/b.height);niwa.d={id,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,go:false,e};cv.setPointerCapture(e.pointerId);hook.grab(id)};
+const niSlide=(dx,dz)=>{const c=Math.cos(yawGoal),s=Math.sin(yawGoal),x=niwa.x+dx*c+dz*s,z=niwa.z+dz*c-dx*s,r=Math.hypot(x,z),k=r>6.6?6.6/r:1;niwa.x=x*k;niwa.z=z*k;shot.at=[niwa.x,.4,niwa.z]};
+const niMove=e=>{const d=niwa.d;if(!d)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>7)d.go=true;d.e=e;if(d.go){if(d.id){pick(e);N.drag(ray)}else{const u=2*dist*Math.tan(17*Math.PI/180)/cv.clientHeight;niSlide(-(e.clientX-d.lx)*u,-(e.clientY-d.ly)*u/Math.sin(shot.p))}}d.lx=e.clientX;d.ly=e.clientY};
+const niTick=dt=>{const d=niwa?.d;if(!d?.id||!d.go)return;const b=cv.getBoundingClientRect(),x=d.e.clientX-b.left,y=d.e.clientY-b.top,m=46,sx=x<m?-1:x>b.width-m?1:0,sy=y<m?-1:y>b.height-m?1:0;if(sx||sy){niSlide(sx*dt*3.2,sy*dt*3.2);pick(d.e);N.drag(ray)}};
+const niwaru=on=>{down=null;N.choose();niwa=on?{x:0,z:0,d:null}:null;busy=on;if(on){clear();me.goal=null;me.position.set(0,0,1.5);yawGoal=0;shot={at:[0,.4,0],yaw:0,d:12,w:5.2,p:.92}}else{shot=null;yawGoal=0;yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw))}};
+cv.onpointerdown=e=>{if(niwa)return niDown(e);if(room&&edit){pick(e);down={ed:H.grab(ray)};cv.setPointerCapture(e.pointerId);hook.grab(down.ed);return}down={x:e.clientX,y:e.clientY,l:e.clientX,m:false};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(niwa)return niMove(e);if(!down)return;if(room&&edit){if(down.ed){pick(e);H.drag(ray)}return}if(room){aimIn(e);return}if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)down.m=true;if(down.m)yawGoal-=(e.clientX-down.l)*.008;down.l=e.clientX};
+cv.onpointercancel=()=>{down=null;if(niwa){if(N.moved()&&niwa.d)hook.place(N.pos());niwa.d=null}};
+cv.onpointerup=e=>{if(niwa){const d=niwa.d;niwa.d=null;if(d?.id&&N.moved())hook.place(N.pos());return}if(room&&edit){if(down?.ed&&H.moved())hook.place(H.pos());down=null;return}if(room){if(down&&!down.m){pick(e);const r=H.touch(ray);if(r===null){const s=!climb&&!H.stairs(ray)&&H.seat(ray);s?suwaru(s):aimIn(e)}}down=null;return}if(down&&!down.m&&!slots.length&&!busy){const b=cv.getBoundingClientRect(),p=new T.Vector3();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(ray.ray.intersectPlane(flat,p)){p.y=0;limit(p);toDoor=Math.abs(p.x)<.75&&p.z<-1.2&&p.z>-5.4;if(toDoor){p.x=0;p.z=-1.1}else if(Math.abs(p.x)<hx()+.25&&p.z<-1.2&&p.z>-5.4)p.z=-1;me.goal=p;hook.walk()}}down=null};
 const pick=e=>{const b=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam)};
 // 部屋の中：さわった所・なぞった所へ歩く。家具にはぶつかる
 let toKai=false,climb=null;const ikuKai=()=>{if(climb)return;tatsu();const[x,z]=H.foot();toKai=true;toDoor=false;me.goal=new T.Vector3(x,0,z);hook.walk()};
@@ -131,7 +137,7 @@ function tick(){requestAnimationFrame(tick);const raw=clock.getDelta(),dt=Math.m
   const up=j>.05||p.log.visible;p.a1.rotation.z=up?2.6:.6;p['a-1'].rotation.z=up?-2.6:-.6;p.a1.position.y=p['a-1'].position.y=up?.27:.19;const br=calm?0:Math.sin(t*2.6+p.ph)*.022;p.b.scale.set(1-br*.5,1+br-(j>0&&j<.2?.08:0),1-br*.5)});
  [...W.house.st,...B.st].forEach(p=>{if(p.visible&&p.t!=null){const k=Math.min(1,(t-p.t)/.8);p.scale.setScalar(calm?1:Math.max(.01,1+2.4*(k-1)**3+1.4*(k-1)**2))}});
  sparks.forEach((m,i)=>{const k=(t-pt)/1.1;m.visible=k>=0&&k<1&&!calm;if(m.visible){const a=i*2.4,r=.35+k*1;m.position.set(me.position.x+Math.cos(a+k*2)*r,.3+(i%6)*.22+k*.9,me.position.z+Math.sin(a+k*2)*r);m.scale.setScalar(1.6*(1-k));m.rotation.y=t*6}});
- moveTick(t);W.tick(t,calm);D.tick(t,calm);D.hide(slots.length>0);B.tick(t,calm);
+ moveTick(t);niTick(dt);W.tick(t,calm);D.tick(t,calm);D.hide(slots.length>0);B.tick(t,calm);
  const out=Math.min(1,Math.max(0,(-me.position.x-4.5)/3)),mix=(a,b)=>a+(b-a)*out,sx=shot?shot.at[0]*.85:me.position.x*out;W.sun.target.position.x+=(sx-W.sun.target.position.x)*Math.min(1,dt*3);W.sun.position.x=W.sun.target.position.x-8;
  const nr=slots.length>0,rows=slots.length?Math.max(...slots.map(s=>s[2]))+1:0,f=Math.tan(17*Math.PI/180),hw=nr?(kindNow==='row'?3.2:2.95):exp?2.5:3.5;dist+=((shot?Math.max(shot.d,shot.w/(f*cam.aspect)):Math.max(nr?(rows>2?12.6:11):exp?10:13,hw/(f*cam.aspect)))-dist)*Math.min(1,dt*3);yaw+=(yawGoal-yaw)*Math.min(1,dt*7);
  if(shot)tg.set(...shot.at);else tg.set(nr?0:me.position.x*(exp?1:mix(.35,1)),nr?.5:1.25,nr?1.75:exp?me.position.z:mix(-1,0)+me.position.z*mix(.25,1));look.lerp(tg,Math.min(1,dt*3));const pi=nr?.8:shot?shot.p:.34;tick.p=(tick.p??.34)+(pi-(tick.p??.34))*Math.min(1,dt*3);
@@ -143,7 +149,7 @@ function tick(){requestAnimationFrame(tick);const raw=clock.getDelta(),dt=Math.m
 const files=['nature','anim'],bytes={},total=2301000,ld=new T.GLTFLoader();
 const get=(n,prog)=>new Promise((ok,no)=>ld.load(n+'.glb',ok,e=>{bytes[n]=e.loaded;prog(Math.min(1,Object.values(bytes).reduce((a,b)=>a+b,0)/total))},no));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const load=async prog=>{const [na,an]=await Promise.all(files.map(f=>get(f,prog)));an.animations.forEach(c=>clips[c.name]=Chara.clipFix(c));rig=an.scene;W=World.make(S,re,na.scene);D=Decor.make(S,W);B=Build.make(S,W);H=Heya.make(S);makePals()};
+const load=async prog=>{const [na,an]=await Promise.all(files.map(f=>get(f,prog)));an.animations.forEach(c=>clips[c.name]=Chara.clipFix(c));rig=an.scene;W=World.make(S,re,na.scene);D=Decor.make(S,W);B=Build.make(S,W);H=Heya.make(S);N=Niwa.make(S,W,D);makePals()};
 const start=()=>{dress();size();re.compile(S,cam);tick()};
 const setHero=(on,fx)=>{wear=on;if(fx){puff();party=now+1.3}};
 const setBuild=(n,fresh)=>{D.garden(n-3);B.st.forEach((g,i)=>{const on=i<n-8;if(on&&!g.visible&&fresh)g.t=now;g.visible=on});open=n>=13;stage=n};
@@ -180,5 +186,5 @@ const explore=on=>{exp=on};
 const cheer=s=>{party=now+s};
 // 仲間が丸太をはこぶ。build があれば着いた所で工事が進む
 async function carry(build,n=0){const v=B.view(n);busy=true;clear();yawGoal=0;me.goal=new T.Vector3(1.6,0,.8);cheer(1.2);await wait(1300);if(v){shot=v;yawGoal=v.yaw}for(let i=0;i<6;i++)Oto.play('ki',i,i*.12);const ms=v?v.ms:2700;for(let i=0;i<(ms-1300)/170;i++)setTimeout(()=>Oto.play('ashi',i),900+i*170);pals.forEach((p,i)=>{p.log.visible=true;const a=.25+i/11*2.65;p.goal=v?new T.Vector3(v.go[0]+(i%4-1.5)*.5*(v.go[2]||1),0,v.go[1]+(Math.floor(i/4)-1)*.45):new T.Vector3(Math.cos(a)*2.85,0,-3.1+Math.sin(a)*2.5)});await wait(ms);pals.forEach(p=>p.log.visible=false);Oto.play('don');if(v)for(let i=0;i<4;i++)Oto.play('ton',i,.3+i*.17);if(build)build();cheer(1.5);await wait(v?3200:1700);pals.forEach(p=>p.goal=null);if(v){shot=null;yawGoal=0}busy=false}
-return{setSei,puff:()=>{puff();party=now+1.3},info:()=>re.info.render,hook,load,start,setHero,setBuild,setHouse,setGuest,setRoom,goKai,kaidan:ikuKai,arrange,spin:()=>H.spin(),canSpin:()=>H.canSpin(),placed:()=>H.pos(),goIn,goOut,shots,behind,kao,home,pair,photos,focus,near,setDecor:l=>D.set(l),groups,change,count,clear,cheer,explore,carry,wait};
+return{setNiwa:o=>N.set(o),niwaru,niSpin:()=>N.spin(),niSel:()=>N.sel(),niPos:()=>N.pos(),niYaw:()=>{yawGoal+=Math.PI/2},setSei,puff:()=>{puff();party=now+1.3},info:()=>re.info.render,hook,load,start,setHero,setBuild,setHouse,setGuest,setRoom,goKai,kaidan:ikuKai,arrange,spin:()=>H.spin(),canSpin:()=>H.canSpin(),placed:()=>H.pos(),goIn,goOut,shots,behind,kao,home,pair,photos,focus,near,setDecor:l=>D.set(l),groups,change,count,clear,cheer,explore,carry,wait};
 })();
