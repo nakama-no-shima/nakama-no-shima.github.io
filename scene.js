@@ -108,7 +108,7 @@ const look=new T.Vector3(0,.8,0),v3=new T.Vector3(),tg=new T.Vector3();let dist=
 function tick(){requestAnimationFrame(tick);const raw=clock.getDelta(),dt=Math.min(raw,.05),t=now=clock.elapsedTime,joy=t<party&&!calm;
  cnt++;if(cnt>40&&raw<.3){slow=slow*.96+raw*.04;if(slow>.03&&pr>1&&cnt%60===0){pr=Math.max(1,pr-.35);re.setPixelRatio(pr);size()}}
  if(room)return tickIn(dt,t,joy);
- const mv=me.goal&&walk(me,me.goal,3,dt);if(toDoor&&!mv){toDoor=false;if(Math.hypot(me.position.x,me.position.z+1.1)<.4)setTimeout(hook.door)}pal2?.mx.update(dt);if(pal2){guest.position.y=ground(guest.position.x,guest.position.z);turn(guest,Math.atan2(me.position.x-guest.position.x,me.position.z-guest.position.z),dt*3)}
+ const mv=me.goal&&walk(me,me.goal,3,dt);if(toDoor&&!mv){toDoor=false;if(Math.hypot(me.position.x,me.position.z+1.1)<.4)setTimeout(hook.door)}pal2?.mx.update(dt);if(pal2){guest.position.y=ground(guest.position.x,guest.position.z);turn(guest,shot?yaw:Math.atan2(me.position.x-guest.position.x,me.position.z-guest.position.z),dt*3)}
  if(!mv)turn(me,yaw+off,dt*5);push(me.position);me.position.y=ground(me.position.x,me.position.z);dress();anim(joy?'Jump_Full_Short':mv?'Running_A':'Idle_A');hero?.mx.update(dt);breeze(t,dt,mv);
  pals.forEach((p,i)=>{let g=p.goal;if(!g){const r=.8+.38*Math.sqrt(i),a=i*2.4;g=v3.set(me.position.x+Math.cos(a)*r*1.15,0,me.position.z+.3+Math.sin(a)*r);limit(g)}
   const m=walk(p,g,shot?5.2:p.goal?3.5:2.8,dt);if(!m)turn(p,yaw,dt*5);const w=m&&!calm?Math.sin(t*15+p.ph):0,j=joy?Math.abs(Math.sin(t*8+p.ph)):0;p.position.y=ground(p.position.x,p.position.z)+j*.45;p.b.position.y=Math.abs(w)*.04;p.b.rotation.z=w*.1;p.f1.position.z=.03+w*.07;p['f-1'].position.z=.03-w*.07;
@@ -134,7 +134,7 @@ const setBuild=(n,fresh)=>{D.garden(n-3);B.st.forEach((g,i)=>{const on=i<n-8;if(
 // 家：look の形にする。fresh＝新しくできた所
 const aim=()=>{const f=W.house.frame();shot={at:[.2,Math.max(1.6,f.y-.15),-3.1],yaw:.38,d:Math.max(9,f.r*3.9),w:3.1,p:.2}},setHouse=(l,fresh)=>{W.house.set(l,fresh,now);if(mode==='pick')aim()};let mode='';
 // 選ぶときは、家に近づいて見る
-const focus=on=>{busy=on;mode=on?'pick':'';if(on){clear();yawGoal=.38;aim();me.goal=null;me.position.set(-3.5,0,-.6);pals.forEach((p,i)=>p.goal=new T.Vector3(-4.6+(i%4)*.55,0,.1+Math.floor(i/4)*.5))}else{shot=null;yawGoal=0;me.goal=new T.Vector3(0,0,1.5);pals.forEach(p=>p.goal=null)}};
+const focus=on=>{busy=on;mode=on?'pick':'';if(on){clear();yawGoal=.38;aim();me.goal=null;me.position.set(-2.3,0,.1);pals.forEach((p,i)=>p.goal=new T.Vector3(-3.9+(i%4)*.55,0,.75+Math.floor(i/4)*.5))}else{shot=null;yawGoal=0;me.goal=new T.Vector3(0,0,1.5);pals.forEach(p=>p.goal=null)}};
 // それぞれの形の写真を小さくとる。さいごに back の形へもどす
 function photos(list,back,part){const cv=document.createElement('canvas'),x=cv.getContext('2d'),el=re.domElement,c=cam.clone();cv.width=cv.height=220;const hid=[me,...pals,show].filter(o=>o.visible);hid.forEach(o=>o.visible=false);
  const r=list.map(l=>{W.house.set(l);const f=W.house.frame(part),z=-3.35+(f.z||0),q=f.p||.16,d=f.r*1.27/(Math.tan(17*Math.PI/180)*Math.min(1,cam.aspect));c.position.set(f.x+Math.sin(.42)*Math.cos(q)*d,f.y+Math.sin(q)*d,z+Math.cos(.42)*Math.cos(q)*d);c.lookAt(f.x,f.y,z);c.updateMatrixWorld();re.render(S,c);const s=Math.min(el.width,el.height);x.drawImage(el,(el.width-s)/2,(el.height-s)/2,s,s,0,0,220,220);return cv.toDataURL('image/jpeg',.82)});
@@ -150,9 +150,11 @@ function shots(k,ids){const R=new T.Scene(),c=new T.PerspectiveCamera(24,1,.1,30
 const near=on=>{busy=on;yawGoal=0;me.goal=null;if(on){clear();me.position.set(0,0,1.5);shot={at:[0,.86,1.5],d:5.6,w:1.1,p:.1};pals.forEach((p,i)=>p.goal=new T.Vector3((i%2?1:-1)*(1.7+(i>>1)%3*.6),0,.2-Math.floor(i/6)*.7))}else{off=0;shot=null;pals.forEach(p=>p.goal=null)}};
 // うしろ姿を見せる
 const behind=on=>{off=on?2.6:0};
+// 選ぶ前：女の子と男の子が ならんで待つ
+const pair=()=>{sei='g';wear={};setGuest({sei:'b',on:{}});near(true);me.position.x=-.62;guest.position.set(.62,0,1.5)};
 const home=()=>{busy=false;shot=null;yawGoal=0;me.goal=null;me.position.set(0,0,1.5);pals.forEach(p=>p.goal=null)};
 const cheer=s=>{party=now+s};
 // 仲間が丸太をはこぶ。build があれば着いた所で工事が進む
 async function carry(build,n=0){const v=B.view(n);busy=true;clear();yawGoal=0;me.goal=new T.Vector3(1.6,0,.8);cheer(1.2);await wait(1300);if(v){shot=v;yawGoal=v.yaw}pals.forEach((p,i)=>{p.log.visible=true;const a=.25+i/11*2.65;p.goal=v?new T.Vector3(v.go[0]+(i%4-1.5)*.5*(v.go[2]||1),0,v.go[1]+(Math.floor(i/4)-1)*.45):new T.Vector3(Math.cos(a)*2.85,0,-3.1+Math.sin(a)*2.5)});await wait(v?v.ms:2700);pals.forEach(p=>p.log.visible=false);if(build)build();cheer(1.5);await wait(v?3200:1700);pals.forEach(p=>p.goal=null);if(v){shot=null;yawGoal=0}busy=false}
-return{setSei,puff:()=>{puff();party=now+1.3},info:()=>re.info.render,hook,load,start,setHero,setBuild,setHouse,setGuest,setRoom,goIn,goOut,shots,behind,home,photos,focus,near,setDecor:l=>D.set(l),groups,change,count,clear,cheer,carry,wait};
+return{setSei,puff:()=>{puff();party=now+1.3},info:()=>re.info.render,hook,load,start,setHero,setBuild,setHouse,setGuest,setRoom,goIn,goOut,shots,behind,home,pair,photos,focus,near,setDecor:l=>D.set(l),groups,change,count,clear,cheer,carry,wait};
 })();
