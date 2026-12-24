@@ -33,8 +33,12 @@ function gift(s){const e=s.ie,z=look(s).size,has=[...e.got],cnt=k=>has.filter(g=
 const giftName=g=>IE.name[g.slice(0,-1)]?.[+g.slice(-1)]||'';
 const giftLeft=s=>s.ie.got.length<Object.keys(IE.name).length*3;
 // g＝最初に選んだ学年。0は、まだ選んでいない。sub＝教科ごとの今のレベル
-const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},sei:'',past:{},ie:newIe()});
-function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
+// 島の名前。空なら、もとの題名を使う
+const nameFix=t=>typeof t==='string'?[...t.replace(/\s+/g,' ').trim()].slice(0,12).join(''):'';
+// 打った言葉から出す案。「ゆう」→「ゆうの島」「ゆう」
+const nameIdeas=t=>{const n=[...nameFix(t)].slice(0,10).join('');return!n?[]:/(島|しま)$/.test(n)?[n]:[n+(/の$/.test(n)?'島':'の島'),n]};
+const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},sei:'',nm:'',past:{},ie:newIe()});
+function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.nm=nameFix(o.nm);return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
 const learned=(s,a,b)=>(s.kuku[a+'x'+b]?.ok||[]).length>=2;
 // skip＝おうちの人が「もうできる」にした段
 const danDone=(s,a)=>{if(s.skip[a])return true;for(let b=1;b<=9;b++)if(!learned(s,a,b))return false;return true};
@@ -113,6 +117,6 @@ const T={1:'いんいちが いち,いんにが に,いんさんが さん,い�
 8:'はちいちが はち,はちに じゅうろく,はちさん にじゅうし,はちし さんじゅうに,はちご しじゅう,はちろく しじゅうはち,はちしち ごじゅうろく,はっぱ ろくじゅうし,はっく しちじゅうに',
 9:'くいちが く,くに じゅうはち,くさん にじゅうしち,くし さんじゅうろく,くご しじゅうご,くろく ごじゅうし,くしち ろくじゅうさん,くは しちじゅうに,くく はちじゅういち'};
 const READ={};for(const a in T){READ[a]={};T[a].split(',').forEach((t,i)=>READ[a][i+1]=t)}
-const api={ORDER,SUB,setSub,setGrade,dayKey,addDays,newSave,parseSave,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
+const api={ORDER,SUB,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
 if(typeof module!=='undefined')module.exports=api;else root.Core=api;
 })(typeof window!=='undefined'?window:globalThis);

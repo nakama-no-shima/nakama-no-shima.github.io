@@ -6,7 +6,8 @@ let pool,S4,ST4,kanjiN,KANJI,STROKES,DATA,save,mode='load',lock=false,run=0,job=
 // ── 記録 ──
 const who=Who.make({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)}),keep=()=>who.write(save);
 // 使う人やレベルが変わったら、問題を入れかえる
-const use=s=>{save=s;const g=s.sub.kanji||2;S4=s.sub.calc>2;ST4=s.sub.story>2;kanjiN=GRADES[g].kanji;KANJI=KANJIS[g];STROKES=Object.assign({},...Object.values(STROKE));pool=Object.keys(KANJIS).filter(n=>n<=g).flatMap(n=>KANJIS[n]);DATA=Object.fromEntries(pool.map(k=>[k[0],k]))};
+const brand=()=>{const n=save.nm||'なかまの島';$('nm').textContent=document.title=n;$('hometitle').content=n};
+const use=s=>{save=s;brand();const g=s.sub.kanji||2;S4=s.sub.calc>2;ST4=s.sub.story>2;kanjiN=GRADES[g].kanji;KANJI=KANJIS[g];STROKES=Object.assign({},...Object.values(STROKE));pool=Object.keys(KANJIS).filter(n=>n<=g).flatMap(n=>KANJIS[n]);DATA=Object.fromEntries(pool.map(k=>[k[0],k]))};
 use(who.read());
 
 // ── 共通 ──
@@ -14,7 +15,7 @@ const say=t=>{$('say').innerHTML=t;$('say').hidden=!t};
 const hush=()=>{run++;if(self.speechSynthesis)speechSynthesis.cancel()};
 const heroes=()=>Math.min(3,save.steps),dans=()=>CALC.decor(save);
 const SEI={g:'女の子',b:'男の子'},other=()=>save.sei==='g'?'b':'g';
-function title(){const p=Core.site(save);const l=who.list();$('lv').textContent=(l.length>1?l.find(x=>x.id===who.cur()).label+'　':'')+(!p.name?'島が ぜんぶ かんせい':`${p.name}づくり ${p.at} / ${p.need}`)}
+function title(){const p=Core.site(save);const l=who.list();$('lv').textContent=(l.length>1&&!save.nm?l.find(x=>x.id===who.cur()).label+'　':'')+(!p.name?'島が ぜんぶ かんせい':`${p.name}づくり ${p.at} / ${p.need}`)}
 Scene.hook.walk=()=>{if(mode==='home')say('')};
 
 // ── しごとを選ぶ ──
@@ -41,7 +42,11 @@ function moyo(k){const l=Core.look(save),tabs=IE.order.filter(t=>t==='extra'?l.s
  for(const b of document.querySelectorAll('.pic button[id]'))b.onclick=()=>{const i=+b.id[1];if(k==='color')save.roof=i;else if(!Core.change(save,k,i))return;keep();setIe(k==='color'?'roof':k);mark(i);say(k==='color'?ROOF[i]+'の やね':nameOf(k,i));if(k==='size')setTimeout(()=>{if(mode==='moyo'&&$('t_size')?.getAttribute('aria-pressed')==='true'&&!!$('t_extra')!==(Core.look(save).size<3&&save.ie.n>5))moyo('size')},900)}}
 // はじめて開いたときだけ：学年、つぎに男の子・女の子を選ぶ
 function chooseGrade(){mode='sei';title();$('box').hidden=true;const l=Object.keys(GRADES).filter(g=>GRADES[g].sub.calc);$('main').innerHTML=`<h2>なん年生？</h2><div class="row two">${l.map(g=>`<button id="g_${g}">${GRADES[g].name}</button>`).join('')}</div><p class="sub">あとから おうちの人が かえられるよ。</p>`;say('');for(const g of l)$('g_'+g).onclick=()=>{Core.setGrade(save,+g);use(save);keep();home()}}
-function chooseSei(){mode='sei';title();$('box').hidden=true;$('main').innerHTML='<h2>どっちで あそぶ？</h2><div class="row two"><button id="s_g">女の子</button><button id="s_b">男の子</button></div><p class="sub">あとから「キャラ」で かえられるよ。</p>';say('');for(const k of['g','b'])$('s_'+k).onclick=()=>{save.sei=k;keep();Scene.setSei(k);Scene.puff();home()}}
+function chooseSei(){mode='sei';title();$('box').hidden=true;$('main').innerHTML='<h2>どっちで あそぶ？</h2><div class="row two"><button id="s_g">女の子</button><button id="s_b">男の子</button></div><p class="sub">あとから「キャラ」で かえられるよ。</p>';say('');for(const k of['g','b'])$('s_'+k).onclick=()=>{save.sei=k;keep();Scene.setSei(k);Scene.puff();nameIsle(true)}}
+// 島の名前：打つと、案がボタンになる。押したら決まり
+function nameIsle(first){mode='sei';lock=true;$('box').hidden=true;title();$('main').innerHTML=`<div class="top"><h2>島の 名前を つけよう</h2><button id="ato">${first?'あとで':'もどる'}</button></div><input id="nmin" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="島の名前" placeholder="ここに 名前を 入れてね"><div class="row two" id="nmgo"></div><p class="sub">自分の 名前でも、すきな ことばでも いいよ。${save.nm?'':'<br>'}あとから「キャラ」で かえられるよ。</p>`;say('');
+ const inp=$('nmin'),end=m=>{inp.blur();scrollTo(0,0);home(m)},draw=()=>{$('nmgo').replaceChildren(...Core.nameIdeas(inp.value).map((n,i)=>{const b=document.createElement('button');b.id='nm'+i;b.textContent=n;b.onclick=()=>{save.nm=Core.nameFix(n);keep();brand();Scene.cheer(1.4);end('すてきな 名前だね！')};return b}))};
+ inp.value=[...save.nm].slice(0,10).join('');inp.oninput=draw;draw();$('ato').onclick=()=>end()}
 const back=()=>{if(!lock)home('')};
 
 // ── 九九 ──
@@ -165,9 +170,10 @@ async function finish(id){lock=true;mode='build';const first=!Core.roll(save,job
  if(!$('box').hidden)closet();home(r.built?'つぎの しごとも できるよ':first?'つぎの しごとも できるかな':'')}
 
 // ── キャラと屋根 ──
-function closet(){const n=heroes();$('box').innerHTML=Scene.HERO.map((h,i)=>`<button id="w${i}" class="${i===save.wear?'sel':''} ${i>n?'lock':''}">${i>n?`？<small>工事 あと${i-n}回</small>`:h[1]}</button>`).join('')+`<button id="sei">${SEI[other()]}に かえる</button><button id="moyo" class="${Core.look(save).size<0?'lock':''}">もようがえ${Core.look(save).size<0?'<small>家が できたら</small>':''}</button>`;
+function closet(){const n=heroes();$('box').innerHTML=Scene.HERO.map((h,i)=>`<button id="w${i}" class="${i===save.wear?'sel':''} ${i>n?'lock':''}">${i>n?`？<small>工事 あと${i-n}回</small>`:h[1]}</button>`).join('')+`<button id="sei">${SEI[other()]}に かえる</button><button id="nmbtn">島の 名前</button><button id="moyo" class="${Core.look(save).size<0?'lock':''}">もようがえ${Core.look(save).size<0?'<small>家が できたら</small>':''}</button>`;
  Scene.HERO.forEach((h,i)=>$('w'+i).onclick=()=>{if(i>heroes())return say(`工事が あと ${i-heroes()}回で なれるよ`);save.wear=i;keep();Scene.setHero(i,true);closet()});
  $('sei').onclick=()=>{save.sei=other();keep();Scene.setSei(save.sei);Scene.puff();closet()};
+ $('nmbtn').onclick=()=>{if(mode!=='home')return say('さきに しごとを おわらせてね');nameIsle()};
  $('moyo').onclick=()=>{if(mode!=='home')return say('さきに しごとを おわらせてね');moyo()}}
 $('wear').onclick=()=>{if(['load','sei','erabu','moyo'].includes(mode))return;$('box').hidden=!$('box').hidden;if(!$('box').hidden){say('');closet()}};
 // ── おうちの人の画面 ──
