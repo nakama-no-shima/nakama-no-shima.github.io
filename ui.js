@@ -13,47 +13,55 @@ use(who.read());
 // ── 共通 ──
 const say=t=>{$('say').innerHTML=t;$('say').hidden=!t};
 const hush=()=>{run++;if(self.speechSynthesis)speechSynthesis.cancel()};
-const heroes=()=>Math.min(3,save.steps),dans=()=>CALC.decor(save);
-const SEI={g:'女の子',b:'男の子'},other=()=>save.sei==='g'?'b':'g';
-function title(){const p=Core.site(save);const l=who.list();$('lv').textContent=(l.length>1&&!save.nm?l.find(x=>x.id===who.cur()).label+'　':'')+(!p.name?'島が ぜんぶ かんせい':`${p.name}づくり ${p.at} / ${p.need}`)}
+// もんだいの上の帯：もどる・名前・すすみぐあい
+const qh=(t,q,u='もん')=>`<div class="qh"><button id="back" aria-label="もどる"><svg viewBox="0 0 32 32"><path d="M19 8l-8 8 8 8"/></svg></button><div class="mid">${t}${q?`<div class="bar"><i style="width:${q.i/q.list.length*100}%"></i></div>`:''}</div>${q?`<span class="ato">あと ${q.list.length-q.i}${u}</span>`:''}</div>`;
+const app=(id,pic,name,small='',c='')=>`<button class="app ${c}" id="${id}"><b style="background-image:url(${PIC[pic]})"></b><span>${name}${small?`<small>${small}</small>`:''}</span></button>`;
+const dans=()=>CALC.decor(save);
+const SEI={g:'女の子',b:'男の子'};
+const hosi=()=>`<span class="hosi">★ ${save.mono.star}</span>`;
+$('d_nm').onclick=()=>{if(mode==='home')nameIsle()};
+function title(){const l=who.list();$('lv').textContent=l.length>1&&!save.nm?l.find(x=>x.id===who.cur()).label:''}
 Scene.hook.walk=()=>{if(mode==='home')say('')};
 
 // ── しごとを選ぶ ──
-function home(msg){memo(false,true);mode='home';lock=false;job=null;hush();Scene.clear();if(!save.g)return chooseGrade();if(!save.sei)return chooseSei();Core.roll(save,today());keep();title();if(save.ie.wait)return erabu();
- const d=save.today.done,left=(q,n)=>q?q.list.length-q.i:n,n=left(S4?save.today.c:save.today.q,6),k=left(save.today.k,kanjiN),first=S4?'calc':'kuku',card=(id,name,left)=>`<button class="job ${d[id]?'done':''}" id="j_${id}"><span>${name}</span><small>${d[id]?'できた！ もっと やる':left}</small></button>`;
- $('main').innerHTML=`<h2>しごと</h2>`+card(first,S4?'計算':'九九',n<6?`あと ${n}もん`:'6もん')+card('kanji','漢字',k<kanjiN?`あと ${k}字`:kanjiN+'字')+card('story','おはなし もんだい','1もん')+`<p class="sub">${who.ok()?(tsugi()?`3つ できると、「${tsugi()}」を えらべるよ。`:Core.site(save).name?'3つ できると、島の 工事が すすむよ。':Core.giftLeft(save)?'3つ できると、もようがえの ものが もらえるよ。':'島は かんせい！ すきなだけ あそんでね。'):'この画面では、きろくが のこりません。'}</p>`;
+function home(msg){memo(false,true);mode='home';lock=false;job=null;hush();Scene.clear();$('panel').className='';if(!save.g)return chooseGrade();if(!save.sei)return chooseSei();Core.roll(save,today());keep();title();if(save.ie.wait)return erabu();
+ const d=save.today.done,left=(q,n)=>q?q.list.length-q.i:n,n=left(S4?save.today.c:save.today.q,6),k=left(save.today.k,kanjiN),first=S4?'calc':'kuku',p=Core.site(save),card=(id,pic,name,left)=>app('j_'+id,pic,name,d[id]?'もっと やる':left,d[id]?'done':'');
+ $('panel').className='home';title();$('main').innerHTML=`<div class="wd" style="background-image:url(${PIC.bg})">${hosi()}<div><div class="px t">${p.name?p.name+'づくり':'島'}</div>${p.name?`<div class="px big">${p.at}<small> / ${p.need}</small></div>`:'<div class="px big fin">かんせい</div>'}</div><div><p>${who.ok()?(tsugi()?`3つ できると<br>「${tsugi()}」を えらべるよ`:p.name?'3つ できると<br>島の 工事が すすむよ':Core.giftLeft(save)?'3つ できると<br>もようがえの ものが もらえるよ':'すきなだけ<br>あそんでね'):'この画面では<br>きろくが のこりません'}</p>${p.name?`<div class="pip">${Array.from({length:p.need},(_,i)=>`<i class="${i<p.at?'on':''}"></i>`).join('')}</div>`:''}</div></div>
+<div class="apps">${card(first,'calc',S4?'計算':'九九',n<6?`あと ${n}もん`:'6もん')}${card('kanji','kanji','漢字',k<kanjiN?`あと ${k}字`:kanjiN+'字')}${card('story','story','おはなし','1もん')}</div>
+<div class="dock">${app('d_ie','heya','家の 中')}${app('d_kyara',save.sei+0,'きがえ')}${app('d_moyo','deco','もようがえ')}${app('d_tomo','tomo','ともだち')}</div>`;
+ $('d_moyo').onclick=()=>moyo();$('d_kyara').onclick=()=>kyara();$('d_ie').onclick=ie;$('d_tomo').onclick=tomo;
  $('j_'+first).onclick=S4?calc4:kuku;$('j_kanji').onclick=kanji;$('j_story').onclick=ST4?story4:story;say(msg===undefined?'じめんを タップすると 歩くよ':msg)}
 // ── 家を選ぶ・もようがえ ──
 const IE=Core.IE,tsugi=()=>{const k=Core.nextSlot(save);return k&&IE.head[k]},FIRST='さいしょ',nameOf=(k,i)=>i===3?FIRST:IE.name[Core.slotKey(save,k)][i],setIe=f=>Scene.setHouse(Core.look(save),f);
 const pics=(k,ids,lock)=>{const l=Core.look(save),ok=ids.filter(i=>!lock(i)),ph=Scene.photos(ok.map(i=>({...l,[k]:i})),l,k);return`<div class="pic">${ids.map(i=>lock(i)?'<button disabled><i>？</i>ひみつ</button>':`<button id="p${i}" aria-pressed="false"><img alt="" src="${ph[ok.indexOf(i)]}">${nameOf(k,i)}</button>`).join('')}</div>`};
 const mark=n=>document.querySelectorAll('.pic button[id]').forEach(b=>b.setAttribute('aria-pressed',b.id==='p'+n));
 // しごとが3つ終わったら：3つの中から1つ
-function erabu(){const k=Core.nextSlot(save);let c=-1;mode='erabu';lock=true;$('box').hidden=true;title();Scene.focus(true);
+function erabu(){const k=Core.nextSlot(save);let c=-1;mode='erabu';lock=true;$('panel').className='';title();Scene.focus(true);
  $('main').innerHTML=`<h2>${IE.head[k]}を えらぼう</h2>${pics(k,[0,1,2],()=>false)}<button id="kime" disabled>これに する</button>`;say('おすと、島の 家で ためせるよ');
  for(const i of[0,1,2])$('p'+i).onclick=()=>{if(c===i)return;c=i;mark(i);Scene.setHouse({...Core.look(save),[k]:i},k);say(nameOf(k,i));$('kime').disabled=false};
  $('kime').onclick=async()=>{if(c<0)return;const n=nameOf(k,c);if(!Core.choose(save,c))return;keep();title();setIe();$('main').innerHTML=`<h2>${n}に きまり！</h2>`;say(Core.nextSlot(save)?`${n}が できた！`:'家が かんせい！');Scene.cheer(1.6);await Scene.wait(2400);Scene.focus(false);home(tsugi()?`つぎは「${tsugi()}」を えらべるよ`:'つぎは 島の 工事だよ。家は「もようがえ」で かえられるよ')}}
 // もようがえ：持っているものに変える
 const ROOF=['赤','青','むらさき','みどり'],DOT=['#b5472f','#2f6f94','#6d4a92','#3e7a4e'];
-function moyo(k){const l=Core.look(save),tabs=IE.order.filter(t=>t==='extra'?l.size<3&&l.size>=0&&save.ie.n>5:l[t]>=0);if(!tabs.length)return say('家が できたら かえられるよ');
- k=k||tabs[0];const enter=mode!=='moyo';mode='moyo';lock=true;$('box').hidden=true;if(enter)Scene.focus(true);const own=k==='color'?[]:Core.owned(save,k),name={size:'大きさ',roof:'やね',wall:'かべ',win:'まど',yard:'にわ',extra:'へや',color:'やねの色'};
+function moyo(k){if(!k&&mode!=='home')return;const l=Core.look(save),tabs=IE.order.filter(t=>t==='extra'?l.size<3&&l.size>=0&&save.ie.n>5:l[t]>=0);if(!tabs.length)return say('家が できたら かえられるよ');
+ k=k||tabs[0];const enter=mode!=='moyo';mode='moyo';lock=true;$('panel').className='';if(enter)Scene.focus(true);const own=k==='color'?[]:Core.owned(save,k),name={size:'大きさ',roof:'やね',wall:'かべ',win:'まど',yard:'にわ',extra:'へや',color:'やねの色'};
  $('main').innerHTML=`<div class="top"><h2>もようがえ</h2><button id="owari">おわる</button></div><div class="tabs">${[...tabs,...(l.roof>=0?['color']:[])].map(t=>`<button id="t_${t}" aria-pressed="${t===k}">${name[t]}</button>`).join('')}</div>`+(k==='color'?`<div class="pic">${ROOF.map((n,i)=>`<button id="p${i}"><i style="background:${DOT[i]}"></i>${n}</button>`).join('')}</div>`:pics(k,own.includes(3)?[0,1,2,3]:[0,1,2],i=>!own.includes(i)));
  mark(l[k]);say(k!=='color'&&own.length<3?'「？」は、しごとを すると もらえるよ':'すきな ものを おしてね');$('owari').onclick=()=>{Scene.focus(false);home('')};
  for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>moyo(b.id.slice(2));
  for(const b of document.querySelectorAll('.pic button[id]'))b.onclick=()=>{const i=+b.id[1];if(k==='color')save.roof=i;else if(!Core.change(save,k,i))return;keep();setIe(k==='color'?'roof':k);mark(i);say(k==='color'?ROOF[i]+'の やね':nameOf(k,i));if(k==='size')setTimeout(()=>{if(mode==='moyo'&&$('t_size')?.getAttribute('aria-pressed')==='true'&&!!$('t_extra')!==(Core.look(save).size<3&&save.ie.n>5))moyo('size')},900)}}
 // はじめて開いたときだけ：学年、つぎに男の子・女の子を選ぶ
-function chooseGrade(){mode='sei';title();$('box').hidden=true;const l=Object.keys(GRADES).filter(g=>GRADES[g].sub.calc);$('main').innerHTML=`<h2>なん年生？</h2><div class="row two">${l.map(g=>`<button id="g_${g}">${GRADES[g].name}</button>`).join('')}</div><p class="sub">あとから おうちの人が かえられるよ。</p>`;say('');for(const g of l)$('g_'+g).onclick=()=>{Core.setGrade(save,+g);use(save);keep();home()}}
-function chooseSei(){mode='sei';title();$('box').hidden=true;$('main').innerHTML='<h2>どっちで あそぶ？</h2><div class="row two"><button id="s_g">女の子</button><button id="s_b">男の子</button></div><p class="sub">あとから「キャラ」で かえられるよ。</p>';say('');for(const k of['g','b'])$('s_'+k).onclick=()=>{save.sei=k;keep();Scene.setSei(k);Scene.puff();nameIsle(true)}}
+function chooseGrade(){mode='sei';title();const l=Object.keys(GRADES).filter(g=>GRADES[g].sub.calc);$('main').innerHTML=`<h2>なん年生？</h2><div class="row two">${l.map(g=>`<button id="g_${g}">${GRADES[g].name}</button>`).join('')}</div><p class="sub">あとから おうちの人が かえられるよ。</p>`;say('');for(const g of l)$('g_'+g).onclick=()=>{Core.setGrade(save,+g);use(save);keep();home()}}
+function chooseSei(){mode='sei';title();$('main').innerHTML='<h2>どっちで あそぶ？</h2><div class="pic">'+['g','b'].map(k=>`<button id="s_${k}"><img alt="" src="${PIC[k+0]}">${SEI[k]}</button>`).join('')+'</div><p class="sub">あとから「きがえ」で かえられるよ。</p>';say('');for(const k of['g','b'])$('s_'+k).onclick=()=>{save.sei=k;keep();Scene.setSei(k);Scene.setHero(save.mono.on,true);nameIsle(true)}}
 // 島の名前：打つと、案がボタンになる。押したら決まり
-function nameIsle(first){mode='sei';lock=true;$('box').hidden=true;title();$('main').innerHTML=`<div class="top"><h2>島の 名前を つけよう</h2><button id="ato">${first?'あとで':'もどる'}</button></div><input id="nmin" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="島の名前" placeholder="ここに 名前を 入れてね"><div class="row two" id="nmgo"></div><p class="sub">自分の 名前でも、すきな ことばでも いいよ。${save.nm?'':'<br>'}あとから「キャラ」で かえられるよ。</p>`;say('');
+function nameIsle(first){mode='sei';lock=true;$('panel').className='';title();$('main').innerHTML=`<div class="top"><h2>島の 名前を つけよう</h2><button id="ato">${first?'あとで':'もどる'}</button></div><input id="nmin" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="島の名前" placeholder="ここに 名前を 入れてね"><div class="row two" id="nmgo"></div><p class="sub">自分の 名前でも、すきな ことばでも いいよ。${save.nm?'':'<br>'}あとから 左上の 名前を おすと かえられるよ。</p>`;say('');
  const inp=$('nmin'),end=m=>{inp.blur();scrollTo(0,0);home(m)},draw=()=>{$('nmgo').replaceChildren(...Core.nameIdeas(inp.value).map((n,i)=>{const b=document.createElement('button');b.id='nm'+i;b.textContent=n;b.onclick=()=>{save.nm=Core.nameFix(n);keep();brand();Scene.cheer(1.4);end('すてきな 名前だね！')};return b}))};
  inp.value=[...save.nm].slice(0,10).join('');inp.oninput=draw;draw();$('ato').onclick=()=>end()}
 const back=()=>{if(!lock)home('')};
 
 // ── 九九 ──
-function kuku(){if(lock||mode!=='home')return;const day=today(),t=Core.roll(save,day);if(!t.q)t.q={list:Core.pickKuku(save,day),i:0};keep();mode='kuku';job={day,q:t.q,before:dans(),go:'kuku',step:ask};ask()}
+function kuku(){if(lock||mode!=='home')return;const day=today(),t=Core.roll(save,day);if(!t.q)t.q={list:Core.pickKuku(save,day),i:0};keep();mode='kuku';$('panel').className='';job={day,q:t.q,before:dans(),go:'kuku',step:ask};ask()}
 function ask(){const q=job.q;if(q.i>=q.list.length){job.q=null;return finish('kuku')}
  lock=false;Scene.clear();const [a,b,again]=q.list[q.i];Object.assign(job,{a,b,again:!!again,hint:0,miss:0,text:''});
- $('main').innerHTML=`<div class="top"><span>${again?'もういちど':'九九'}　あと ${q.list.length-q.i}もん</span><button id="back">もどる</button></div><div id="eq">${a} × ${b} ＝ <b id="ansbox"></b></div><div id="pad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button id="n${n}">${n}</button>`).join('')}</div><div class="row"><button id="del">けす</button><button id="hint">ヒント</button><button id="go">こたえる</button></div>`;
+ $('main').innerHTML=`${qh(again?'もういちど':'九九',q)}<div id="eq">${a} × ${b} ＝ <b id="ansbox"></b></div><div id="pad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button id="n${n}">${n}</button>`).join('')}</div><div class="row"><button id="del">けす</button><button id="hint">ヒント</button><button id="go">こたえる</button></div>`;
  $('back').onclick=back;for(let n=0;n<10;n++)$('n'+n).onclick=()=>{if(!lock&&job.text.length<2){job.text+=n;$('ansbox').textContent=job.text}};
  $('del').onclick=()=>{if(!lock){job.text='';$('ansbox').textContent=''}};$('hint').onclick=()=>{if(!lock)kukuHint()};$('go').onclick=kukuAnswer;say(again?'さっきの もんだいだよ':'')}
 function kukuHint(pre=''){const {a,b}=job;job.hint=Math.min(3,job.hint+1);if(job.hint===1)Scene.groups({kind:'kuku',per:a,n:b});
@@ -68,9 +76,9 @@ function kukuAnswer(){if(lock||!job.text)return;const {a,b,q}=job;
 const next=ms=>{const id=run;setTimeout(()=>{if(id===run&&mode===job?.go)job.step()},ms)};
 
 // ── 漢字：読む → なぞる → 見ないで書く ──
-function kanji(){if(lock||mode!=='home')return;const day=today(),t=Core.roll(save,day);if(!t.k)t.k={list:Core.pickKanji(save,day,KANJI.map(k=>k[0]),pool.map(k=>k[0])),i:0};keep();mode='kanji';job={day,q:t.k,before:dans(),go:'kanji',step:yomu};Scene.clear();yomu()}
+function kanji(){if(lock||mode!=='home')return;const day=today(),t=Core.roll(save,day);if(!t.k)t.k={list:Core.pickKanji(save,day,KANJI.map(k=>k[0]),pool.map(k=>k[0])),i:0};keep();mode='kanji';$('panel').className='';job={day,q:t.k,before:dans(),go:'kanji',step:yomu};Scene.clear();yomu()}
 const bun=f=>{const [k,s,y]=DATA[job.k],[a,w,b]=s.split(/[{}]/),rub=t=>t.split(' ').map(x=>ruby(x)).join(' ');return`<div id="bun">${rub(a)}<span class="w">${f(w,y,k)}</span>${rub(b)}</div>`};
-const head=t=>`<div class="top"><span>${t}　あと ${job.q.list.length-job.q.i}字</span><button id="back">もどる</button></div>`;
+const head=t=>qh(t,job.q,'字');
 function yomu(){const q=job.q;if(q.i>=q.list.length)return finish('kanji');lock=false;Object.assign(job,{k:q.list[q.i],hint:0,miss:0});const [,,y,d]=DATA[job.k],o=[y,...d].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
  $('main').innerHTML=head('よもう')+bun(w=>w)+`<div id="yom">${o.map((v,i)=>`<button id="y${i}">${v}</button>`).join('')}</div><div class="row"><button id="hint">ヒント</button></div>`;$('back').onclick=back;say('');
  const hide=i=>$('y'+i).disabled=true;o.forEach((v,i)=>$('y'+i).onclick=()=>{if(lock)return;if(v!==y){if(!job.miss){Core.answerKanji(save,job.k,{ok:false,hint:job.hint},job.day);keep()}job.miss++;hide(i);return say('おしい！ もういちど 文を よんでみよう')}
@@ -105,8 +113,8 @@ const memo=(on,wipe)=>{$('memo').hidden=!on;if(wipe)$('mink').innerHTML='';if($(
  $('mdel').onclick=()=>{if(!line)$('mink').lastChild?.remove()}}
 const SIGN={x:'×','+':'＋','-':'−'},NAME={x:'かけざん','+':'たしざん','-':'ひきざん'};
 const picture=q=>q.op!=='x'?Scene.change(q):Scene.groups({kind:q.item==='mini'&&q.a<=4&&q.b<=5&&q.a*q.b<=12?'friend':'item',item:q.item,per:q.a,n:q.b});
-function story(){if(lock||mode!=='home')return;mode='story';const day=today(),q=STORY.flat().find(q=>q.id===Core.pickStory(save,day))||STORY[0][0],ps=phrases(q.s);job={day,q,ps,hint:0,miss:0,before:dans()};Scene.clear();memo(false,true);
- $('main').innerHTML=`<div class="top"><span>おはなし もんだい</span><button id="back">もどる</button></div><div id="q">${ps.map(l=>'<p>'+l.map(p=>`<span class="${p[2]}">${p[0]}</span>`).join('')+'</p>').join('')}</div><div class="row"><button id="read">よんで</button><button id="hint">ヒント</button><button id="mbtn" aria-expanded="false" aria-controls="memo">メモ</button></div><div class="row" id="ans"></div>`;
+function story(){if(lock||mode!=='home')return;mode='story';$('panel').className='';const day=today(),q=STORY.flat().find(q=>q.id===Core.pickStory(save,day))||STORY[0][0],ps=phrases(q.s);job={day,q,ps,hint:0,miss:0,before:dans()};Scene.clear();memo(false,true);
+ $('main').innerHTML=`${qh('おはなし もんだい')}<div id="q">${ps.map(l=>'<p>'+l.map(p=>`<span class="${p[2]}">${p[0]}</span>`).join('')+'</p>').join('')}</div><div class="row"><button id="read">よんで</button><button id="hint">ヒント</button><button id="mbtn" aria-expanded="false" aria-controls="memo">メモ</button></div><div class="row" id="ans"></div>`;
  $('panel').scrollTop=0;$('back').onclick=back;$('read').onclick=()=>{if(!lock)readOut(ps)};$('mbtn').onclick=()=>{if(!lock)memo($('memo').hidden)};$('hint').onclick=()=>{if(!lock)storyHint()};
  if(q.lv>=4){$('ans').innerHTML=['+','-','x'].map((o,i)=>`<button id="op${i}" style="font-size:18px;padding:0 4px">${NAME[o]}</button>`).join('');['+','-','x'].forEach((o,i)=>$('op'+i).onclick=()=>{if(lock)return;if(o!==q.op){job.miss++;return storyHint('おしい！ ')}numbers();say(`そう、${NAME[o]}だね。こたえは？`)});say('どの けいさんかな')}
  else{numbers();if(q.lv===1){picture(q);say('えを 見ながら よんでみよう')}else say('')}}
@@ -128,11 +136,11 @@ const padOn=()=>{const put=t=>{if(lock)return;job.text=t.slice(0,6);document.que
 const MBTN='<button id="mbtn" aria-expanded="false" aria-controls="memo">メモ</button>',memoOn=()=>$('mbtn').onclick=()=>{if(!lock)memo($('memo').hidden)};
 // 分数・小数の図。あとの分は、たすなら青、ひくなら しま
 const tape=([d,a,b])=>`<div class="tape" style="grid-template-columns:repeat(${d},1fr)">${Array.from({length:d},(_,i)=>`<i class="${b<0?(i<a+b?'a':i<a?'x':''):i<a?'a':i<a+b?'b':''}"></i>`).join('')}</div>`;
-function calc4(){if(lock||mode!=='home')return;const day=today(),t=Core.roll(save,day);if(!t.c)t.c={list:CALC.pickCalc(save,day),i:0};keep();mode='calc';job={day,q:t.c,before:dans(),go:'calc',step:askC};askC()}
+function calc4(){if(lock||mode!=='home')return;const day=today(),t=Core.roll(save,day);if(!t.c)t.c={list:CALC.pickCalc(save,day),i:0};keep();mode='calc';$('panel').className='';job={day,q:t.c,before:dans(),go:'calc',step:askC};askC()}
 // 式が1行に入るいちばん大きい字にする
 const fit=()=>{const e=$('eq');for(const c of['','m','s']){e.className=c;if(e.scrollWidth<=e.clientWidth)break}};
 function askC(){const q=job.q;if(q.i>=q.list.length)return finish('calc');const p=q.list[q.i];lock=false;Scene.clear();Object.assign(job,{p,hint:0,miss:0,text:''});memo(false,true);
- $('main').innerHTML=`<div class="top"><span>${p.again?'もういちど':CALC.TYPES[p.id].name}　あと ${q.list.length-q.i}もん</span><button id="back">もどる</button></div><div id="eq">${CALC.show(p.q)}</div><div id="tape"></div>${PAD}<div class="row"><button id="hint">ヒント</button>${MBTN}<button id="go">こたえる</button></div>`;
+ $('main').innerHTML=`${qh(p.again?'もういちど':CALC.TYPES[p.id].name,q)}<div id="eq">${CALC.show(p.q)}</div><div id="tape"></div>${PAD}<div class="row"><button id="hint">ヒント</button>${MBTN}<button id="go">こたえる</button></div>`;
  $('panel').scrollTop=0;$('back').onclick=back;padOn();memoOn();$('hint').onclick=()=>{if(!lock)calcHint()};$('go').onclick=calcAnswer;fit();say(p.again?'さっきの もんだいだよ':'')}
 function calcHint(pre=''){const {p}=job;job.hint=Math.min(3,job.hint+1);if(p.bar&&job.hint===1)$('tape').innerHTML=tape(p.bar);if((p.id==='kuku0'||p.id==='kake0')&&job.hint===1){memo(false);const [a,b]=p.q.match(/\d+/g).map(Number);Scene.groups({kind:'kuku',per:a,n:b})}
  say(pre+CALC.show(p.h[job.hint-1],'□'));$('hint').textContent=`ヒント ${job.hint}/3`}
@@ -142,9 +150,9 @@ function calcAnswer(){if(lock||!job.text)return;const {p,q}=job,full=CALC.show(p
  job.miss++;job.text='';document.querySelector('.ab').textContent='';if(job.miss<3)return calcHint('おしい！ ');
  lock=true;document.querySelector('.ab').textContent=p.a;say(`こたえは こうだよ。 ${full}`);q.i++;keep();next(4000)}
 const tight=f=>CALC.show(f.replace(/\( /g,'(').replace(/ \)/g,')'),'');
-function story4(){if(lock||mode!=='home')return;mode='story';const day=today(),L=STORY4.lists[save.sub.story].flat(),q=L.find(q=>q.id===Core.pickStory(save,day))||L[0],ps=phrases(q.s);job={day,q,ps,hint:0,miss:0,at:0,text:'',before:dans(),out:[]};Scene.clear();memo(false,true);
+function story4(){if(lock||mode!=='home')return;mode='story';$('panel').className='';const day=today(),L=STORY4.lists[save.sub.story].flat(),q=L.find(q=>q.id===Core.pickStory(save,day))||L[0],ps=phrases(q.s);job={day,q,ps,hint:0,miss:0,at:0,text:'',before:dans(),out:[]};Scene.clear();memo(false,true);
  job.o=STORY4.forms(q.f).map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
- $('main').innerHTML=`<div class="top"><span>おはなし もんだい</span><button id="back">もどる</button></div><div id="q">${ps.map(l=>'<p>'+l.map(p=>`<span class="${p[2]}">${p[0]}</span>`).join('')+'</p>').join('')}</div><div class="row"><button id="read">よんで</button><button id="hint">ヒント</button>${MBTN}</div><div id="ans4"><p class="ask">どの 式に なるかな</p><div class="forms">${job.o.map((f,i)=>`<button id="f${i}">${tight(f)}</button>`).join('')}</div></div>`;
+ $('main').innerHTML=`${qh('おはなし もんだい')}<div id="q">${ps.map(l=>'<p>'+l.map(p=>`<span class="${p[2]}">${p[0]}</span>`).join('')+'</p>').join('')}</div><div class="row"><button id="read">よんで</button><button id="hint">ヒント</button>${MBTN}</div><div id="ans4"><p class="ask">どの 式に なるかな</p><div class="forms">${job.o.map((f,i)=>`<button id="f${i}">${tight(f)}</button>`).join('')}</div></div>`;
  $('panel').scrollTop=0;$('back').onclick=back;$('read').onclick=()=>{if(!lock)readOut(ps)};memoOn();$('hint').onclick=()=>{if(!lock)hint4()};say('');
  job.o.forEach((f,i)=>$('f'+i).onclick=()=>{if(lock)return;if(f!==q.f){job.miss++;job.out.push(i);$('f'+i).disabled=true;return hint4('おしい！ ')}right4()})}
 function right4(){const {q}=job;job.at=1;job.st=0;hush();$('q').className='';$('ans4').innerHTML=`<div id="eq" class="${q.f.length>14?'s':'m'}">${tight(q.f)} ＝ ${CALC.show(q.den?`[□/${q.den}]`:'□')}<small>${q.u}</small></div>${PAD}<div class="row"><button id="go">こたえる</button></div>`;padOn();$('go').onclick=answer4;say('そう、その 式だね。計算しよう');$('go').scrollIntoView({block:'nearest'})}
@@ -159,31 +167,64 @@ function answer4(){if(lock||!job.text)return;const {q}=job;if(!CALC.same(job.tex
 
 const DONE=['花が さいたよ！','花が ふえたよ！','また 花が ふえたよ！','もう すこしで 花畑だ！','花畑が かんせい！','はしの はしらが 立った！','はしらが むこうまで とどいた！','いたを はりはじめたよ！','いたが むこうまで つながった！','はしが かんせい！ わたってみよう！','木の上に ゆかが できた！','はしごが ついたよ！','小さな へやが できた！','やねが ついたよ！','ツリーハウスが かんせい！','海に 石の 土台が できた！','とうだいの 下が できた！','もっと 高く なったよ！','てっぺんが できた！','とうだいに 光が ついた！','つぎの島に 花の アーチが できた！','赤い きのこの 家が できた！','青と 黄色の 家も できた！','みんなの テーブルが できた！','大きな にじが かかった！ 島が かんせい！'];
 // ── おわったら：木をはこぶ、工事、ごほうび。記録は先に残す ──
-async function finish(id){lock=true;mode='build';const first=!Core.roll(save,job.day).done[id],r=Core.finishJob(save,id,job.day),fresh=dans().filter(a=>!job.before.includes(a)),hero=r.built&&save.steps<=3;
- if(id==='kuku')save.today.q=null;if(id==='kanji')save.today.k=null;if(id==='calc')save.today.c=null;if(hero)save.wear=save.steps;keep();
+async function finish(id){lock=true;mode='build';$('panel').className='';const first=!Core.roll(save,job.day).done[id],r=Core.finishJob(save,id,job.day),fresh=dans().filter(a=>!job.before.includes(a));
+ if(id==='kuku')save.today.q=null;if(id==='kanji')save.today.k=null;if(id==='calc')save.today.c=null;keep();
  $('main').innerHTML='<h2>よく がんばったね！</h2>';
  if(first){say('なかまが 木を はこぶよ');await Scene.carry(r.built?()=>{Scene.setBuild(save.ie.isl+3,true);title();say(r.pick?'ざいりょうが そろった！':r.isl?DONE[save.ie.isl-1]:'きょうも ありがとう！')}:()=>say('木が あつまった！'),r.isl?save.ie.isl+3:0)}
  else{say('もっと できたね！');Scene.clear();Scene.cheer(1.4);await Scene.wait(1700)}
- if(hero){Scene.setHero(save.wear,true);say(`「${Scene.HERO[save.wear][1]}」に なれるよ！`);await Scene.wait(2000)}
  for(const a of fresh){Scene.setDecor(dans());Scene.cheer(1.4);say(`${S4?'計算の わざが ふえた！':Core.danDone(save,a)?a+'のだん ぜんぶ おぼえた！':'九九が ふえた！'} ${DECOR[a]}が できたよ`);await Scene.wait(2800)}
  if(r.gift){Scene.cheer(1.4);say(`「${Core.giftName(r.gift)}」を もらった！ もようがえで つかえるよ`);await Scene.wait(3000)}
- if(!$('box').hidden)closet();home(r.built?'つぎの しごとも できるよ':first?'つぎの しごとも できるかな':'')}
+ home(`ほしを 1こ もらったよ！ きがえや 家具に つかえるよ`)}
 
-// ── キャラと屋根 ──
-function closet(){const n=heroes();$('box').innerHTML=Scene.HERO.map((h,i)=>`<button id="w${i}" class="${i===save.wear?'sel':''} ${i>n?'lock':''}">${i>n?`？<small>工事 あと${i-n}回</small>`:h[1]}</button>`).join('')+`<button id="sei">${SEI[other()]}に かえる</button><button id="nmbtn">島の 名前</button><button id="moyo" class="${Core.look(save).size<0?'lock':''}">もようがえ${Core.look(save).size<0?'<small>家が できたら</small>':''}</button>`;
- Scene.HERO.forEach((h,i)=>$('w'+i).onclick=()=>{if(i>heroes())return say(`工事が あと ${i-heroes()}回で なれるよ`);save.wear=i;keep();Scene.setHero(i,true);closet()});
- $('sei').onclick=()=>{save.sei=other();keep();Scene.setSei(save.sei);Scene.puff();closet()};
- $('nmbtn').onclick=()=>{if(mode!=='home')return say('さきに しごとを おわらせてね');nameIsle()};
- $('moyo').onclick=()=>{if(mode!=='home')return say('さきに しごとを おわらせてね');moyo()}}
-$('wear').onclick=()=>{if(['load','sei','erabu','moyo'].includes(mode))return;$('box').hidden=!$('box').hidden;if(!$('box').hidden){say('');closet()}};
+// ── きがえと家具：ためして、ほしで もらう ──
+function narabe({title:ti,keys,k,head,pic,show,end,again,note}){const M=save.mono,L=Mono.LIST[k];let c=null;
+ const draw=()=>{const sl=q=>document.querySelector(q)?.scrollLeft||0,a=sl('.sc'),b=sl('.tabs.s'),same=draw.k;draw.k=1;const cost=c===null?0:L[c][1],few=cost-M.star;
+  $('main').innerHTML=`<div class="top"><h2>${ti}</h2>${hosi()}<button id="owari">おわる</button></div><div class="tabs s">${keys.map(q=>`<button id="t_${q}" aria-pressed="${q===k}">${head(q)}</button>`).join('')}</div><div class="pic sc">${L.map((x,i)=>{const h=Mono.has(M,k,i),u=pic(i);return`<button id="p${i}" aria-pressed="${c===i||(h&&(c===null||k==='deco')&&(i||k!=='deco')&&Mono.isOn(M,k,i))}">${u?`<img alt="" src="${u}">`:'<i>－</i>'}${x[0]}${h?'':`<small class="ne">★ ${x[1]}</small>`}</button>`}).join('')}</div><button id="kime" ${c===null||few>0?'disabled':''}>${c===null?'すきな ものを おしてね':few>0?`あと ★${few}こで もらえるよ`:`★${cost}こで もらう`}</button>`;
+  document.querySelector('.tabs.s').scrollLeft=b;if(same)document.querySelector('.sc').scrollLeft=a;
+  $('owari').onclick=()=>{if(c!==null)show(M.on);end()};for(const q of keys)$('t_'+q).onclick=()=>{if(q===k)return;if(c!==null)show(M.on);again(q)};
+  L.forEach((x,i)=>$('p'+i).onclick=()=>{if(Mono.has(M,k,i)){c=null;Mono.put(M,k,i);keep();show(M.on)}else{c=i;show(Mono.trial(M,k,i))}say(note?.(k,i,c!==null)||(mode==='kagu'?'':x[0]));draw()});
+  $('kime').onclick=()=>{if(c===null||!Mono.buy(M,k,c))return;keep();const n=L[c][0];c=null;show(M.on);Scene.cheer(1.3);say(`「${n}」を もらった！`);draw()}};
+ draw()}
+function kyara(k='fuku'){if(!['home','kyara'].includes(mode))return;const enter=mode!=='kyara';mode='kyara';lock=true;title();$('panel').className='';if(enter){Scene.near(true);say('しごとを 1つ すると ほしが 1こ もらえるよ')}Scene.behind(k==='back');
+ const keys=[...Mono.FUKU,'sei'],head=q=>q==='sei'?'女の子・男の子':Mono.HEAD[q],end=()=>{Scene.near(false);home('')};
+ if(k!=='sei')return narabe({title:'きがえ',keys,k,head,pic:i=>i?PIC[save.sei+k+i]:k==='fuku'&&PIC[save.sei+0],show:on=>Scene.setHero(on,true),end,again:kyara,note:(q,i)=>q==='hat'&&i&&[4,5].includes(save.mono.on.fuku)?'きぐるみを ぬぐと かぶれるよ':''});
+ $('main').innerHTML=`<div class="top"><h2>きがえ</h2>${hosi()}<button id="owari">おわる</button></div><div class="tabs s">${keys.map(q=>`<button id="t_${q}" aria-pressed="${q===k}">${head(q)}</button>`).join('')}</div><div class="pic">${['g','b'].map(q=>`<button id="s_${q}" aria-pressed="${q===save.sei}"><img alt="" src="${PIC[q+0]}">${SEI[q]}</button>`).join('')}</div>`;
+ $('owari').onclick=end;for(const q of Mono.FUKU)$('t_'+q).onclick=()=>kyara(q);
+ for(const q of['g','b'])$('s_'+q).onclick=()=>{if(q===save.sei)return;save.sei=q;keep();Scene.setSei(q);Scene.setHero(save.mono.on,true);say(SEI[q]);kyara('sei')}}
+// ── 家の中 ──
+const hirosa=()=>Core.look(save).size;
+function ie(){if(mode!=='home')return;if(hirosa()<0)return say('家が できたら 入れるよ。しごとを 3つ しよう');lock=true;Scene.goIn(save.mono.on,hirosa());naka('ゆかを なぞると 歩くよ。明かりや テレビも さわってみてね')}
+function naka(msg=''){mode='ie';title();$('panel').className='';$('main').innerHTML='<div class="row two"><button id="h_kagu">家具を かえる</button><button id="h_out">外に 出る</button></div>';say(msg);$('h_kagu').onclick=()=>kagu();$('h_out').onclick=deru}
+const deru=()=>{if(mode==='ie'){Scene.goOut();home('')}else if(mode==='visit')tomoSoto()};
+const shas={};
+function kagu(k='bed'){const enter=mode!=='kagu';mode='kagu';if(enter)say('しごとを 1つ すると ほしが 1こ もらえるよ');
+ if(!shas[k])shas[k]=k==='wall'||k==='floor'?Mono.LIST[k].map((x,i)=>Heya.swatch(k,i)):[k==='bed'||k==='desk'?Scene.shots(k,[0])[0]:'',...Scene.shots(k,Mono.LIST[k].map((x,i)=>i).slice(1))];
+ narabe({title:'家具',keys:['bed','desk','shelf','table','rug','deco','wall','floor'],k,head:q=>Mono.HEAD[q],pic:i=>shas[k][i],show:on=>Scene.setRoom(on,hirosa(),true),end:()=>naka(),again:kagu,note:(q,i,t)=>q==='deco'&&i&&!t&&!Mono.isOn(save.mono,q,i)?Mono.LIST[q][i][0]+'を しまった':''})}
+Scene.hook.door=()=>{if(mode==='home')ie();else if(mode==='visit')tomoNaka()};Scene.hook.out=deru;
+// ── 友達の島：見た目だけの「しょうたいリンク」で行き来する ──
+const HERE=/^https/.test(location.protocol)?location.origin+location.pathname:'https://nakama-no-shima.github.io/',esc=s=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+function tomo(){if(mode!=='home')return;mode='tomo';lock=true;title();$('panel').className='';
+ $('main').innerHTML=`<div class="top"><h2>ともだちの 島</h2><button id="owari">おわる</button></div><div class="row two"><button id="yobu">じぶんの 島に よぶ</button></div><input id="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="ともだちの リンク" placeholder="もらった リンクを ここに はる">${save.tomo.length?`<div class="row tomo">${save.tomo.map((x,i)=>`<button id="f${i}">${esc(x.n)}</button>`).join('')}</div>`:''}<p class="sub">リンクで 見えるのは、島の 名前・家・服・家具だけ。べんきょうの きろくは 見えません。島の 名前に 本名は 入れないでね。</p>`;say('');
+ const end=()=>{$('url').blur();scrollTo(0,0);home('')};$('owari').onclick=end;
+ $('yobu').onclick=async()=>{const url=HERE+'#t='+Mono.invite(save,dans()),text='わたしの 島に あそびに きてね！';try{if(navigator.share){await navigator.share({text,url});return}await navigator.clipboard.writeText(url);say('リンクを コピーしたよ。ともだちに おくってね')}catch(e){if(e?.name==='AbortError')return;$('url').value=url;$('url').select();say('下の リンクを コピーして おくってね')}};
+ $('url').oninput=()=>{const c=Mono.codeOf($('url').value);if(!c)return;if(Mono.visit(c)){$('url').blur();scrollTo(0,0);iku(c)}else say('この リンクでは いけないみたい')};
+ save.tomo.forEach((x,i)=>$('f'+i).onclick=()=>iku(x.c))}
+let saki=null;
+function iku(c){const v=Mono.visit(c);if(!v)return false;memo(false,true);hush();Scene.clear();mode='visit';lock=true;v.nm=Core.nameFix(v.nm)||'ともだちの島';saki=v;if(save.g){save.tomo=Mono.addTomo(save.tomo,v.nm,c);keep()}title();$('nm').textContent=v.nm;$('lv').textContent='';$('panel').className='';
+ if(!save.sei)Scene.setSei(v.sei==='g'?'b':'g');Scene.setGuest({sei:v.sei,on:v.mono.on});Scene.setHouse(Core.look(v));Scene.setBuild(v.ie.isl+3);Scene.setDecor(v.decor.map(Number));Scene.home();Scene.cheer(1.4);tomoSoto(true);return true}
+function tomoSoto(first){if(!first)Scene.goOut();const ok=Core.look(saki).size>=0;$('main').innerHTML=`<h2>${esc(saki.nm)}に きたよ！</h2><div class="row two">${ok?'<button id="v_in">家に 入る</button>':''}<button id="v_end">島へ 帰る</button></div>`;say('じめんを タップすると 歩くよ');if(ok)$('v_in').onclick=tomoNaka;$('v_end').onclick=()=>{saki=null;Scene.setGuest(null);brand();apply();Scene.home();home('おかえり！')}}
+function tomoNaka(){const z=Core.look(saki).size;if(z<0)return;Scene.goIn(saki.mono.on,z);$('main').innerHTML=`<h2>${esc(saki.nm)}の 家の 中</h2><div class="row two"><button id="v_out">外に 出る</button></div>`;say('');$('v_out').onclick=()=>tomoSoto()}
+// リンクを開いて来たとき
+const link=()=>{const c=Mono.codeOf(location.hash);if(!c)return false;history.replaceState(null,'',location.pathname+location.search);return c};
+addEventListener('hashchange',()=>{const c=link();if(c&&mode==='home')iku(c)});
 // ── おうちの人の画面 ──
-const apply=()=>{if(!SEI[save.sei])save.sei='';Scene.setSei(save.sei);save.wear=Math.max(0,Math.min(save.wear|0,heroes()));Scene.setHero(save.wear);setIe();Scene.setBuild(save.ie.isl+3);Scene.setDecor(dans())};
+const apply=()=>{if(!SEI[save.sei])save.sei='';Scene.setSei(save.sei);Scene.setHero(save.mono.on);setIe();Scene.setBuild(save.ie.isl+3);Scene.setDecor(dans())};
 const swap=s=>{const old=JSON.stringify(save);use(s);who.setPrev(old);keep();apply()};
 const enter=s=>{use(s);apply()};
-Oya.hold($('oyabtn'),()=>mode==='home'||(mode!=='load'&&!lock&&say('さきに しごとを おわらせてね'),false),()=>{mode='oya';hush();$('box').hidden=true;
+Oya.hold($('oyabtn'),()=>mode==='home'||(mode!=='load'&&!lock&&say('さきに しごとを おわらせてね'),false),()=>{mode='oya';hush();
  Oya.open({save:()=>save,keep,canSave:who.ok,hasPrev:()=>!!who.prev(),who,pick:id=>enter(who.pick(id)),add:()=>enter(who.add()),drop:()=>enter(who.drop()),sub:(k,g)=>{Core.setSub(save,k,g);keep();enter(save)},replace:swap,prev:()=>{const r=Core.parseSave(who.prev());if(!r.bad)swap(r.save)},close:()=>{apply();home('')}})},()=>say('おうちの人が 3びょう おすと ひらくよ'));
 // 開いたまま次の日になったら、しごとを新しくする
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();else if(mode==='home'&&save.today.day!==today())home()});
 
-Scene.load(p=>$('bar').style.width=p*100+'%').then(()=>{apply();Scene.start();home();$('load').hidden=true}).catch(e=>{console.error(e);$('load').textContent='よみこめませんでした。ページを ひらきなおしてね。'});
+Scene.load(p=>$('bar').style.width=p*100+'%').then(()=>{apply();Scene.start();const c=link();if(!c||!iku(c))home();$('load').hidden=true}).catch(e=>{console.error(e);$('load').textContent='よみこめませんでした。ページを ひらきなおしてね。'});
 }

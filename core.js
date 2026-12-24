@@ -1,6 +1,6 @@
 // 出題・復習・工事・記録のしくみ。画面のことは知らない
 (root=>{
-const GR=root.GRADES||require('./grade.js'),SUB=['calc','kanji','story'],G=(s,k)=>GR[s.sub[k]],jobs=s=>[s.sub.calc===2?'kuku':'calc','kanji','story'];
+const Mono=root.Mono||require('./mono.js'),GR=root.GRADES||require('./grade.js'),SUB=['calc','kanji','story'],G=(s,k)=>GR[s.sub[k]],jobs=s=>[s.sub.calc===2?'kuku':'calc','kanji','story'];
 const ORDER=[5,2,3,4,6,7,8,9,1],GAP=[1,7];
 const p2=n=>String(n).padStart(2,'0');
 const dayKey=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -37,8 +37,8 @@ const giftLeft=s=>s.ie.got.length<Object.keys(IE.name).length*3;
 const nameFix=t=>typeof t==='string'?[...t.replace(/\s+/g,' ').trim()].slice(0,12).join(''):'';
 // 打った言葉から出す案。「ゆう」→「ゆうの島」「ゆう」
 const nameIdeas=t=>{const n=[...nameFix(t)].slice(0,10).join('');return!n?[]:/(島|しま)$/.test(n)?[n]:[n+(/の$/.test(n)?'島':'の島'),n]};
-const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},sei:'',nm:'',past:{},ie:newIe()});
-function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.nm=nameFix(o.nm);return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
+const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},sei:'',nm:'',past:{},ie:newIe(),mono:Mono.newMono(),tomo:[]});
+function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.mono=Mono.fixMono(o.mono,s);s.tomo=Mono.fixTomo(o.tomo);s.nm=nameFix(o.nm);return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
 const learned=(s,a,b)=>(s.kuku[a+'x'+b]?.ok||[]).length>=2;
 // skip＝おうちの人が「もうできる」にした段
 const danDone=(s,a)=>{if(s.skip[a])return true;for(let b=1;b<=9;b++)if(!learned(s,a,b))return false;return true};
@@ -104,7 +104,7 @@ async function unpack(t){try{const m=String(t).replace(/\s/g,'').match(/SHIMA2\.
  const s=r.save,n=newSave();for(const k in n)if(typeof s[k]!==typeof n[k]||Array.isArray(s[k])!==Array.isArray(n[k])||s[k]===null)return null;s.today={day:String(s.today.day||''),done:s.today.done||{},built:!!s.today.built};return s}catch{return null}}
 // 3つ終わるたびに1周。1日に何周でもできる（built は、前の版で1周終わったしるし）
 const roll=(s,day)=>{if(s.today.day!==day||s.today.built)s.today={day,done:{},built:false};return s.today};
-function finishJob(s,job,day){const t=roll(s,day);t.done[job]=true;if(!s.days.includes(day))s.days.push(day);if(jobs(s).every(j=>t.done[j])){t.done={};s.steps++;const e=s.ie;if(e.n<6){e.wait=true;return{built:true,pick:true}}const isl=e.isl<ISL;if(isl)e.isl++;return{built:true,isl,gift:gift(s)}}return{built:false}}
+function finishJob(s,job,day){const t=roll(s,day);t.done[job]=true;s.mono.star++;if(!s.days.includes(day))s.days.push(day);if(jobs(s).every(j=>t.done[j])){t.done={};s.steps++;const e=s.ie;if(e.n<6){e.wait=true;return{built:true,pick:true}}const isl=e.isl<ISL;if(isl)e.isl++;return{built:true,isl,gift:gift(s)}}return{built:false}}
 const SITES=[['花畑',5],['はし',5],['ツリーハウス',5],['とうだい',5],['つぎの島',5]];
 function site(s){let n=s.ie.isl;if(s.ie.n<6)return{name:'家',at:s.ie.n,need:6};for(const [name,need] of SITES){if(n<need)return{name,at:n,need};n-=need}return{name:'',at:0,need:0}}
 const T={1:'いんいちが いち,いんにが に,いんさんが さん,いんしが し,いんごが ご,いんろくが ろく,いんしちが しち,いんはちが はち,いんくが く',

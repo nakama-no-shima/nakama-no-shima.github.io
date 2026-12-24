@@ -5,5 +5,6 @@
 
 ## 使っている素材
 - 木・草・岩：Stylized Nature MegaKit（Quaternius）CC0 https://quaternius.itch.io/stylized-nature-megakit
-- キャラクター：KayKit Adventurers 2.0（Kay Lousberg）CC0 https://kaylousberg.itch.io/kaykit-adventurers
+- キャラクターの動き（骨組み）：KayKit Adventurers 2.0（Kay Lousberg）CC0 https://kaylousberg.itch.io/kaykit-adventurers
+- キャラクターの見た目・服・家の中の家具は、このアプリ用に作ったもの
 - 漢字の書き順（`strokes.js`、`shou1/strokes.js`、`shou3/strokes.js`、`shou4/strokes.js`）：[KanjiVG](https://kanjivg.tagaini.net/)（Copyright (C) 2009-2013 Ulrich Apel）から、使う漢字だけを取り出したもの。[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) で配布します。
