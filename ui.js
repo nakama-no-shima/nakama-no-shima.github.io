@@ -203,7 +203,8 @@ function answer4(){if(lock||!job.text)return;const {q}=job;if(!CALC.same(job.tex
 
 // ── 中1の5教科。選ぶ問題と、並べる問題 ──
 // 読み上げ：押したときだけ。文をいくつかに分けると、間をあけて読む。slow＝ゆっくり
-const eigo=(t,l='en-US',slow)=>{const ss=self.speechSynthesis;if(!ss)return;ss.cancel();const v=ss.getVoices().find(v=>v.lang.replace('_','-')===l);self._u=[].concat(t).map(s=>s.trim()).filter(s=>/[A-Za-zぁ-ん一-龠ァ-ヶ]/.test(s)).map(s=>{const u=new SpeechSynthesisUtterance(s);u.lang=l;u.rate=slow?.55:.88;if(v)u.voice=v;ss.speak(u);return u})};
+const eigo=(t,l='en-US',slow)=>{const ss=self.speechSynthesis;if(!ss)return;ss.cancel();const v=CHU1.koe(ss.getVoices(),l);self._u=[].concat(t).map(s=>s.trim()).filter(s=>/[A-Za-zぁ-ん一-龠ァ-ヶ]/.test(s)).map(s=>{const u=new SpeechSynthesisUtterance(s);u.lang=l;u.rate=slow?.55:.88;if(v){u.voice=v;u.lang=v.lang.replace('_','-')}ss.speak(u);return u})};
+self.speechSynthesis?.getVoices(); // 声の一覧は、先に1度よぶと用意される
 // 今 読んでよい所：答える前は、穴うめは穴をぬいて、並べかえは並べた所まで
 const yomeru=()=>{const {p,x,put,sumi}=job;if(sumi||x.m!=='sel'&&x.m!=='ord')return p.say.split(' — ');if(x.m==='sel')return p.q.split(/ — |□/);return[put.map(i=>p.tiles[i]).join(' ')]};
 const KIKU='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';

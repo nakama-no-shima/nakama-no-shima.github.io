@@ -37,5 +37,9 @@ function make({id,m,n=1},r=Math.random){const i=ITEM[id],tile=(a,j)=>{let t;do t
  return{ask:'',q:i.q,opts:mix([i.a,...i.ng],r),a:i.a,full:i.a,ex:i.ex}}
 // ふりがなと、分数 [上/下]：漢字(かんじ)。前の漢字につながるときは ｜ で始まりを示す
 const ruby=t=>t.replace(/｜?([一-龠々ヶノ]+|[A-Z]+)\(([ぁ-んァ-ヶー]+)\)/g,'<ruby>$1<rt>$2</rt></ruby>').replace(/\[([^\/\]]+)\/([^\]]+)\]/g,'<span class="fr"><i>$1</i><i>$2</i></span>');
-return{NAME,GROUPS,UNITS,ITEM,N,st,turn,learned,count,pick,answer,make,ruby}})();
+// 読み上げの声えらび：スマホに入っている英語の声から、いちばん自然なものを選ぶ。おもしろい声やロボット風の声はさける
+const HEN=/ささやき|オルガン|スーパースター|トリノイド|ベル|道化|震え|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|pipe|fred|junior|kathy|ralph|agnes|bruce|princess|vicki|victoria|eloquence|espeak|\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
+const ten=v=>{const t=`${v.name} ${v.voiceURI||''}`;return(HEN.test(t)?-100:0)+(/premium|プレミアム/i.test(t)?40:/natural|neural/i.test(t)?38:/enhanced|拡張/i.test(t)?30:/google/i.test(t)?20:/siri|samantha|\b(ava|allison|zoe|evan|nathan|joelle|noelle|susan|tom|aaron|nicky)\b/i.test(t)?15:0)+(v.default?1:0)};
+const koe=(list,l='en-US')=>{const L=v=>(v.lang||'').replace('_','-').toLowerCase(),top=a=>a.reduce((m,v)=>!m||ten(v)>ten(m)?v:m,null),us=top(list.filter(v=>L(v).startsWith(l.toLowerCase())));if(us&&ten(us)>=0)return us;const en=top(list.filter(v=>L(v).startsWith(l.slice(0,2))));return en&&ten(en)>=0?en:null};
+return{koe,NAME,GROUPS,UNITS,ITEM,N,st,turn,learned,count,pick,answer,make,ruby}})();
 if(typeof module!=='undefined')module.exports=CHU1;
