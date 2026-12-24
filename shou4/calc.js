@@ -38,7 +38,7 @@ const make=(id,r=Math.random)=>{const p=TYPES[id].make(r);return{...p,a:String(p
 const learned=(s,id)=>!!s.skip[id]||(s.calc[id]?.ok||[]).length>=2;
 // 1日6問：3つの分野から2問ずつ。復習の種類が先、そのあと今の種類
 // 島のかざり：できた段の分と、計算2種類につき1つ。学年を変えても減らない
-const decor=s=>{const O=Core.ORDER,A=O.filter(a=>Core.danDone(s,a));return[...A,...O.filter(a=>!A.includes(a)).slice(0,LIST.filter(i=>learned(s,i)).length>>1)]};
+const decor=s=>{const O=Core.ORDER,A=O.filter(a=>Core.danDone(s,a));return[...A,...O.filter(a=>!A.includes(a)).slice(0,(LIST.filter(i=>learned(s,i)).length>>1)+Math.floor([s.eng,s.soc].flatMap(o=>Object.values(o||{})).filter(f=>f.ok.length>1).length/15))]};
 function pickCalc(s,day,r=Math.random){const out=[];for(const [g] of GROUPS[s.sub.calc]){const ids=LIST.filter(i=>TYPES[i].g===g),l=[],use=i=>!s.skip[i]&&ids.includes(i),due=Core.dueList(s.calc,day,use);
   l.push(...due.slice(0,2));const now=ids.find(i=>!learned(s,i)&&!(s.calc[i]?.due>day))||ids.find(i=>!learned(s,i));if(l.length<2&&now&&!l.includes(now))l.push(now);
   const wk=Core.weakOne(s.calc,day,use)[0];if(l.length<2&&wk)l.push(wk);

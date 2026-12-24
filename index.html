@@ -102,6 +102,15 @@ rt{font-size:10px;font-weight:500}
 #oya textarea,#oya input{display:block;width:100%;border:2px solid var(--l);border-radius:14px;background:#fff;color:inherit;-webkit-user-select:text;user-select:text}#oya textarea{margin:10px 0;padding:8px;font:16px/1.4 monospace;resize:vertical}#oya input{max-width:280px;min-height:48px;margin:6px 0;padding:0 12px;font:inherit}#oya label{display:block;margin-top:16px;font-weight:800}
 @media(max-height:720px){#panel{max-height:73%;padding:12px 14px 10px}#view{min-height:150px}.wd{min-height:92px;padding:9px 16px}.wd .big{font-size:40px}.apps{margin:10px 0}.app b{width:72px;height:72px;border-radius:23px}.dock{padding:7px 6px 6px}.dock b{width:48px;height:48px;border-radius:16px}#q p{font-size:16px;line-height:1.72}#ans{margin-top:9px}#ans button{min-height:48px}#fude{width:min(60vw,33vh)}#eq{margin:2px 0 6px;font-size:36px}#pad{gap:6px}#pad button{min-height:44px}}
 .lvs{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}.lvs button{padding:6px 4px;min-height:52px}.lvs small{display:block;font-size:11px;line-height:1.35;font-weight:600}
+/* 中1の英語・社会 */
+#toi{margin:4px 0 8px;font-size:21px;font-weight:800;line-height:1.75;text-align:center}#toi.en{font-size:27px;line-height:1.35}#toi.l{font-size:18px;text-align:left}#toi.en.l{font-size:20px;line-height:1.5}#toi rt,#kai rt,#yom rt{font-size:10px;font-weight:500}
+.yaku{margin:0 0 8px;font-size:15px;text-align:center;color:var(--m)}
+#yom.l{grid-template-columns:1fr;gap:8px}#yom.l button{font-size:16px;min-height:50px;line-height:1.5}#yom.w button{font-size:17px;padding:2px 6px;line-height:1.5}
+#yom button.maru{background:#d9f0dc;box-shadow:inset 0 0 0 3px #3f9a55;opacity:1}#yom button.batu{background:var(--k);box-shadow:inset 0 0 0 3px #e0718a;opacity:1}
+#ori{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:58px;padding:8px 10px;border-radius:16px;background:var(--p);box-shadow:inset 0 0 0 2px var(--b);font-size:19px}#ori b{padding:3px 9px;border-radius:10px;background:#fff}#ori span{font-weight:800}#ori i{font-style:normal;font-size:14px;color:var(--m)}#ori.ji{gap:3px;font-size:24px}#ori.ji b{padding:1px 6px}
+#til{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}#til button{background:#fff;box-shadow:inset 0 0 0 2px var(--l),0 3px 0 #dfe8f5;font-size:18px}#til.ji button{min-width:50px;padding:0 6px;font-size:23px}
+#kai{margin-top:10px;padding:10px 14px;border-radius:16px;background:var(--g);font-size:15px;line-height:1.75}#kai b{font-size:19px}#kai p{margin:2px 0 0}#kai.ng{background:#fff3d6}
+#oya .saki{background:var(--k);box-shadow:inset 0 0 0 2px #e0718a}
 </style></head><body>
 <div id="view"><h1><button id="d_nm" aria-label="島の名前を かえる"><span id="nm">なかまの島</span><svg viewBox="0 0 32 32"><path d="M7 25l1-6L21 6l5 5L13 24zM18 9l5 5"/></svg></button><small id="lv"></small></h1><button id="oyabtn" aria-label="おうちの人の画面。3秒長押しで開く"><svg viewBox="0 0 32 32"><circle cx="12" cy="12" r="3.5"/><circle cx="21" cy="14" r="2.5"/><path d="M6 25c0-8 12-8 12 0M19 20c4-1 7 1 7 5"/></svg></button><div id="nums"></div><div id="memo" hidden><svg id="mpad" role="img" aria-label="しきを 書く メモ"><g id="mink"></g></svg><b>メモ　しきを 書いてみよう</b><button id="mdel">1つ もどす</button></div><div id="say" role="status" hidden></div><div id="load">島を よみこみ中<i><b id="bar"></b></i></div></div>
 <div id="oya" role="dialog" aria-label="おうちの人の画面" hidden></div>
@@ -109,9 +118,9 @@ rt{font-size:10px;font-weight:500}
 <input id="kb" type="text" inputmode="decimal" autocomplete="off" aria-label="こたえ">
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="grade.js?v=f24d10d2"></script>
+<script src="grade.js?v=896f6758"></script>
 <script src="mono.js?v=2a357e82"></script>
-<script src="core.js?v=4bfd893d"></script>
+<script src="core.js?v=25054eb7"></script>
 <script src="story.js?v=bb6b62ed"></script>
 <script src="who.js?v=ff7b43a3"></script>
 <script src="kanji.js?v=bf7b4e43"></script>
@@ -129,7 +138,7 @@ rt{font-size:10px;font-weight:500}
 <script src="shou5/story.js?v=11e5a6ff"></script>
 <script src="shou6/calc.js?v=d55cd333"></script>
 <script src="shou6/story.js?v=bf34de5d"></script>
-<script src="shou4/calc.js?v=b7aaa809"></script>
+<script src="shou4/calc.js?v=92881632"></script>
 <script src="shou4/story.js?v=4c27828f"></script>
 <script src="shou4/kanji.js?v=b0087b35"></script>
 <script src="shou4/strokes.js?v=ca3ef4fb" type="text/plain" data-n="4"></script>
@@ -137,14 +146,19 @@ rt{font-size:10px;font-weight:500}
 <script src="shou5/strokes.js?v=cd2f3e1b" type="text/plain" data-n="5"></script>
 <script src="shou6/kanji.js?v=191608d4"></script>
 <script src="shou6/strokes.js?v=54af8b6c" type="text/plain" data-n="6"></script>
+<script src="chu1/kanji.js?v=430ab8c7"></script>
+<script src="chu1/strokes.js?v=2eef2a22" type="text/plain" data-n="7"></script>
+<script src="chu1/eigo.js?v=7758596b"></script>
+<script src="chu1/shakai.js?v=95d4684f"></script>
+<script src="chu1/quiz.js?v=34f86694"></script>
 <script src="house.js?v=d59bbc5f"></script>
 <script src="world.js?v=03ceb9a6"></script>
 <script src="decor.js?v=8e2aabb1"></script>
 <script src="build.js?v=62c7fe2a"></script>
 <script src="heya.js?v=2fd2895f"></script>
 <script src="chara.js?v=686efac0"></script>
-<script src="pics.js?v=6b8bd25b"></script>
+<script src="pics.js?v=2c31f2d5"></script>
 <script src="scene.js?v=fc8639fc"></script>
-<script src="oya.js?v=1a37af94"></script>
-<script src="ui.js?v=bd61f5f0"></script>
+<script src="oya.js?v=884020cf"></script>
+<script src="ui.js?v=68b0e7c8"></script>
 </body></html>
