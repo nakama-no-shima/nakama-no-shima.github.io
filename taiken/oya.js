@@ -5,6 +5,9 @@ let S4,LV,KANJI,c,pen='known',sure=0,out=0,note={},code='',got=null;
 const day=()=>Core.dayKey(new Date()),md=k=>k.split('-').slice(1).map(Number).join('/'),n0=v=>Number(v)||0;
 const kState=(s,k)=>s.kset[k]==='known'?'known':Core.knows(s,k)?'done':s.kset[k]||(s.kanji[k]?'now':'');
 const MARK={known:'済',first:'先',done:'◎',now:'練'},NAME={known:'もうできる',first:'先に出す',done:'おぼえた',now:'練習中','':'まだ'};
+// 開いている場所ごとの、記録が消えないための案内
+const UA=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(UA)||/Mac/.test(UA)&&navigator.maxTouchPoints>1,icon=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+const BASHO=/ Line\/|FBAN|FBAV|Instagram/.test(UA)?'<p class="msg">いま、LINEなどのアプリの中で開いています。ここの記録は、SafariやChromeで開いたときの記録とは別になります。いつも同じ開き方で遊んでください。</p>':ios&&!icon&&!TK?'<p class="s"><b>iPhone・iPadの方へ</b><br>Safariで開いていると、7日ほど遊ばないあいだに記録が消えることがあります。ホーム画面に追加して、そのアイコンから開くと消えにくくなります。<br>追加したアイコンは、島が最初からになります。先に控えを取り、アイコンで開いてから「控えから戻す」に貼ってください。</p>':'';
 const msg=k=>`<p class="msg" role="status">${note[k]||''}</p>`;
 const sum=s=>`やった日 ${s.days.length}日、工事 ${n0(s.steps)}回、おはなし 段階${n0(s.lv)}`;
 function cal(s){const t=day(),dow=new Date().getDay(),from=Core.addDays(t,-21-dow),done=new Set(s.days);
@@ -26,6 +29,8 @@ const KG=[['きゃ・しょ など',k=>k.length>1],['が・ぱ など',k=>k.leng
 function draw(){const s=c.save();S4=s.sub.calc!==2;const E7=s.sub.calc===7,Z7=s.sub.story===7,Q5=Object.keys(CHU1.NAME).filter(k=>Core.jobs(s).includes(k)),w5=Q5.map(k=>[k,weakU(s,k)]).filter(w=>w[1]);LV=GRADES[s.sub.story].lv||[];KANJI=KANJIS[s.sub.kanji];const wk=S4?[]:Core.weak(s.kuku,k=>s.skip[k[0]]),wc=S4?Core.weak(s.calc,k=>s.skip[k]||CALC.TYPES[k]?.lv!==s.sub.calc):[],own=new Set(Object.keys(KANJIS).filter(g=>g<=s.sub.kanji).flatMap(g=>KANJIS[g].map(k=>k[0]))),wj=Core.weak(s.kanji,k=>s.kset[k]==='known'||!own.has(k)),st=KANJI.map(k=>kState(s,k[0])),cnt=v=>st.filter(x=>x===v).length,L=s.log.slice(-10),h=f=>L.filter(f).length;
  const top=el.scrollTop,id=document.activeElement?.id,paste=$('o_in')?.value||'';
  el.innerHTML=`<div class="in"><header><h2>おうちの人の画面</h2><button id="o_close">閉じる</button></header>${c.canSave()?'':'<p class="msg">この画面では記録が残りません。設定も、閉じると消えます。</p>'}
+<section><h3>記録の控え</h3><p>${TK?'本編を始めるとき、この文字を貼ると、島と記録をそのまま引きつげます。':'島と記録は、このスマホの中だけにあります。ときどき控えを取り、LINEやメモに残しておくと、消えたときや別のスマホに移すときに戻せます。'}</p>${TK?'':`<p><b>${s.hikae?`前の控え：${md(s.hikae)}`:'控えは まだありません。'}</b>${Core.hikaeDue(s)?' そろそろ取っておくと安心です。':''}</p>`}
+<div class="pens">${navigator.share?'<button id="o_okuru">LINEなどに送る</button>':''}<button id="o_copy">コピーする</button></div><textarea id="o_out" aria-label="記録の控え" readonly rows="3" ${code?'':'hidden'}>${code}</textarea>${msg('out')}${BASHO}<div${TK?' hidden':''}><label for="o_in">控えから戻す（ここに貼り付け）</label><textarea id="o_in" rows="3"></textarea><button id="o_load">${got?'この記録に入れかえる':'控えを確かめる'}</button>${msg('in')}</div></section>
 ${whoBox(s)}
 <section><h3>数字の入れ方</h3><p>計算の答えを入れるとき、アプリの数字ボタンと、スマホのキーボードのどちらを使うか選べます。</p><div class="pens"><button id="o_pad" aria-pressed="${s.pad!=='os'}">数字ボタン</button><button id="o_os" aria-pressed="${s.pad==='os'}">キーボード</button></div></section>
 <section><h3>これまで</h3><p>${sum(s)}</p>${cal(s)}<p class="s">色のついた日が、1つ以上やった日です。</p></section>
@@ -33,7 +38,6 @@ ${whoBox(s)}
 ${Q5.map(k=>uniBox(s,k)).join('')}${E7?'':S4?calcBox(s):`<section><h3>九九</h3><p>もうできる段を押すと、出題しなくなります。もう一度押すと戻ります。</p><div class="dan">${Core.ORDER.map(a=>{let n=0;for(let b=1;b<=9;b++)n+=Core.learned(s,a,b);return`<button id="o_d${a}" aria-pressed="${!!s.skip[a]}">${a}の段<small>${s.skip[a]?'もうできる':n===9?'おぼえた':`${n} / 9`}</small></button>`}).join('')}</div><p class="s">「もうできる」にした段の飾りも、島に出ます。</p></section>`}
 <section><h3>${s.sub.kanji<1?GRADES[s.sub.kanji].name:'漢字'}</h3><p>おぼえた ${cnt('done')}字、もうできる ${cnt('known')}字、練習中 ${cnt('now')}字、先に出す ${cnt('first')}字</p>${s.sub.kanji<1?`<p>まとめて先に出す</p><div class="dan">${KG.map(([n,f],i)=>`<button id="o_kg${i}" aria-pressed="${KANJI.filter(k=>f(k[0])).every(k=>s.kset[k[0]]==='first')}">${n}</button>`).join('')}</div>`:''}<p>付けたい印を選んで、字を押してください。もう一度押すと消えます。</p><div class="pens"><button id="o_known" aria-pressed="${pen==='known'}">済 もうできる</button><button id="o_first" aria-pressed="${pen==='first'}">先 先に出す</button></div><div class="kan">${KANJI.map((k,i)=>`<button id="o_k${i}" class="${st[i]}" aria-label="${k[0]} ${NAME[st[i]]}">${k[0]}<small>${MARK[st[i]]||''}</small></button>`).join('')}</div><p class="s">◎ おぼえた（ちがう日に2回できた）　練 練習中</p></section>
 ${Z7?'':`<section><h3>おはなし問題</h3><div class="lv">${LV.map((t,i)=>`<button id="o_l${i+1}" aria-pressed="${s.lv===i+1}"><b>段階${i+1}</b>${t}</button>`).join('')}</div><p>${L.length?`さいきんの${L.length}問：ヒントなしで正解 ${h(x=>!x[2]&&!x[3])}問、ヒントを使った ${h(x=>x[2]>0&&x[2]<4)}問、最後のヒントまで ${h(x=>x[2]>=4)}問`:'まだ記録がありません。'}</p><p class="s">段階は自動でも変わります。ヒントなしで3問つづくと1つ上がり、最後のヒントまで使う問題が2問つづくと1つ下がります。</p></section>`}
-<section><h3>記録の控え</h3><p>${TK?'本編を始めるとき、この文字を貼ると、島と記録をそのまま引きつげます。':'別のスマホに移すときや、もしものために、記録を文字にして取っておけます。'}</p><button id="o_copy">控えをコピーする</button><textarea id="o_out" aria-label="記録の控え" readonly rows="3" ${code?'':'hidden'}>${code}</textarea>${msg('out')}<div${TK?' hidden':''}><label for="o_in">控えから戻す（ここに貼り付け）</label><textarea id="o_in" rows="3"></textarea><button id="o_load">${got?'この記録に入れかえる':'控えを確かめる'}</button>${msg('in')}</div></section>
 <section><h3>最初からやり直す</h3><p>記録と島を、全部はじめの状態に戻します。</p><div class="pens">${sure?`<button id="o_no">やめる</button>`:''}<button id="o_reset" class="red">${['最初からやり直す','本当に消す','もう一度確認。消してよい'][sure]}</button></div>${msg('reset')}${c.hasPrev()?'<p>入れかえや、やり直しの前の記録が1つ残っています。</p><button id="o_prev">1つ前の記録に戻す</button>':''}${msg('prev')}</section></div>`;
  $('o_in').value=paste;el.scrollTop=top;if(id&&$(id))$(id).focus({preventScroll:true});
  const set=f=>()=>{f(c.save());Core.repick(c.save());c.keep();draw()};
@@ -44,7 +48,7 @@ ${Z7?'':`<section><h3>おはなし問題</h3><div class="lv">${LV.map((t,i)=>`<b
  $('o_name').oninput=e=>c.who.rename(e.target.value);$('o_name').onchange=draw;
  // ふやしたら画面を閉じて、その人の学年を選ぶところから始める
  $('o_add').onclick=()=>{fresh();c.add();close()};
- if($('o_drop'))$('o_drop').onclick=()=>{if(!out){out=1;note={who:'一覧から外すと、この人の島はもう開けません。残したいときは、先に下の「記録の控え」を取ってください。'};return draw()}fresh();c.drop();if(!c.save().g)return close();draw()};
+ if($('o_drop'))$('o_drop').onclick=()=>{if(!out){out=1;note={who:'一覧から外すと、この人の島はもう開けません。残したいときは、先に上の「記録の控え」を取ってください。'};return draw()}fresh();c.drop();if(!c.save().g)return close();draw()};
  for(const k of Q5)for(const u of CHU1.UNITS[k])$('o_u'+u.id).onclick=set(s=>CHU1.turn(s,u));
  if(E7);else if(S4)for(const i of CALC.listOf(s.sub.calc))$('o_c'+i).onclick=set(s=>{if(s.skip[i])delete s.skip[i];else s.skip[i]=1});
  else for(const a of Core.ORDER)$('o_d'+a).onclick=set(s=>{if(s.skip[a])delete s.skip[a];else s.skip[a]=1});
@@ -52,7 +56,10 @@ ${Z7?'':`<section><h3>おはなし問題</h3><div class="lv">${LV.map((t,i)=>`<b
  if(s.sub.kanji<1)KG.forEach(([,f],i)=>$('o_kg'+i).onclick=set(s=>{const l=KANJI.map(k=>k[0]).filter(f),on=l.every(k=>s.kset[k]==='first');for(const k of l)if(on)delete s.kset[k];else s.kset[k]='first'}));
  KANJI.forEach(([k],i)=>$('o_k'+i).onclick=set(s=>{if(s.kset[k]===pen)delete s.kset[k];else s.kset[k]=pen}));
  if(!Z7)for(let i=1;i<=5;i++)$('o_l'+i).onclick=set(s=>Core.setLevel(s,i));
- $('o_copy').onclick=async()=>{try{code=await Core.pack(c.save())}catch{note={out:'このスマホでは控えを作れませんでした。OSを新しくすると作れます。'};return draw()}note={};draw();const t=$('o_out');let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch{t.focus({preventScroll:true});t.select();t.setSelectionRange(0,code.length);try{ok=document.execCommand('copy')}catch{}}note={out:ok?'コピーしました。LINEやメモに貼って取っておいてください。':'自動でコピーできませんでした。上の文字を長押しして、全部コピーしてください。'};draw()};
+ // 控えを取れたら、その日を覚える（控えの中にも同じ日を入れる）
+ const tsukuru=async()=>{try{code=await Core.pack({...c.save(),hikae:day()});return true}catch{note={out:'このスマホでは控えを作れませんでした。OSを新しくすると作れます。'};draw();return false}},toreta=t=>{c.save().hikae=day();c.keep();note={out:t};draw()};
+ if($('o_okuru'))$('o_okuru').onclick=async()=>{if(!await tsukuru())return;try{await navigator.share({text:`なかまの島の控え ${md(day())}\n${code}`});toreta('送りました。消さずに残しておいてください。')}catch(e){note={out:e?.name==='AbortError'?'送るのを やめました。':'送れませんでした。「コピーする」を使ってください。'};draw()}};
+ $('o_copy').onclick=async()=>{if(!await tsukuru())return;note={};draw();const t=$('o_out');let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch{t.focus({preventScroll:true});t.select();t.setSelectionRange(0,code.length);try{ok=document.execCommand('copy')}catch{}}if(ok)return toreta('コピーしました。LINEやメモに貼って取っておいてください。');note={out:'自動でコピーできませんでした。上の文字を長押しして、全部コピーしてください。'};draw()};
  $('o_in').oninput=()=>{if(got){got=null;note={};draw()}};
  $('o_load').onclick=async()=>{if(got){const g=got;got=null;code='';$('o_in').value='';c.replace(g);note={in:'入れかえました。'};return draw()}
   const g=await Core.unpack($('o_in').value);if(!g)note={in:'読み取れませんでした。文字が全部入っているか確かめてください。今の記録はそのままです。'};else{got=g;note={in:`今の記録：${sum(c.save())}<br>控えの記録：${sum(g)}`}}draw()};

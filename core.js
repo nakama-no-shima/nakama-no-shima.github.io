@@ -40,8 +40,8 @@ const giftLeft=s=>!TK&&s.ie.got.length<Object.keys(IE.name).length*3;
 const nameFix=t=>typeof t==='string'?[...t.replace(/\s+/g,' ').trim()].slice(0,12).join(''):'';
 // 打った言葉から出す案。「ゆう」→「ゆうの島」「ゆう」
 const nameIdeas=t=>{const n=[...nameFix(t)].slice(0,10).join('');return!n?[]:/(島|しま)$/.test(n)?[n]:[n+(/の$/.test(n)?'島':'の島'),n]};
-const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kabe:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},eng:{},soc:{},math:{},sci:{},koku:{},sei:'',nm:'',past:{},ie:newIe(),mono:Mono.newMono(),tomo:[],pad:'',oto:''});
-function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.mono=Mono.fixMono(o.mono,s);s.tomo=Mono.fixTomo(o.tomo);s.pad=o.pad==='os'?'os':'';s.oto=o.oto==='off'?'off':'';s.nm=nameFix(o.nm);return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
+const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kabe:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},eng:{},soc:{},math:{},sci:{},koku:{},sei:'',nm:'',past:{},ie:newIe(),mono:Mono.newMono(),tomo:[],pad:'',oto:'',hikae:''});
+function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.mono=Mono.fixMono(o.mono,s);s.tomo=Mono.fixTomo(o.tomo);s.pad=o.pad==='os'?'os':'';s.oto=o.oto==='off'?'off':'';s.nm=nameFix(o.nm);s.hikae=/^\d{4}-\d\d-\d\d$/.test(o.hikae)?o.hikae:'';return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
 const learned=(s,a,b)=>(s.kuku[a+'x'+b]?.ok||[]).length>=2;
 // skip＝おうちの人が「もうできる」にした段
 const danDone=(s,a)=>{if(s.skip[a])return true;for(let b=1;b<=9;b++)if(!learned(s,a,b))return false;return true};
@@ -105,6 +105,8 @@ const repick=s=>{for(const k of['q','k','c',...Object.values(QK)])if(s.today[k]&
 // 苦手：まちがえた回数が多く、まだ直っていないものを5つまで
 const weak=(o,skip=()=>false)=>Object.entries(o).filter(([k,f])=>f.miss>0&&(f.due||f.ok.length<2)&&!skip(k)).sort((a,b)=>b[1].miss-a[1].miss).slice(0,5).map(([k,f])=>[k,f.miss]);
 // 記録の控え：縮めて文字にする。とちゅうで切れた文字は、もどすときにはじく
+// 控えを取ったほうがよいか：はじめては3日、そのあとは前の控えから5日 遊んだら知らせる
+const hikaeDue=s=>s.days.filter(d=>d>s.hikae).length>=(s.hikae?5:3);
 const pipe=async(d,t)=>new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(t)).arrayBuffer());
 // 体験版は おはなしが少なく、くり返すと進みが先へ行きすぎる。本編で とばさないように、数を合わせる
 async function pack(s){if(TK)s={...s,at:Object.fromEntries(Object.entries(s.at).map(([k,n])=>[k,Math.min(n,TK.story)]))};const b=await pipe(new TextEncoder().encode(JSON.stringify(s)),new CompressionStream('gzip'));let t='';for(const c of b)t+=String.fromCharCode(c);return'SHIMA2.'+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'.'}
@@ -125,6 +127,6 @@ const T={1:'いんいちが いち,いんにが に,いんさんが さん,い�
 8:'はちいちが はち,はちに じゅうろく,はちさん にじゅうし,はちし さんじゅうに,はちご しじゅう,はちろく しじゅうはち,はちしち ごじゅうろく,はっぱ ろくじゅうし,はっく しちじゅうに',
 9:'くいちが く,くに じゅうはち,くさん にじゅうしち,くし さんじゅうろく,くご しじゅうご,くろく ごじゅうし,くしち ろくじゅうさん,くは しちじゅうに,くく はちじゅういち'};
 const READ={};for(const a in T){READ[a]={};T[a].split(',').forEach((t,i)=>READ[a][i+1]=t)}
-const api={ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
+const api={hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
 if(typeof module!=='undefined')module.exports=api;else root.Core=api;
 })(typeof window!=='undefined'?window:globalThis);
