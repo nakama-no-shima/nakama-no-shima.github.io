@@ -243,8 +243,16 @@ function kyara(k='fuku'){if(!['home','kyara'].includes(mode))return;const enter=
 // ── 家の中 ──
 const hirosa=()=>Core.look(save).size;
 function ie(){if(mode!=='home')return;if(hirosa()<0)return say('家が できたら 入れるよ。しごとを 3つ しよう');lock=true;Scene.goIn(save.mono.on,hirosa());naka('ゆかを なぞると 歩くよ。明かりや テレビも さわってみてね')}
-function naka(msg=''){mode='ie';title();$('panel').className='';$('main').innerHTML='<div class="row two"><button id="h_kagu">家具を かえる</button><button id="h_out">外に 出る</button></div>';say(msg);$('h_kagu').onclick=()=>kagu();$('h_out').onclick=deru}
+function naka(msg=''){mode='ie';title();$('panel').className='';$('main').innerHTML='<div class="row"><button id="h_kagu">家具</button><button id="h_nara">ならべかえ</button><button id="h_out">外に 出る</button></div>';say(msg);$('h_nara').onclick=()=>naraberu();$('h_kagu').onclick=()=>kagu();$('h_out').onclick=deru}
 const deru=()=>{if(mode==='ie'){const t=tan;Scene.goOut();home('');if(t)tanken()}else if(mode==='visit')tomoSoto()};
+// 家具の ならべかえ：指で動かす、まわす。1つずつ戻せる
+function naraberu(){mode='nara';$('panel').className='';const P=save.mono.on,old=[],put=(p,s)=>{old.push(P.pos);P.pos={...p};keep();Oto.play(s);bt()},show=()=>Scene.setRoom(P,hirosa());Scene.arrange(true);
+ $('main').innerHTML='<div class="top"><h2>ならべかえ</h2><button id="owari">おわる</button></div><div class="row"><button id="mawasu">まわす</button><button id="modosu">1つ もどす</button><button id="hajime">はじめから</button></div>';
+ const bt=()=>{$('mawasu').disabled=!Scene.canSpin();$('modosu').disabled=!old.length;$('hajime').disabled=!Object.keys(P.pos).length};bt();say('うごかしたい 家具を 指で ひっぱってね');
+ Scene.hook.grab=k=>{bt();if(k){Oto.play('tap');say('')}};Scene.hook.place=p=>put(p,'don');
+ $('mawasu').onclick=()=>{if(Scene.spin())put(Scene.placed(),'ki');else say('ここでは まわせないよ。ひろい ところへ うごかしてね')};
+ $('modosu').onclick=()=>{if(!old.length)return;P.pos=old.pop();keep();show();bt()};$('hajime').onclick=()=>{put({},'don');show()};
+ $('owari').onclick=()=>{Scene.arrange(false);naka('すてきな へやに なったね')}}
 const shas={};
 function kagu(k='bed'){const enter=mode!=='kagu';mode='kagu';if(enter)say('しごとを 1つ すると ほしが 1こ もらえるよ');
  if(!shas[k])shas[k]=k==='wall'||k==='floor'?Mono.LIST[k].map((x,i)=>Heya.swatch(k,i)):[k==='bed'||k==='desk'?Scene.shots(k,[0])[0]:'',...Scene.shots(k,Mono.LIST[k].map((x,i)=>i).slice(1))];

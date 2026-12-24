@@ -1,7 +1,7 @@
 // 3Dの舞台：キャラクター、仲間、カメラ、ならべる、はこぶ。画面の流れは ui.js
 const Scene=(()=>{
 const $=i=>document.getElementById(i),{mesh,rb,std}=World,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let wear={},busy=false,W,D,B,open=false,shot=null,kindNow='';const hook={walk(){},door(){},out(){}};
+let wear={},busy=false,W,D,B,open=false,shot=null,kindNow='';let edit=false;const hook={grab(){},place(){},walk(){},door(){},out(){}};
 const view=$('view'),re=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 let pr=Math.min(devicePixelRatio,2);re.setPixelRatio(pr);re.outputEncoding=T.sRGBEncoding;re.toneMapping=T.ACESFilmicToneMapping;re.toneMappingExposure=.8;re.shadowMap.enabled=true;re.shadowMap.type=T.PCFSoftShadowMap;view.prepend(re.domElement);
 const S=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.2,200);
@@ -78,10 +78,10 @@ const sparks=Array.from({length:18},(_,i)=>{const m=new T.Mesh(new T.OctahedronG
 
 // ── 操作とカメラ ──
 let exp=false,off=0,yaw=.3,yawGoal=.3,party=0,down=null,now=0;const clock=new T.Clock(),ray=new T.Raycaster(),flat=new T.Plane(new T.Vector3(0,1,0),0),cv=re.domElement;
-cv.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,l:e.clientX,m:false};cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!down)return;if(room){aimIn(e);return}if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)down.m=true;if(down.m)yawGoal-=(e.clientX-down.l)*.008;down.l=e.clientX};
+cv.onpointerdown=e=>{if(room&&edit){pick(e);down={ed:H.grab(ray)};cv.setPointerCapture(e.pointerId);hook.grab(down.ed);return}down={x:e.clientX,y:e.clientY,l:e.clientX,m:false};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!down)return;if(room&&edit){if(down.ed){pick(e);H.drag(ray)}return}if(room){aimIn(e);return}if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)down.m=true;if(down.m)yawGoal-=(e.clientX-down.l)*.008;down.l=e.clientX};
 cv.onpointercancel=()=>down=null;
-cv.onpointerup=e=>{if(room){if(down&&!down.m){pick(e);const r=H.touch(ray);if(r===null)aimIn(e)}down=null;return}if(down&&!down.m&&!slots.length&&!busy){const b=cv.getBoundingClientRect(),p=new T.Vector3();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(ray.ray.intersectPlane(flat,p)){p.y=0;limit(p);toDoor=Math.abs(p.x)<.75&&p.z<-1.2&&p.z>-5.4;if(toDoor){p.x=0;p.z=-1.1}else if(Math.abs(p.x)<hx()+.25&&p.z<-1.2&&p.z>-5.4)p.z=-1;me.goal=p;hook.walk()}}down=null};
+cv.onpointerup=e=>{if(room&&edit){if(down?.ed&&H.moved())hook.place(H.pos());down=null;return}if(room){if(down&&!down.m){pick(e);const r=H.touch(ray);if(r===null)aimIn(e)}down=null;return}if(down&&!down.m&&!slots.length&&!busy){const b=cv.getBoundingClientRect(),p=new T.Vector3();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(ray.ray.intersectPlane(flat,p)){p.y=0;limit(p);toDoor=Math.abs(p.x)<.75&&p.z<-1.2&&p.z>-5.4;if(toDoor){p.x=0;p.z=-1.1}else if(Math.abs(p.x)<hx()+.25&&p.z<-1.2&&p.z>-5.4)p.z=-1;me.goal=p;hook.walk()}}down=null};
 const pick=e=>{const b=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam)};
 // 部屋の中：さわった所・なぞった所へ歩く。家具にはぶつかる
 const aimIn=e=>{pick(e);const p=new T.Vector3();if(ray.ray.intersectPlane(flat,p)){const[w,d]=H.dim();p.y=0;p.x=Math.max(-w+.32,Math.min(w-.32,p.x));toDoor=p.z>d-.55&&Math.abs(p.x)<.55;p.z=Math.max(-d+.32,Math.min(d-.25,p.z));me.goal=p;if(down)down.m=down.m||Math.hypot(e.clientX-down.x,e.clientY-down.y)>8;hook.walk()}};
@@ -142,6 +142,8 @@ function photos(list,back,part){const cv=document.createElement('canvas'),x=cv.g
 // 家の中へ・外へ。on＝mono の つけている物、z＝家の大きさ
 const setRoom=(on,z,fresh)=>H.set(on,z,fresh,now);
 const goIn=(on,z)=>{Oto.play('door');setRoom(on,z);room=true;clear();toDoor=false;me.goal=null;const d=H.dim()[1];H.scene.add(me);me.position.set(0,0,d-.6);me.rotation.y=Math.PI;if(pal2){H.scene.add(guest);guest.position.set(.95,0,d-.75);guest.rotation.y=-.5}look.set(0,1.02,-.25)};
+// 家具のならべかえ：その間、自分は見えなくする。終わったら入口に立つ
+const arrange=on=>{edit=on;down=null;me.visible=!on;me.goal=null;H.choose('');if(!on)me.position.set(0,0,H.dim()[1]-.6)};
 const goOut=()=>{Oto.play('door');room=false;toDoor=false;S.add(me);S.add(guest);me.goal=null;me.position.set(0,0,-.9);if(pal2)guest.position.set(1.35,0,.2);yaw=yawGoal=0;look.set(0,1.25,-1)};
 // 家具の写真
 function shots(k,ids){const R=new T.Scene(),c=new T.PerspectiveCamera(24,1,.1,30),l=new T.DirectionalLight('#fff4e0',2.2),el=re.domElement,cv=document.createElement('canvas'),x=cv.getContext('2d'),pr0=re.getPixelRatio();cv.width=cv.height=180;R.environment=S.environment;R.background=new T.Color('#e6f0fc');l.position.set(-2,4,4);R.add(l,new T.HemisphereLight('#fff','#dfd0c0',.6));re.setPixelRatio(1);re.setSize(180,180,false);
@@ -158,5 +160,5 @@ const explore=on=>{exp=on};
 const cheer=s=>{party=now+s};
 // 仲間が丸太をはこぶ。build があれば着いた所で工事が進む
 async function carry(build,n=0){const v=B.view(n);busy=true;clear();yawGoal=0;me.goal=new T.Vector3(1.6,0,.8);cheer(1.2);await wait(1300);if(v){shot=v;yawGoal=v.yaw}for(let i=0;i<6;i++)Oto.play('ki',i,i*.12);const ms=v?v.ms:2700;for(let i=0;i<(ms-1300)/170;i++)setTimeout(()=>Oto.play('ashi',i),900+i*170);pals.forEach((p,i)=>{p.log.visible=true;const a=.25+i/11*2.65;p.goal=v?new T.Vector3(v.go[0]+(i%4-1.5)*.5*(v.go[2]||1),0,v.go[1]+(Math.floor(i/4)-1)*.45):new T.Vector3(Math.cos(a)*2.85,0,-3.1+Math.sin(a)*2.5)});await wait(ms);pals.forEach(p=>p.log.visible=false);Oto.play('don');if(v)for(let i=0;i<4;i++)Oto.play('ton',i,.3+i*.17);if(build)build();cheer(1.5);await wait(v?3200:1700);pals.forEach(p=>p.goal=null);if(v){shot=null;yawGoal=0}busy=false}
-return{setSei,puff:()=>{puff();party=now+1.3},info:()=>re.info.render,hook,load,start,setHero,setBuild,setHouse,setGuest,setRoom,goIn,goOut,shots,behind,home,pair,photos,focus,near,setDecor:l=>D.set(l),groups,change,count,clear,cheer,explore,carry,wait};
+return{setSei,puff:()=>{puff();party=now+1.3},info:()=>re.info.render,hook,load,start,setHero,setBuild,setHouse,setGuest,setRoom,arrange,spin:()=>H.spin(),canSpin:()=>H.canSpin(),placed:()=>H.pos(),goIn,goOut,shots,behind,home,pair,photos,focus,near,setDecor:l=>D.set(l),groups,change,count,clear,cheer,explore,carry,wait};
 })();
