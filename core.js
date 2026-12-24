@@ -48,8 +48,12 @@ function pickKuku(s,day,rnd=Math.random){
  // 復習は6問のうち4問まで
  const use=k=>all||!s.skip[k[0]];[...dueList(s.kuku,day,use),...weakOne(s.kuku,day,use)].slice(0,4).forEach(k=>put(...k.split('x').map(Number)));
  const wait=k=>!!s.kuku[k]?.due,seen=k=>s.kuku[k]?.ok?.includes(day);
- // 今日もう正解したものと、復習待ちのものは後回し
- for(const later of[false,true])for(const a of ORDER)for(let b=1;b<=9&&!s.skip[a];b++){const k=a+'x'+b;if(!learned(s,a,b)&&!(!later&&(wait(k)||seen(k))))put(a,b)}
+ // 最後にやった日に、まちがいもヒントだけの正解も無ければ、全部の段からばらばらに。そうでなければ、まだ1回も正解していないものを段の順に
+ const F=Object.values(s.kuku),last=F.reduce((m,f)=>(f.last||'')>m?f.last:m,''),good=last&&!F.some(f=>f.last===last&&(!f.ok.length||f.due&&!f.gap));
+ const L=ORDER.filter(a=>!s.skip[a]).flatMap(a=>[1,2,3,4,5,6,7,8,9].map(b=>[a,b])),f=x=>s.kuku[x.join('x')];
+ if(!good)for(const x of L)if(!f(x)?.ok.length&&!f(x)?.due)put(...x);
+ // ばらばらに出すときも、まだおぼえていないもの、おぼえたもの、今日もうやったものの順。あした復習するものは最後
+ const late=x=>f(x)?.due&&!f(x).gap?3:f(x)?.last===day?2:learned(s,...x)?1:0;L.map(x=>[late(x),rnd(),x]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).forEach(x=>put(...x[2]));
  while(out.length<6)put(1+Math.floor(rnd()*9),1+Math.floor(rnd()*9));
  return out}
 function answerKuku(s,a,b,{ok,hint},day){mark(s.kuku[a+'x'+b]||(s.kuku[a+'x'+b]={ok:[],due:null,gap:0,miss:0}),ok,hint,day)}

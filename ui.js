@@ -13,7 +13,9 @@ const yomi={},fude=()=>{const g=save.sub.kanji||0;return Promise.all([...documen
 use(who.read());
 
 // ── 共通 ──
-const say=t=>{$('say').innerHTML=t;$('say').hidden=!t};
+// かなの練習中は、案内の漢字もひらがなにする
+const isKana=k=>/^[ぁ-んァ-ヶー]+$/.test(k),yasa=t=>mode==='kanji'&&job?.k&&isKana(job.k)?t.replace(/手本/g,'てほん').replace(/[見書字入正]/g,c=>({見:'み',書:'か',字:'じ',入:'はい',正:'ただ'})[c]):t;
+const say=t=>{t=t&&yasa(t);$('say').innerHTML=t;$('say').hidden=!t};
 const hush=()=>{run++;if(self.speechSynthesis)speechSynthesis.cancel()};
 // もんだいの上の帯：もどる・名前・すすみぐあい
 const qh=(t,q,u='もん')=>`<div class="qh"><button id="back" aria-label="もどる"><svg viewBox="0 0 32 32"><path d="M19 8l-8 8 8 8"/></svg></button><div class="mid">${t}${q?`<div class="bar"><i style="width:${q.i/q.list.length*100}%"></i></div>`:''}</div>${q?`<span class="ato">あと ${q.list.length-q.i}${u}</span>`:''}</div>`;
@@ -40,7 +42,7 @@ document.addEventListener('mousedown',e=>{if(document.activeElement===kb&&e.targ
 function home(msg){kb.blur();memo(false,true);mode='home';lock=false;job=null;hush();Scene.clear();$('panel').className='';if(!save.g)return chooseGrade();if(!save.sei)return chooseSei();Core.roll(save,today());keep();title();if(save.ie.wait)return erabu();
  const d=save.today.done,left=(q,n)=>q?q.list.length-q.i:n,n=E7?left(save.today.e,CHU1.N('eng')):left(S4?save.today.c:save.today.q,6),z=left(save.today.s,CHU1.N('soc')),k=left(save.today.k,kanjiN),[first,,last]=Core.jobs(save),p=Core.site(save),card=(id,pic,name,left)=>app('j_'+id,pic,name,d[id]?'もっと やる':left,d[id]?'done':'');
  $('panel').className='home';title();$('main').innerHTML=`<div class="wd" style="background-image:url(${PIC.bg})">${hosi()}<div><div class="px t">${p.name?p.name+'づくり':'島'}</div>${p.name?`<div class="px big">${p.at}<small> / ${p.need}</small></div>`:'<div class="px big fin">かんせい</div>'}</div><div><p>${who.ok()?(tsugi()?`3つ できると<br>「${tsugi()}」を えらべるよ`:p.name?'3つ できると<br>島の 工事が すすむよ':Core.giftLeft(save)?'3つ できると<br>もようがえの ものが もらえるよ':'すきなだけ<br>あそんでね'):'この画面では<br>きろくが のこりません'}</p>${p.name?`<div class="pip">${Array.from({length:p.need},(_,i)=>`<i class="${i<p.at?'on':''}"></i>`).join('')}</div>`:''}</div></div>
-<div class="apps">${E7?card('eng','eng','英語',n<CHU1.N('eng')?`あと ${n}問`:n+'問'):card(first,'calc',save.sub.calc===1?'けいさん':S4?'計算':'九九',n<6?`あと ${n}もん`:'6もん')}${card('kanji','kanji',save.sub.kanji===1?'かん字':'漢字',k<kanjiN?`あと ${k}字`:kanjiN+'字')}${Z7?card('soc','soc','社会',z<CHU1.N('soc')?`あと ${z}問`:z+'問'):card('story','story','おはなし','1もん')}</div>
+<div class="apps">${E7?card('eng','eng','英語',n<CHU1.N('eng')?`あと ${n}問`:n+'問'):card(first,'calc',save.sub.calc===1?'けいさん':S4?'計算':'九九',n<6?`あと ${n}もん`:'6もん')}${card('kanji','kanji',save.sub.kanji<1?GRADES[save.sub.kanji].name:save.sub.kanji===1?'かん字':'漢字',k<kanjiN?`あと ${k}字`:kanjiN+'字')}${Z7?card('soc','soc','社会',z<CHU1.N('soc')?`あと ${z}問`:z+'問'):card('story','story','おはなし','1もん')}</div>
 <div class="dock">${app('d_ie','heya','家の 中')}${app('d_kyara',save.sei+0,'きがえ')}${app('d_moyo','deco','もようがえ')}${app('d_tomo','tomo','ともだち')}</div>`;
  $('d_moyo').onclick=()=>moyo();$('d_kyara').onclick=()=>kyara();$('d_ie').onclick=ie;$('d_tomo').onclick=tomo;
  $('j_'+first).onclick=E7?()=>quiz('eng'):S4?calc4:kuku;$('j_kanji').onclick=kanji;$('j_'+last).onclick=Z7?()=>quiz('soc'):ST4?story4:story;say(msg===undefined?'じめんを タップすると 歩くよ':msg)}
@@ -90,28 +92,30 @@ const next=ms=>{const id=run;setTimeout(()=>{if(id===run&&mode===job?.go)job.ste
 // ── 漢字：読む → なぞる → 見ないで書く ──
 async function kanji(){if(lock||mode!=='home')return;lock=true;const slow=setTimeout(()=>say('じゅんびを しているよ'),400),ok=await fude();clearTimeout(slow);lock=false;if(mode!=='home')return;if(!ok)return say('よみこめなかったよ。電波の いい ところで もういちど おしてね');const day=today(),t=Core.roll(save,day);if(!t.k)t.k={list:Core.pickKanji(save,day,KANJI.map(k=>k[0]),pool.map(k=>k[0])),i:0};keep();mode='kanji';$('panel').className='';job={day,q:t.k,before:dans(),go:'kanji',step:yomu};Scene.clear();yomu()}
 const bun=f=>{const [k,s,y]=DATA[job.k],[a,w,b]=s.split(/[{}]/),rub=t=>t.split(' ').map(x=>ruby(x)).join(' ');return`<div id="bun">${rub(a)}<span class="w">${f(w,y,k)}</span>${rub(b)}</div>`};
-const head=t=>qh(t,job.q,'字');
-function yomu(){const q=job.q;if(q.i>=q.list.length)return finish('kanji');lock=false;Object.assign(job,{k:q.list[q.i],hint:0,miss:0});const [,,y,d]=DATA[job.k],o=[y,...d].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
- $('main').innerHTML=head('よもう')+bun(w=>w)+`<div id="yom">${o.map((v,i)=>`<button id="y${i}">${v}</button>`).join('')}</div><div class="row"><button id="hint">ヒント</button></div>`;$('back').onclick=back;say('');
- const hide=i=>$('y'+i).disabled=true;o.forEach((v,i)=>$('y'+i).onclick=()=>{if(lock)return;if(v!==y){if(!job.miss){Core.answerKanji(save,job.k,{ok:false,hint:job.hint},job.day);keep()}job.miss++;hide(i);return say('おしい！ もういちど 文を よんでみよう')}
+const head=t=>qh(yasa(t),job.q,yasa('字'));
+// ひらがな・カタカナ：絵に合う言葉（正しい書き方）を選ぶ → なぞる → 見ないで書く。「しゃ」などは横に2ます
+const kbun=f=>{const [k,s,,,e]=DATA[job.k],[a,w,b]=s.split(/[{}]/);return`<div id="bun" class="ka"><span class="e">${e}</span>${a}<span class="w">${f(w,'',k)}</span>${b}</div>`};
+function yomu(){const q=job.q;if(q.i>=q.list.length)return finish('kanji');lock=false;Object.assign(job,{k:q.list[q.i],hint:0,miss:0});const [,,y,d,e]=DATA[job.k],ka=isKana(job.k),kk=ka&&isKana(e),o=[y,...d].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+ $('main').innerHTML=(ka?head(kk?'カタカナでは どれ？':'正しいのは どれ？')+`<div class="moji">${kk?`「${e}」`:e}</div>`:head('よもう')+bun(w=>w))+`<div id="yom">${o.map((v,i)=>`<button id="y${i}">${v}</button>`).join('')}</div><div class="row"><button id="hint">ヒント</button>${ka&&!kk&&self.speechSynthesis?'<button id="kiku">よんで</button>':''}</div>`;$('back').onclick=back;say('');if($('kiku'))$('kiku').onclick=()=>{if(!lock)eigo(y,'ja-JP')};
+ const hide=i=>$('y'+i).disabled=true;o.forEach((v,i)=>$('y'+i).onclick=()=>{if(lock)return;if(v!==y){if(!job.miss){Core.answerKanji(save,job.k,{ok:false,hint:job.hint},job.day);keep()}job.miss++;hide(i);return say(ka?'おしい！ 1字ずつ よく 見てみよう':'おしい！ もういちど 文を よんでみよう')}
   lock=true;say(`せいかい！ 「${y}」`);Scene.cheer(.8);const id=run;setTimeout(()=>{if(id===run){lock=false;nazoru()}},1100)});
  $('hint').onclick=()=>{if(lock)return;const l=o.map((v,i)=>i).filter(i=>o[i]!==y&&!$('y'+i).disabled);if(l.length>1){job.hint++;hide(l[0]);say('ちがうものを 1つ へらしたよ')}else say('のこりは 2つ。どっちかな')}}
 // 書く紙。done(本数) は1本書くたびに呼ぶ
-function paper(inner,done){const el=$('fude');el.innerHTML='<path class="x" d="M54.5 4V105M4 54.5H105"/><g id="gd"></g><g id="ink"></g><g id="md"></g>';$('gd').innerHTML=inner;let line=null,pts=[];
- const at=e=>{const b=el.getBoundingClientRect();return[(e.clientX-b.left)/b.width*109,(e.clientY-b.top)/b.height*109]};
+function paper(inner,done){const el=$('fude'),W=job.k.length>1?218:109;el.innerHTML=(W>109?'<path d="M109 0V109" stroke="#a9c8ee" stroke-width="1.2"/><path class="x" d="M54.5 4V105M163.5 4V105M4 54.5H214"/>':'<path class="x" d="M54.5 4V105M4 54.5H105"/>')+'<g id="gd"></g><g id="ink"></g><g id="md"></g>';$('gd').innerHTML=inner;let line=null,pts=[];
+ const at=e=>{const b=el.getBoundingClientRect();return[(e.clientX-b.left)/b.width*W,(e.clientY-b.top)/b.height*109]};
  el.onpointerdown=e=>{if(line||job.view)return;e.preventDefault();el.setPointerCapture(e.pointerId);pts=[at(e)];line=document.createElementNS('http://www.w3.org/2000/svg','polyline');$('ink').append(line)};
  el.onpointermove=e=>{if(!line)return;pts.push(at(e));line.setAttribute('points',pts.map(p=>p.map(v=>v.toFixed(1)).join()).join(' '))};
  el.onpointerup=el.onpointercancel=()=>{if(!line)return;const n=pts.reduce((s,p,i)=>i?s+Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]):0,0);if(n<3)line.remove();line=null;done($('ink').children.length)};
  // 1つ もどす：最後に書いた線だけ消す
  return()=>{const l=$('ink').lastChild;if(line||!l||job.view)return;l.remove();done($('ink').children.length)}}
 const paths=(k,c)=>STROKES[k].map(d=>`<path class="${c}" d="${d}"/>`).join('');
-const screen=(t,f,row)=>{job.view=false;$('main').innerHTML=head(t)+bun(f)+`<svg id="fude" viewBox="0 0 109 109" role="img" aria-label="字を書く紙"></svg><div class="row">${row}</div><p class="cr">書き順：KanjiVG（CC BY-SA 3.0）kanjivg.tagaini.net</p>`;$('panel').scrollTop=0;$('back').onclick=back};
-function nazoru(){const k=job.k,P=STROKES[k];screen('なぞろう',(w,y)=>`<ruby>${w}<rt>${y}</rt></ruby>`,'<button id="del">1つ もどす</button><button id="ok" disabled>つぎへ</button>');say(`${P.length}かくだよ。オレンジを なぞろう`);
+const screen=(t,f,row)=>{job.view=false;$('main').innerHTML=head(t)+(isKana(job.k)?kbun:bun)(f)+`<svg id="fude" ${job.k.length>1?'class="w" viewBox="0 0 218 109"':'viewBox="0 0 109 109"'} role="img" aria-label="字を書く紙"></svg><div class="row">${row}</div><p class="cr">書き順：KanjiVG（CC BY-SA 3.0）kanjivg.tagaini.net</p>`;$('panel').scrollTop=0;$('back').onclick=back};
+function nazoru(){const k=job.k,P=STROKES[k];screen('なぞろう',(w,y)=>y?`<ruby>${w}<rt>${y}</rt></ruby>`:w,'<button id="del">1つ もどす</button><button id="ok" disabled>つぎへ</button>');say(`${P.length}かくだよ。オレンジを なぞろう`);
  // 番号は、今の線をいつも出し、重なるものは後の番号をかくす
  const at=P.map((d,i)=>[i,...d.match(/-?[\d.]+/g).slice(0,2).map(Number)]),marks=n=>{const o=at[n]?[at[n]]:[];for(const m of at)if(!o.includes(m)&&m[0]>=n&&o.every(p=>Math.hypot(p[1]-m[1],p[2]-m[2])>8))o.push(m);return o};
  const guide=n=>P.map((d,i)=>`<path class="g" d="${d}"/>`).join('')+(n<P.length?`<path class="c" pathLength="1" d="${P[n]}"/>`:'')+marks(n).map(([i,x,y])=>`<text x="${Math.max(2,x-6)}" y="${Math.max(7,y-1)}">${i+1}</text>`).join('');
  $('del').onclick=paper(guide(0),n=>{$('gd').innerHTML=guide(n);const end=n>=P.length;if(end===$('ok').disabled){$('ok').disabled=!end;say(end?'きれいに なぞれたね':'オレンジを なぞろう')}});$('ok').onclick=kaku}
-function kaku(){const k=job.k,blank=(w,y)=>`<ruby>${w.replace(k,'□')}<rt>${y}</rt></ruby>`;screen('見ないで 書こう',blank,'<button id="del">1つ もどす</button><button id="hint">ヒント</button><button id="ok" disabled>くらべる</button>');say('□に 入る 字を 書いてみよう');
+function kaku(){const k=job.k,blank=(w,y)=>y?`<ruby>${w.replace(k,'□')}<rt>${y}</rt></ruby>`:'□'.repeat(k.length);screen('見ないで 書こう',blank,'<button id="del">1つ もどす</button><button id="hint">ヒント</button><button id="ok" disabled>くらべる</button>');say('□に 入る 字を 書いてみよう');
  $('del').onclick=paper('',n=>$('ok').disabled=!n);let tm;$('hint').onclick=()=>{job.hint++;clearTimeout(tm);$('gd').innerHTML=paths(k,'g');tm=setTimeout(()=>{if($('gd')&&!job.view)$('gd').innerHTML=''},2000)};
  $('ok').onclick=()=>{clearTimeout(tm);job.view=true;$('gd').innerHTML='';$('md').innerHTML=paths(k,'m');say('オレンジの お手本と くらべてみよう');const row=$('ok').parentNode;row.innerHTML='<button id="redo">もういちど</button><button id="ok">かけた</button>';$('redo').onclick=()=>{if(!lock){job.hint++;kaku()}};
   $('ok').onclick=()=>{if(lock)return;lock=true;if(!job.miss)Core.answerKanji(save,k,{ok:true,hint:job.hint},job.day);job.q.i++;keep();say(`「${k}」 かけたね！`);Scene.cheer(.9);next(1300)}}}
@@ -177,7 +181,7 @@ function answer4(){if(lock||!job.text)return;const {q}=job;if(!CALC.same(job.tex
  lock=true;hush();memo(false,true);Core.answerStory(save,q.id,{miss:job.miss,hint:job.hint},job.day);keep();say(`せいかい！ ${tight(q.f)} ＝ ${CALC.show(q.den?`[□/${q.den}]`:'□',q.a)}${q.u}`);const id=run;Scene.cheer(1.2);setTimeout(()=>{if(id===run)finish('story')},2000)}
 
 // ── 中1：英語と社会。選ぶ問題と、並べる問題 ──
-const eigo=t=>{const ss=self.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.88;const v=ss.getVoices().find(v=>/^en[-_]US/.test(v.lang));if(v)u.voice=v;self._u=u;ss.speak(u)};
+const eigo=(t,l='en-US')=>{const ss=self.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.88;const v=ss.getVoices().find(v=>v.lang.replace('_','-')===l);if(v)u.voice=v;self._u=u;ss.speak(u)};
 function quiz(k){if(lock||mode!=='home')return;const day=today(),t=Core.roll(save,day),f=k==='eng'?'e':'s';if(!t[f])t[f]={list:CHU1.pick(save,k,day),i:0};keep();mode=k;$('panel').className='';job={day,k,q:t[f],before:dans(),go:k,step:askQ};askQ()}
 function askQ(){const q=job.q;if(q.i>=q.list.length)return finish(job.k);const x=q.list[q.i],p=CHU1.make(x),R=CHU1.ruby;lock=false;Scene.clear();Object.assign(job,{x,p,hint:0,miss:0,put:[]});
  $('main').innerHTML=`${qh(x.again?'もう一度':CHU1.ITEM[x.id].u.name,q,'問')}${p.ask?`<p class="ask">${p.ask}</p>`:''}<div id="toi" class="${p.en?'en':''}${p.q.length>22?' l':''}">${R(p.q)}</div>${p.ja&&!p.tiles?`<p class="yaku">${p.ja}</p>`:''}<div id="kot">${p.tiles?'<div id="ori"></div><div id="til"></div>':`<div id="yom" class="${p.opts.some(o=>o.replace(/\(.*?\)|｜/g,'').length>9)?'l':'w'}">${p.opts.map((o,i)=>`<button id="y${i}">${R(o)}</button>`).join('')}</div>`}</div><div class="row" id="qrow"><button id="hint">ヒント</button>${job.k==='eng'&&x.m!=='sel'&&x.m!=='ord'&&self.speechSynthesis?'<button id="kiku">聞く</button>':''}${p.tiles?'<button id="modo">もどす</button><button id="go" disabled>答える</button>':''}</div>`;

@@ -111,6 +111,9 @@ rt{font-size:10px;font-weight:500}
 #til{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}#til button{background:#fff;box-shadow:inset 0 0 0 2px var(--l),0 3px 0 #dfe8f5;font-size:18px}#til.ji button{min-width:50px;padding:0 6px;font-size:23px}
 #kai{margin-top:10px;padding:10px 14px;border-radius:16px;background:var(--g);font-size:15px;line-height:1.75}#kai b{font-size:19px}#kai p{margin:2px 0 0}#kai.ng{background:#fff3d6}
 #oya .saki{background:var(--k);box-shadow:inset 0 0 0 2px #e0718a}
+/* ひらがな・カタカナ */
+#fude.w{width:min(88vw,62vh,520px);aspect-ratio:2}.moji{margin:2px 0 6px;text-align:center;font-size:52px;line-height:1.2;font-weight:800}#bun .e{font-size:30px;margin-right:10px}#bun.ka{font-size:25px;letter-spacing:1px}
+@media(max-height:720px){#fude.w{width:min(88vw,58vh)}}
 </style></head><body>
 <div id="view"><h1><button id="d_nm" aria-label="島の名前を かえる"><span id="nm">なかまの島</span><svg viewBox="0 0 32 32"><path d="M7 25l1-6L21 6l5 5L13 24zM18 9l5 5"/></svg></button><small id="lv"></small></h1><button id="oyabtn" aria-label="おうちの人の画面。3秒長押しで開く"><svg viewBox="0 0 32 32"><circle cx="12" cy="12" r="3.5"/><circle cx="21" cy="14" r="2.5"/><path d="M6 25c0-8 12-8 12 0M19 20c4-1 7 1 7 5"/></svg></button><div id="nums"></div><div id="memo" hidden><svg id="mpad" role="img" aria-label="しきを 書く メモ"><g id="mink"></g></svg><b>メモ　しきを 書いてみよう</b><button id="mdel">1つ もどす</button></div><div id="say" role="status" hidden></div><div id="load">島を よみこみ中<i><b id="bar"></b></i></div></div>
 <div id="oya" role="dialog" aria-label="おうちの人の画面" hidden></div>
@@ -118,11 +121,13 @@ rt{font-size:10px;font-weight:500}
 <input id="kb" type="text" inputmode="decimal" autocomplete="off" aria-label="こたえ">
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="grade.js?v=896f6758"></script>
+<script src="grade.js?v=789547a4"></script>
 <script src="mono.js?v=2a357e82"></script>
-<script src="core.js?v=25054eb7"></script>
+<script src="core.js?v=c5192ca8"></script>
 <script src="story.js?v=bb6b62ed"></script>
 <script src="who.js?v=ff7b43a3"></script>
+<script src="kana/kana.js?v=43e1ea19"></script>
+<script src="kana/strokes.js?v=11d5e27c" type="text/plain" data-n="0.1"></script>
 <script src="kanji.js?v=bf7b4e43"></script>
 <script src="strokes.js?v=20bff100"></script>
 <script src="shou1/kanji.js?v=f7df568b"></script>
@@ -159,6 +164,6 @@ rt{font-size:10px;font-weight:500}
 <script src="chara.js?v=686efac0"></script>
 <script src="pics.js?v=2c31f2d5"></script>
 <script src="scene.js?v=fc8639fc"></script>
-<script src="oya.js?v=884020cf"></script>
-<script src="ui.js?v=68b0e7c8"></script>
+<script src="oya.js?v=b83c1dc3"></script>
+<script src="ui.js?v=26de2e2d"></script>
 </body></html>
