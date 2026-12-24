@@ -7,7 +7,9 @@ let pool,S4,ST4,E7,Z7,kanjiN,KANJI,STROKES,DATA,save,mode='load',lock=false,run=
 const who=Who.make({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)}),keep=()=>who.write(save);
 // 使う人やレベルが変わったら、問題を入れかえる
 const brand=()=>{const n=save.nm||'なかまの島';$('nm').textContent=document.title=n;$('hometitle').content=n};
-const use=s=>{save=s;brand();const g=s.sub.kanji||2;S4=s.sub.calc!==2;ST4=s.sub.story!==2;E7=s.sub.calc===7;Z7=s.sub.story===7;kanjiN=GRADES[g].kanji;KANJI=KANJIS[g];pool=Object.keys(KANJIS).filter(n=>n<=g).flatMap(n=>KANJIS[n]);DATA=Object.fromEntries(pool.map(k=>[k[0],k]));fude()};
+// 音の入・切（ホームの右上）
+const otoBtn=()=>{const off=save.oto==='off';Oto.set(!off);$('otobtn').className=off?'off':'';$('otobtn').setAttribute('aria-pressed',!off)};
+const use=s=>{save=s;brand();otoBtn();const g=s.sub.kanji||2;S4=s.sub.calc!==2;ST4=s.sub.story!==2;E7=s.sub.calc===7;Z7=s.sub.story===7;kanjiN=GRADES[g].kanji;KANJI=KANJIS[g];pool=Object.keys(KANJIS).filter(n=>n<=g).flatMap(n=>KANJIS[n]);DATA=Object.fromEntries(pool.map(k=>[k[0],k]));fude()};
 // 書き順は、今のレベルまでの分だけ読みこむ
 const yomi={},fude=()=>{const g=save.sub.kanji||0;return Promise.all([...document.querySelectorAll('script[data-n]')].filter(e=>e.dataset.n<=g).map(e=>yomi[e.dataset.n]||(yomi[e.dataset.n]=new Promise((ok,ng)=>{const s=document.createElement('script');s.src=e.getAttribute('src');s.onload=ok;s.onerror=()=>{yomi[e.dataset.n]=0;s.remove();ng()};document.head.append(s)})))).then(()=>{STROKES=Object.assign({},...Object.values(STROKE));return true},()=>false)};
 use(who.read());
@@ -15,7 +17,7 @@ use(who.read());
 // ── 共通 ──
 // かなの練習中は、案内の漢字もひらがなにする
 const isKana=k=>/^[ぁ-んァ-ヶー]+$/.test(k),yasa=t=>mode==='kanji'&&job?.k&&isKana(job.k)?t.replace(/手本/g,'てほん').replace(/[見書字入正]/g,c=>({見:'み',書:'か',字:'じ',入:'はい',正:'ただ'})[c]):t;
-const say=t=>{t=t&&yasa(t);$('say').innerHTML=t;$('say').hidden=!t};
+const say=t=>{t=t&&yasa(t);$('say').innerHTML=t;$('say').hidden=!t;Oto.play(Oto.of(t))};
 const hush=()=>{run++;if(self.speechSynthesis)speechSynthesis.cancel()};
 // もんだいの上の帯：もどる・名前・すすみぐあい
 const qh=(t,q,u='もん')=>`<div class="qh"><button id="back" aria-label="もどる"><svg viewBox="0 0 32 32"><path d="M19 8l-8 8 8 8"/></svg></button><div class="mid">${t}${q?`<div class="bar"><i style="width:${q.i/q.list.length*100}%"></i></div>`:''}</div>${q?`<span class="ato">あと ${q.list.length-q.i}${u}</span>`:''}</div>`;
@@ -23,9 +25,13 @@ const app=(id,pic,name,small='',c='')=>`<button class="app ${c}" id="${id}"><b s
 const dans=()=>CALC.decor(save);
 const SEI={g:'女の子',b:'男の子'};
 const hosi=()=>`<span class="hosi">★ ${save.mono.star}</span>`;
+$('otobtn').onclick=()=>{save.oto=save.oto==='off'?'':'off';keep();otoBtn();say(save.oto?'音を けしたよ':'音が 出るよ')};
 $('d_nm').onclick=()=>{if(mode==='home')nameIsle()};
 function title(){const l=who.list();$('lv').textContent=l.length>1&&!save.nm?l.find(x=>x.id===who.cur()).label:''}
-Scene.hook.walk=()=>{if(mode==='home')say('')};
+Scene.hook.walk=()=>{if(mode==='home'||mode==='tanken')say('')};
+// たんけん：下の画面を消して、島を広く見ながら歩く
+function tanken(){if(lock||mode!=='home')return;mode='tanken';document.body.classList.add('tan');Scene.explore(true);say(`じめんを おすと 歩くよ<br>なぞると まわりが 見えるよ${Core.look(save).size<0?'':'<br>家の ドアを おすと 入れるよ'}`)}
+$('tanbtn').onclick=tanken;$('tanend').onclick=()=>{if(mode==='tanken')home()};
 
 // ── 数を入れる：スマホと同じ並びのボタンか、スマホのキーボード（おうちの人の画面で選ぶ）──
 const kb=$('kb'),os=()=>save.pad==='os';let padMax=6,padDot=false;
@@ -39,9 +45,10 @@ document.addEventListener('mousedown',e=>{if(document.activeElement===kb&&e.targ
 {const vv=self.visualViewport,f=()=>{const on=document.activeElement===kb&&innerHeight-vv.height>120;document.body.classList.toggle('kbd',on);document.body.style.height=on?vv.height+'px':'';if(on){scrollTo(0,0);$('go')?.scrollIntoView({block:'nearest'})}};if(vv){vv.addEventListener('resize',f);vv.addEventListener('scroll',f);kb.addEventListener('blur',f)}}
 
 // ── しごとを選ぶ ──
-function home(msg){kb.blur();memo(false,true);mode='home';lock=false;job=null;hush();Scene.clear();$('panel').className='';if(!save.g)return chooseGrade();if(!save.sei)return chooseSei();Core.roll(save,today());keep();title();if(save.ie.wait)return erabu();
+let tan=false;
+function home(msg){tan=false;document.body.classList.remove('tan');Scene.explore(false);kb.blur();memo(false,true);mode='home';lock=false;job=null;hush();Scene.clear();$('panel').className='';if(!save.g)return chooseGrade();if(!save.sei)return chooseSei();Core.roll(save,today());keep();title();if(save.ie.wait)return erabu();
  const d=save.today.done,left=(q,n)=>q?q.list.length-q.i:n,n=E7?left(save.today.e,CHU1.N('eng')):left(S4?save.today.c:save.today.q,6),z=left(save.today.s,CHU1.N('soc')),k=left(save.today.k,kanjiN),[first,,last]=Core.jobs(save),p=Core.site(save),card=(id,pic,name,left)=>app('j_'+id,pic,name,d[id]?'もっと やる':left,d[id]?'done':'');
- $('panel').className='home';title();$('main').innerHTML=`<div class="wd" style="background-image:url(${PIC.bg})">${hosi()}<div><div class="px t">${p.name?p.name+'づくり':'島'}</div>${p.name?`<div class="px big">${p.at}<small> / ${p.need}</small></div>`:'<div class="px big fin">かんせい</div>'}</div><div><p>${who.ok()?(tsugi()?`3つ できると<br>「${tsugi()}」を えらべるよ`:p.name?'3つ できると<br>島の 工事が すすむよ':Core.giftLeft(save)?'3つ できると<br>もようがえの ものが もらえるよ':'すきなだけ<br>あそんでね'):'この画面では<br>きろくが のこりません'}</p>${p.name?`<div class="pip">${Array.from({length:p.need},(_,i)=>`<i class="${i<p.at?'on':''}"></i>`).join('')}</div>`:''}</div></div>
+ $('panel').className='home';title();$('main').innerHTML=`<div class="wd" style="background-image:url(${PIC.bg})">${hosi()}<div><div class="px t">${p.name?p.name+(p.name.length>3?'':'づくり'):'島'}</div>${p.name?`<div class="px big">${p.at}<small> / ${p.need}</small></div>`:'<div class="px big fin">かんせい</div>'}</div><div><p>${who.ok()?(tsugi()?`3つ できると<br>「${tsugi()}」を えらべるよ`:p.name?'3つ できると<br>島の 工事が すすむよ':Core.giftLeft(save)?'3つ できると<br>もようがえの ものが もらえるよ':'すきなだけ<br>あそんでね'):'この画面では<br>きろくが のこりません'}</p>${p.name?`<div class="pip">${Array.from({length:p.need},(_,i)=>`<i class="${i<p.at?'on':''}"></i>`).join('')}</div>`:''}</div></div>
 <div class="apps">${E7?card('eng','eng','英語',n<CHU1.N('eng')?`あと ${n}問`:n+'問'):card(first,'calc',save.sub.calc===1?'けいさん':S4?'計算':'九九',n<6?`あと ${n}もん`:'6もん')}${card('kanji','kanji',jiSel()?'もじ':save.sub.kanji<1?GRADES[save.sub.kanji].name:save.sub.kanji===1?'かん字':'漢字',k<kanjiN?`あと ${k}字`:kanjiN+'字')}${Z7?card('soc','soc','社会',z<CHU1.N('soc')?`あと ${z}問`:z+'問'):card('story','story','おはなし','1もん')}</div>
 <div class="dock">${app('d_ie','heya','家の 中')}${app('d_kyara',save.sei+0,'きがえ')}${app('d_moyo','deco','もようがえ')}${app('d_tomo','tomo','ともだち')}</div>`;
  $('d_moyo').onclick=()=>moyo();$('d_kyara').onclick=()=>kyara();$('d_ie').onclick=ie;$('d_tomo').onclick=tomo;
@@ -237,12 +244,12 @@ function kyara(k='fuku'){if(!['home','kyara'].includes(mode))return;const enter=
 const hirosa=()=>Core.look(save).size;
 function ie(){if(mode!=='home')return;if(hirosa()<0)return say('家が できたら 入れるよ。しごとを 3つ しよう');lock=true;Scene.goIn(save.mono.on,hirosa());naka('ゆかを なぞると 歩くよ。明かりや テレビも さわってみてね')}
 function naka(msg=''){mode='ie';title();$('panel').className='';$('main').innerHTML='<div class="row two"><button id="h_kagu">家具を かえる</button><button id="h_out">外に 出る</button></div>';say(msg);$('h_kagu').onclick=()=>kagu();$('h_out').onclick=deru}
-const deru=()=>{if(mode==='ie'){Scene.goOut();home('')}else if(mode==='visit')tomoSoto()};
+const deru=()=>{if(mode==='ie'){const t=tan;Scene.goOut();home('');if(t)tanken()}else if(mode==='visit')tomoSoto()};
 const shas={};
 function kagu(k='bed'){const enter=mode!=='kagu';mode='kagu';if(enter)say('しごとを 1つ すると ほしが 1こ もらえるよ');
  if(!shas[k])shas[k]=k==='wall'||k==='floor'?Mono.LIST[k].map((x,i)=>Heya.swatch(k,i)):[k==='bed'||k==='desk'?Scene.shots(k,[0])[0]:'',...Scene.shots(k,Mono.LIST[k].map((x,i)=>i).slice(1))];
  narabe({title:'家具',keys:['bed','desk','shelf','table','rug','deco','wall','floor'],k,head:q=>Mono.HEAD[q],pic:i=>shas[k][i],show:on=>Scene.setRoom(on,hirosa(),true),end:()=>naka(),again:kagu,note:(q,i,t)=>q==='deco'&&i&&!t&&!Mono.isOn(save.mono,q,i)?Mono.LIST[q][i][0]+'を しまった':''})}
-Scene.hook.door=()=>{if(mode==='home')ie();else if(mode==='visit')tomoNaka()};Scene.hook.out=deru;
+Scene.hook.door=()=>{if(mode==='tanken'){if(hirosa()<0)return say('家が できたら 入れるよ');mode='home';document.body.classList.remove('tan');tan=true;ie()}else if(mode==='home')ie();else if(mode==='visit')tomoNaka()};Scene.hook.out=deru;
 // ── 友達の島：見た目だけの「しょうたいリンク」で行き来する ──
 const HERE=/^https/.test(location.protocol)?location.origin+location.pathname:'https://nakama-no-shima.github.io/',esc=s=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 function tomo(){if(mode!=='home')return;mode='tomo';lock=true;title();$('panel').className='';
