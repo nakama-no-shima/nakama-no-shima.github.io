@@ -82,7 +82,7 @@ function make(S,re,G){
  put('Bush_Common_Flowers',[{p:[-3.6,-4.1],s:.85},{p:[4,-4.4],s:.9,a:1},{p:[6,-1.5],s:.8,a:2},{p:[-6.2,1.7],s:.75,a:4}],{Leaves_NormalTree:bl});
  put('Bush_Common',[{p:[-5.9,-1.8],s:.9},{p:[3.5,-5.3],s:.8,a:2},{p:[-1.6,-5.8],s:.9,a:1},{p:[6.4,2.1],s:.7,a:1}],{Leaves_TwistedTree:bl2});
  mats.Rocks.color.set('#e9e4dc');put('Rock_Medium_1',[{p:[-6.1,3.2],s:.42},{p:[7.4,-1.7],s:.5,a:2},{p:[-7.6,-2.4],s:.45,a:1}]);put('Rock_Medium_3',[{p:[5.9,3.5],s:.36,a:1},{p:[-4,6.6],s:.3,a:3}]);
- const free=(x,z)=>!(Math.abs(x)<2.5&&z>-5&&z<-1.6)&&Math.hypot(x*.86,z-1.9)>3.15&&!(Math.abs(x)<.9&&z<1&&z>-2.6)&&Math.hypot(x,z)<edge(Math.atan2(z,x))-1.35;
+ const free=(x,z)=>!(Math.abs(x)<2.75&&z>-5&&z<-1.15)&&Math.hypot(x*.86,z-1.9)>3.15&&!(Math.abs(x)<.9&&z<1&&z>-2.6)&&Math.hypot(x,z)<edge(Math.atan2(z,x))-1.35;
  const spots=(n,lo,hi)=>{const o=[];while(o.length<n){const a=ran(0,6.283),r=Math.sqrt(rnd())*8.6,x=Math.cos(a)*r,z=Math.sin(a)*r;if(free(x,z))o.push({p:[x,z],s:ran(lo,hi),a:ran(0,6.28)})}return o};
  put('Flower_3_Group',spots(20,.24,.36),null,false);put('Flower_4_Group',spots(22,.2,.32),null,false);put('Clover_1',spots(26,.24,.4),null,false);put('Fern_1',spots(9,.1,.15),null,false);put('Plant_1',spots(12,.35,.5),null,false);
  mats.PathRocks.color.set('#fff2de');put('RockPath_Round_Small_1',[{p:[-.1,-1.7,.01],s:.62},{p:[-.2,-.3,.01],s:.62,a:2}]);put('RockPath_Round_Small_2',[{p:[.22,-1,.01],s:.62,a:1},{p:[.2,.45,.01],s:.6,a:3}]);
@@ -104,43 +104,12 @@ function make(S,re,G){
  const home=new T.Group();home.position.set(0,0,-3.35);S.add(home);
  const tx=t=>{const c=t.clone();c.wrapS=c.wrapT=T.RepeatWrapping;c.needsUpdate=true;return c};
  const wood=std('#a87447',{roughness:.85,normalMap:tx(bark.normalMap),normalScale:new T.Vector2(.5,.5)}),dark=std('#6b4327',{roughness:.85,normalMap:wood.normalMap,normalScale:new T.Vector2(.6,.6)});
- const inst=std('#ffffff',{roughness:.82}),pal=(a)=>a[Math.floor(rnd()*a.length)];
- const base=new T.Group();home.add(base);
- {const it=[];const cols=['#9a958c','#aaa59a','#8a877f','#b5aea0'];for(let i=0;i<15;i++){const x=-1.72+i*.246;it.push({p:[x,.1,1.28],r:[ran(-.1,.1),ran(-.15,.15),ran(-.1,.1)],s:[1,ran(.85,1.15),1],c:pal(cols)},{p:[x,.1,-1.28],s:1,c:pal(cols)})}for(let i=0;i<10;i++){const z=-1.1+i*.246;it.push({p:[1.76,.1,z],r:[0,1.57+ran(-.1,.1),0],c:pal(cols)},{p:[-1.76,.1,z],r:[0,1.57+ran(-.1,.1),0],c:pal(cols)})}scatter(base,rb(.24,.26,.24,.06,3),inst,it);
-  for(let i=0;i<12;i++)mesh(base,rb(.27,.08,2.5,.015),i%2?wood:std(pal(['#b07c4e','#9c6a3f']),{normalMap:wood.normalMap}),-1.52+i*.277,.2,0)}
- const site=new T.Group();home.add(site);[[-1.65,1.15],[1.65,1.15],[-1.65,-1.15],[1.65,-1.15]].forEach(p=>mesh(site,new T.CylinderGeometry(.05,.06,1.1,10),wood,p[0],.7,p[1]));
- const st=[0,1,2].map(()=>{const g=new T.Group();g.visible=false;home.add(g);return g});
- // 1：かべ・ドア・まど
- {const g=st[0],pl=std('#f3e2bd',{roughness:.95});mesh(g,rb(3.1,1.62,2.2,.03),pl,0,1.04,0);
-  const beam=(w,hh,x,y,z,rz=0,ry=0,d=.12)=>{const m=mesh(g,rb(w,hh,d,.02),dark,x,y,z);m.rotation.set(0,ry,rz);return m};
-  for(const z of[1.12,-1.12]){[-1.52,1.52,-.52,.52].forEach(x=>beam(.15,1.66,x,1.05,z));beam(3.2,.15,0,1.84,z);beam(1,.13,-1.02,.32,z);beam(1,.13,1.02,.32,z)}
-  for(const x of[1.57,-1.57]){[-1.08,0,1.08].forEach(z=>beam(.15,1.66,x,1.05,z));beam(2.3,.15,x,1.84,0,0,1.57);beam(2.3,.13,x,.32,0,0,1.57);beam(1.75,.11,x,1.08,.54,.95*Math.sign(x),1.57,.08);beam(1.75,.11,x,1.08,-.54,-.95*Math.sign(x),1.57,.08)}
-  // ドア
-  const arch=(w,hh,d,m,z)=>{const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,hh);s.absarc(0,hh,w/2,0,Math.PI);const k=mesh(g,new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:2,curveSegments:20}),m,0,.24,z);return k};
-  arch(.86,.86,.06,std('#8b8780'),1.1);arch(.7,.86,.07,std('#3f7f86',{normalMap:wood.normalMap}),1.14);[-.21,-.07,.07,.21].forEach(x=>mesh(g,rb(.012,1.05,.02,.004),std('#28575d'),x,.8,1.235));[.5,1.02].forEach(y=>mesh(g,rb(.6,.06,.03,.01),std('#3a3a3d',{metalness:.7,roughness:.4}),0,y,1.24));mesh(g,new T.SphereGeometry(.04,14,10),std('#e0b34a',{metalness:.8,roughness:.3}),.24,.78,1.27);
-  mesh(g,rb(1,.1,.4,.03),std('#a39d92'),0,.2,1.42);
-  // まど
-  const glass=std('#ffdf94',{emissive:'#ffb648',emissiveIntensity:.35,roughness:.15});
-  for(const x of[-1.02,1.02]){mesh(g,rb(.54,.58,.05,.02),glass,x,1.12,1.11);[[.64,.08,0,.31],[.64,.08,0,-.31]].forEach(p=>mesh(g,rb(p[0],p[1],.1,.02),wood,x+p[2],1.12+p[3],1.15));[-.29,.29].forEach(k=>mesh(g,rb(.07,.62,.1,.02),wood,x+k,1.12,1.15));mesh(g,rb(.04,.56,.06,.01),wood,x,1.12,1.15);mesh(g,rb(.5,.04,.06,.01),wood,x,1.12,1.15);
-   mesh(g,rb(.7,.16,.2,.03),dark,x,.72,1.24);parts('Flower_3_Group').forEach(o=>[-.2,0,.2].forEach((k,i)=>{const f=mesh(g,o.geometry,o.material,x+k,.74,1.26);f.scale.setScalar(.16);f.rotation.y=i*2+x}))}
-  // ランプ
-  const lp=new T.Group();lp.position.set(.62,1.45,1.3);g.add(lp);mesh(lp,rb(.03,.03,.24,.008),dark,0,.14,-.06);mesh(lp,new T.CylinderGeometry(.05,.065,.13,6),std('#ffe6a6',{emissive:'#ffb648',emissiveIntensity:1.6}));mesh(lp,new T.ConeGeometry(.09,.08,6),std('#3a3a3d'),0,.1,0)}
- // 2：やね（かわらを1まいずつ）
- let roofI;const roofCols=[['#b5472f','#c4553a','#a53d2a','#cf6446'],['#2f6f94','#3a80a6','#285f82','#4b90b4'],['#6d4a92','#7d58a4','#5e3f80','#8c68b2'],['#3e7a4e','#4a8a5a','#336a42','#5a9a68']];
- {const g=st[1],an=.82,L=2.05,it=[];const tri=new T.Shape();tri.moveTo(-1.62,0);tri.lineTo(1.62,0);tri.lineTo(0,1.68);[1.02,-1.08].forEach(z=>{const m=mesh(g,new T.ExtrudeGeometry(tri,{depth:.06,bevelEnabled:false}),std('#f3e2bd'),0,1.88,z)});
-  const bm=(w,x,y,rz,z)=>{mesh(g,rb(w,.12,.1,.02),dark,x,y,z).rotation.z=rz};[1.14,-1.12].forEach(z=>{bm(1.6,0,2.45,0,z);bm(1.3,0,2.5,1.57,z)});
-  for(const s of[-1,1]){const d=mesh(g,rb(L,.08,2.86,.02),dark,s*(Math.cos(an)*L/2-.02),3.66-Math.sin(an)*L/2,0);d.rotation.z=-s*an;
-   for(let r=0;r<11;r++)for(let k=0;k<13;k++){const t=(r+.55)/11*L,off=r%2*.115;it.push({p:[s*(Math.cos(an)*t+Math.sin(an)*.07),3.68-Math.sin(an)*t+Math.cos(an)*.07,-1.44+k*.232+off],r:[ran(-.03,.03),0,-s*(an-.13)+ran(-.02,.02)],s:[1,1,ran(.94,1.04)]})}
-   for(const z of[1.46,-1.46]){const e=mesh(g,rb(L+.05,.16,.09,.02),wood,s*(Math.cos(an)*L/2),3.7-Math.sin(an)*L/2,z);e.rotation.z=-s*an}}
-  roofI=scatter(g,rb(.27,.06,.22,.022,2),inst,it);for(let i=0;i<12;i++){const m=mesh(g,new T.CylinderGeometry(.1,.1,.26,12,1,false,0,Math.PI),wood,0,3.72,-1.38+i*.252);m.rotation.set(Math.PI/2,Math.PI/2,0,'XYZ')}
-  mesh(g,new T.CylinderGeometry(.22,.22,.08,28),wood,0,2.95,1.17).rotation.x=Math.PI/2;mesh(g,new T.CylinderGeometry(.16,.16,.09,28),std('#ffdf94',{emissive:'#ffb648',emissiveIntensity:.35}),0,2.95,1.18).rotation.x=Math.PI/2;mesh(g,rb(.03,.32,.03,.008),wood,0,2.95,1.24);mesh(g,rb(.32,.03,.03,.008),wood,0,2.95,1.24)}
- const setRoof=n=>{const c=new T.Color();seed=99;for(let i=0;i<roofI.count;i++)roofI.setColorAt(i,c.set(pal(roofCols[n])));roofI.instanceColor.needsUpdate=true};roofI.setColorAt(0,new T.Color('#fff'));setRoof(0);
- // 3：えんとつ・さく・花・けむり
- const smoke=[];{const g=st[2],it=[],cols=['#a08c7c','#b39c89','#8d7b6d','#c0aa95'];for(let y=0;y<8;y++)for(let k=0;k<4;k++){const a=k*Math.PI/2+(y%2?.0:.0),o=y%2?.07:-.07;it.push({p:[.98+Math.cos(a)*.15-Math.sin(a)*o,2.6+y*.17,-.45+Math.sin(a)*.15+Math.cos(a)*o],r:[ran(-.04,.04),-a+1.57,0],c:pal(cols)})}scatter(g,rb(.27,.16,.16,.03,2),inst,it);mesh(g,rb(.56,.1,.56,.03),std('#8a857c'),.98,3.98,-.45);
-  const pk=(x,z,r=0)=>{const o=mesh(g,rb(.11,.62,.05,.02),std('#f4ead6'),x,.3,z);o.rotation.y=r;const c=mesh(g,new T.ConeGeometry(.075,.1,4),std('#f4ead6'),x,.65,z);c.rotation.y=r+.785;c.scale.z=.5};
-  for(const s of[-1,1]){for(let i=0;i<7;i++)pk(s*(.85+i*.23),2,0);[.2,.45].forEach(y=>mesh(g,rb(1.55,.06,.03,.01),std('#e6d9bf'),s*1.54,y,1.97));for(let i=1;i<5;i++)pk(s*2.24,2-i*.23,1.57)}
-  parts('Flower_4_Group').forEach(o=>[-1.9,-1.45,-1.05,1.05,1.45,1.9].forEach((x,i)=>{const f=mesh(g,o.geometry,o.material,x,0,1.68);f.scale.setScalar(.27);f.rotation.y=i*1.3}));
-  for(let i=0;i<7;i++){const m=new T.Mesh(new T.SphereGeometry(.16,14,10),new T.MeshStandardMaterial({color:'#fff',transparent:true,opacity:.6,roughness:1,depthWrite:false}));g.add(m);smoke.push(m)}}
- const tick=(t,calm)=>{time.value=calm?0:t;smoke.forEach((m,i)=>{const k=((calm?0:t*.22)+i/7)%1;m.position.set(.98+k*k*.7,4.1+k*1.5,-.45+k*.2);m.scale.setScalar(.45+k*1.5);m.material.opacity=.55*(1-k)*Math.min(1,k*6)});if(!calm){dust.position.y=Math.sin(t*.4)*.25;dust.rotation.y=t*.02}};
- return{home,st,site,setRoof,tick,wood,dark,sun,tree,mats,parts,h}}
-return{make,mesh,rb,std,scatter,edge,h,hi,ISLE}})();
+ const house=House.make(home,{wood,dark,mats,parts});
+ const tick=(t,calm)=>{time.value=calm?0:t;house.tick(t,calm);if(!calm){dust.position.y=Math.sin(t*.4)*.25;dust.rotation.y=t*.02}};
+ return{home,house,tick,wood,dark,sun,tree,mats,parts,h}}
+// 動かない部品を、材質ごとに1つの形へまとめる（スマホで重くならないように）。動く物は userData.move を付けておく
+const bake=(g,ok=()=>true)=>{g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),lots=new Map();
+ (function look(o){for(const c of o.children){if(c.userData.move){if(c.isGroup&&g!==c)bake(c,ok);continue}if(c.isMesh&&!c.isInstancedMesh&&!c.renderOrder&&ok(c.material)){const k=c.material.uuid+c.castShadow;lots.has(k)||lots.set(k,[]);lots.get(k).push(c)}look(c)}})(g);
+ for(const l of lots.values()){if(l.length<2)continue;const P=[],N=[],U=[];for(const m of l){const q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();q.applyMatrix4(inv.clone().multiply(m.matrixWorld));const a=q.attributes,n=a.position.count;for(const v of a.position.array)P.push(v);for(const v of a.normal.array)N.push(v);if(a.uv)for(const v of a.uv.array)U.push(v);else for(let i=0;i<n*2;i++)U.push(0);m.parent.remove(m)}
+  const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('normal',new T.Float32BufferAttribute(N,3));q.setAttribute('uv',new T.Float32BufferAttribute(U,2));mesh(g,q,l[0].material).castShadow=l[0].castShadow}};
+return{make,bake,mesh,rb,std,scatter,edge,h,hi,ISLE}})();

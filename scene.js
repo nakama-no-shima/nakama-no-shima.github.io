@@ -89,7 +89,7 @@ let yaw=.3,yawGoal=.3,party=0,down=null,now=0;const clock=new T.Clock(),ray=new 
 cv.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,l:e.clientX,m:false};cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!down)return;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)down.m=true;if(down.m)yawGoal-=(e.clientX-down.l)*.008;down.l=e.clientX};
 cv.onpointercancel=()=>down=null;
-cv.onpointerup=e=>{if(down&&!down.m&&!slots.length&&!busy){const b=cv.getBoundingClientRect(),p=new T.Vector3();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(ray.ray.intersectPlane(flat,p)){p.y=0;limit(p);if(Math.abs(p.x)<2.4&&p.z<-1.2&&p.z>-5.4)p.z=-1;me.goal=p;hook.walk()}}down=null};
+cv.onpointerup=e=>{if(down&&!down.m&&!slots.length&&!busy){const b=cv.getBoundingClientRect(),p=new T.Vector3();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(ray.ray.intersectPlane(flat,p)){p.y=0;limit(p);if(Math.abs(p.x)<hx()+.25&&p.z<-1.2&&p.z>-5.4)p.z=-1;me.goal=p;hook.walk()}}down=null};
 const size=()=>{const w=view.clientWidth,hh=view.clientHeight;re.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix()};const ro=new ResizeObserver(size);ro.observe(view);
 // ── はしと つぎの島：どこを歩けるか ──
 const [IX,IZ]=World.ISLE,A=new T.Vector3(-6.72,0,IZ),Z=new T.Vector3(-14.15,0,IZ),zone=x=>!open||x>-6.9?0:x<-13.9?2:1;
@@ -99,8 +99,9 @@ const push=p=>{if(zone(p.x)===2)for(const[n,x,z,r]of SOLID){if(stage<n)continue;
 const limit=p=>{const z=zone(p.x);if(z===0)p.clampLength(0,7);else if(z===1)p.z=IZ;else{const x=p.x-IX,y=p.z-IZ,d=Math.hypot(x,y);if(d>3.7){p.x=IX+x/d*3.7;p.z=IZ+y/d*3.7}if(stage>24)p.z=Math.max(p.z,IZ-.5);push(p)}return p};
 const via=(o,g)=>{const a=zone(o.position.x),b=zone(g.x),far=q=>Math.hypot(o.position.x-q.x,o.position.z-q.z)>.25;if(a===b)return g;if(a===0)return far(A)?A:Z;if(a===2)return far(Z)?Z:A;return b===2?Z:A};
 const ground=(x,z)=>{if(x>-7.1)return W.h(x,z);const b=x>-13.7&&Math.abs(z-IZ)<.6&&open?B.deck(x):-9;return Math.max(b,x<-12?World.hi(x-IX,z-IZ):W.h(x,z))};
+const hx=()=>W.house.half();
 function walk(o,g,v,dt){g=via(o,g);const dx=g.x-o.position.x,dz=g.z-o.position.z,d=Math.hypot(dx,dz);if(d<.06)return 0;const s=Math.min(d,v*dt);let nx=o.position.x+dx/d*s,nz=o.position.z+dz/d*s;
- if(Math.abs(nx)<2.15&&nz<-1.55&&nz>-5.1){if(Math.abs(o.position.x)<2.15)nz=Math.max(nz,-1.55);else nx=2.15*Math.sign(o.position.x)}
+ const X=hx();if(Math.abs(nx)<X&&nz<-1.55&&nz>-5.1){if(Math.abs(o.position.x)<X)nz=Math.max(nz,-1.55);else nx=X*Math.sign(o.position.x)}
  const stuck=Math.hypot(nx-o.position.x,nz-o.position.z)<s*.2;if(stuck){if(o===me)me.goal=null;return 0}
  o.position.x=nx;o.position.z=nz;turn(o,Math.atan2(dx,dz),dt*10);return 1}
 const turn=(o,a,k)=>{let r=a-o.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));o.rotation.y+=r*Math.min(1,k)};
@@ -111,7 +112,7 @@ function tick(){requestAnimationFrame(tick);const raw=clock.getDelta(),dt=Math.m
  pals.forEach((p,i)=>{let g=p.goal;if(!g){const r=.8+.38*Math.sqrt(i),a=i*2.4;g=v3.set(me.position.x+Math.cos(a)*r*1.15,0,me.position.z+.3+Math.sin(a)*r);limit(g)}
   const m=walk(p,g,shot?5.2:p.goal?3.5:2.8,dt);if(!m)turn(p,yaw,dt*5);const w=m&&!calm?Math.sin(t*15+p.ph):0,j=joy?Math.abs(Math.sin(t*8+p.ph)):0;p.position.y=ground(p.position.x,p.position.z)+j*.45;p.b.position.y=Math.abs(w)*.04;p.b.rotation.z=w*.1;p.f1.position.z=.03+w*.07;p['f-1'].position.z=.03-w*.07;
   const up=j>.05||p.log.visible;p.a1.rotation.z=up?2.6:.6;p['a-1'].rotation.z=up?-2.6:-.6;p.a1.position.y=p['a-1'].position.y=up?.27:.19;const br=calm?0:Math.sin(t*2.6+p.ph)*.022;p.b.scale.set(1-br*.5,1+br-(j>0&&j<.2?.08:0),1-br*.5)});
- [...W.st,...B.st].forEach(p=>{if(p.visible&&p.t!=null){const k=Math.min(1,(t-p.t)/.8);p.scale.setScalar(calm?1:Math.max(.01,1+2.4*(k-1)**3+1.4*(k-1)**2))}});
+ [...W.house.st,...B.st].forEach(p=>{if(p.visible&&p.t!=null){const k=Math.min(1,(t-p.t)/.8);p.scale.setScalar(calm?1:Math.max(.01,1+2.4*(k-1)**3+1.4*(k-1)**2))}});
  sparks.forEach((m,i)=>{const k=(t-pt)/1.1;m.visible=k>=0&&k<1&&!calm;if(m.visible){const a=i*2.4,r=.35+k*1;m.position.set(me.position.x+Math.cos(a+k*2)*r,.3+(i%6)*.22+k*.9,me.position.z+Math.sin(a+k*2)*r);m.scale.setScalar(1.6*(1-k));m.rotation.y=t*6}});
  moveTick(t);W.tick(t,calm);D.tick(t,calm);D.hide(slots.length>0);B.tick(t,calm);
  const out=Math.min(1,Math.max(0,(-me.position.x-4.5)/3)),mix=(a,b)=>a+(b-a)*out,sx=shot?shot.at[0]*.85:me.position.x*out;W.sun.target.position.x+=(sx-W.sun.target.position.x)*Math.min(1,dt*3);W.sun.position.x=W.sun.target.position.x-8;
@@ -128,9 +129,17 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const load=async prog=>{const [na,an,...hs]=await Promise.all(files.map(f=>get(f,prog)));an.animations.forEach(c=>clips[c.name]=c);W=World.make(S,re,na.scene);D=Decor.make(S,W);B=Build.make(S,W);makePals();hs.forEach((g,i)=>addHero(i,g));makeHeads()};
 const start=()=>{dress();size();re.compile(S,cam);tick()};
 const setHero=(i,fx)=>{wear=i;if(!fx)return heroes.length&&dress();dress();puff();party=now+1.3};
-const setBuild=(n,fresh)=>{W.st.forEach((g,i)=>{const on=i<n;if(on&&!g.visible&&fresh)g.t=now;g.visible=on});W.site.visible=n<1;D.garden(n-3);B.st.forEach((g,i)=>{const on=i<n-8;if(on&&!g.visible&&fresh)g.t=now;g.visible=on});open=n>=13;stage=n};
+const setBuild=(n,fresh)=>{D.garden(n-3);B.st.forEach((g,i)=>{const on=i<n-8;if(on&&!g.visible&&fresh)g.t=now;g.visible=on});open=n>=13;stage=n};
+// 家：look の形にする。fresh＝新しくできた所
+const aim=()=>{const f=W.house.frame();shot={at:[.2,Math.max(1.6,f.y-.15),-3.1],yaw:.38,d:Math.max(9,f.r*3.9),w:3.1,p:.2}},setHouse=(l,fresh)=>{W.house.set(l,fresh,now);if(mode==='pick')aim()};let mode='';
+// 選ぶときは、家に近づいて見る
+const focus=on=>{busy=on;mode=on?'pick':'';if(on){clear();yawGoal=.38;aim();me.goal=null;me.position.set(-3.5,0,-.6);pals.forEach((p,i)=>p.goal=new T.Vector3(-4.6+(i%4)*.55,0,.1+Math.floor(i/4)*.5))}else{shot=null;yawGoal=0;me.goal=new T.Vector3(0,0,1.5);pals.forEach(p=>p.goal=null)}};
+// それぞれの形の写真を小さくとる。さいごに back の形へもどす
+function photos(list,back,part){const cv=document.createElement('canvas'),x=cv.getContext('2d'),el=re.domElement,c=cam.clone();cv.width=cv.height=220;const hid=[me,...pals,show].filter(o=>o.visible);hid.forEach(o=>o.visible=false);
+ const r=list.map(l=>{W.house.set(l);const f=W.house.frame(part),z=-3.35+(f.z||0),q=f.p||.16,d=f.r*1.27/(Math.tan(17*Math.PI/180)*Math.min(1,cam.aspect));c.position.set(f.x+Math.sin(.42)*Math.cos(q)*d,f.y+Math.sin(q)*d,z+Math.cos(.42)*Math.cos(q)*d);c.lookAt(f.x,f.y,z);c.updateMatrixWorld();re.render(S,c);const s=Math.min(el.width,el.height);x.drawImage(el,(el.width-s)/2,(el.height-s)/2,s,s,0,0,220,220);return cv.toDataURL('image/jpeg',.82)});
+ hid.forEach(o=>o.visible=true);W.house.set(back);return r}
 const cheer=s=>{party=now+s};
 // 仲間が丸太をはこぶ。build があれば着いた所で工事が進む
 async function carry(build,n=0){const v=B.view(n);busy=true;clear();yawGoal=0;me.goal=new T.Vector3(1.6,0,.8);cheer(1.2);await wait(1300);if(v){shot=v;yawGoal=v.yaw}pals.forEach((p,i)=>{p.log.visible=true;const a=.25+i/11*2.65;p.goal=v?new T.Vector3(v.go[0]+(i%4-1.5)*.5*(v.go[2]||1),0,v.go[1]+(Math.floor(i/4)-1)*.45):new T.Vector3(Math.cos(a)*2.85,0,-3.1+Math.sin(a)*2.5)});await wait(v?v.ms:2700);pals.forEach(p=>p.log.visible=false);if(build)build();cheer(1.5);await wait(v?3200:1700);pals.forEach(p=>p.goal=null);if(v){shot=null;yawGoal=0}busy=false}
-return{setSei,puff:()=>{puff();party=now+1.3},info:()=>re.info.render,HERO,hook,load,start,setHero,setBuild,setRoof:n=>W.setRoof(n),setDecor:l=>D.set(l),groups,change,count,clear,cheer,carry,wait};
+return{setSei,puff:()=>{puff();party=now+1.3},info:()=>re.info.render,HERO,hook,load,start,setHero,setBuild,setHouse,photos,focus,setDecor:l=>D.set(l),groups,change,count,clear,cheer,carry,wait};
 })();

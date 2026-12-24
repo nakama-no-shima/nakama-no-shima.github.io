@@ -56,12 +56,8 @@ const X0=-7.1,LEN=6.6,ZZ=ISLE[1],deck=x=>{const u=Math.min(1,Math.max(0,(X0-x)/L
   [[-1.5,-.6],[1.5,-.6]].forEach(([x,z])=>{put(g,cy(.04,.05,1.9,10),wood,[x,.95,z]);lamp(g,x,1.96,z)});flags(g,[-1.5,1.8,-.6],[1.5,1.8,-.6],11,.3)}
  {const g=f(-.6,-4.6),cs=['#e8604c','#f2974a','#f5d24a','#6fc06a','#4fa9e2','#8a6fd0'];cs.forEach((c,i)=>{const o=put(g,new T.TorusGeometry(5.4-i*.24,.125,8,72,PI),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.72,depthWrite:false}),[0,-.5,0]);o.castShadow=o.receiveShadow=false;o.renderOrder=3});for(const s of[-1,1])for(let i=0;i<4;i++){const o=put(g,new T.SphereGeometry(.5+(i%2)*.18,16,12),std('#ffffff',{roughness:1,transparent:true,opacity:.92}),[s*(4.3+i*.42),-.1+(i%3)*.16,.1+(i%2)*.3]);o.castShadow=false}}}
 
-// 動かない部品を、材質ごとに1つの形へまとめる（スマホで重くならないように）
 const KEEP=new Set([bark,wood,dark,white,red,blue,yel,stone,rope,glow,metal,...FL,...Object.values(memo)]);
-for(const g of st){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),lots=new Map();
- (function look(o){for(const c of o.children){if(c.userData.move)continue;if(c.isMesh&&!c.isInstancedMesh&&!c.renderOrder&&KEEP.has(c.material)){const k=c.material.uuid+c.castShadow;lots.has(k)||lots.set(k,[]);lots.get(k).push(c)}look(c)}})(g);
- for(const l of lots.values()){if(l.length<2)continue;const P=[],N=[],U=[];for(const m of l){const q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();q.applyMatrix4(inv.clone().multiply(m.matrixWorld));const a=q.attributes,n=a.position.count;for(const v of a.position.array)P.push(v);for(const v of a.normal.array)N.push(v);if(a.uv)for(const v of a.uv.array)U.push(v);else for(let i=0;i<n*2;i++)U.push(0);m.parent.remove(m)}
-  const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('normal',new T.Float32BufferAttribute(N,3));q.setAttribute('uv',new T.Float32BufferAttribute(U,2));mesh(g,q,l[0].material).castShadow=l[0].castShadow}}
+for(const g of st)World.bake(g,m=>KEEP.has(m));
 
 // 工事の場所ごとの、カメラと運ぶ先（at＝見る所、d＝きょり、w＝入れたい横はば）
 const VIEW=[{at:[-10.2,.4,ZZ],yaw:.35,d:12,w:4.3,p:.36,go:[-5.6,ZZ],ms:3000},{at:[4.6,1.75,-1.8],yaw:.12,d:9,w:2.1,p:.2,go:[4.0,.9],ms:2600},{at:[-4.9,2.6,-11.2],yaw:-1.05,d:15,w:3.4,p:.2,go:[-3.7,-5.6],ms:3400},{at:[-17.6,1.1,.6],yaw:.12,d:12,w:4.6,p:.3,go:[-15.2,1.2,.7],ms:4600}];

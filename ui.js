@@ -14,14 +14,31 @@ const say=t=>{$('say').innerHTML=t;$('say').hidden=!t};
 const hush=()=>{run++;if(self.speechSynthesis)speechSynthesis.cancel()};
 const heroes=()=>Math.min(3,save.steps),dans=()=>CALC.decor(save);
 const SEI={g:'女の子',b:'男の子'},other=()=>save.sei==='g'?'b':'g';
-function title(){const p=Core.site(save.steps);const l=who.list();$('lv').textContent=(l.length>1?l.find(x=>x.id===who.cur()).label+'　':'')+(!p.name?'島が ぜんぶ かんせい':`${p.name}づくり ${p.at} / ${p.need}`)}
+function title(){const p=Core.site(save);const l=who.list();$('lv').textContent=(l.length>1?l.find(x=>x.id===who.cur()).label+'　':'')+(!p.name?'島が ぜんぶ かんせい':`${p.name}づくり ${p.at} / ${p.need}`)}
 Scene.hook.walk=()=>{if(mode==='home')say('')};
 
 // ── しごとを選ぶ ──
-function home(msg){memo(false,true);mode='home';lock=false;job=null;hush();Scene.clear();if(!save.g)return chooseGrade();if(!save.sei)return chooseSei();Core.roll(save,today());keep();title();
+function home(msg){memo(false,true);mode='home';lock=false;job=null;hush();Scene.clear();if(!save.g)return chooseGrade();if(!save.sei)return chooseSei();Core.roll(save,today());keep();title();if(save.ie.wait)return erabu();
  const d=save.today.done,left=(q,n)=>q?q.list.length-q.i:n,n=left(S4?save.today.c:save.today.q,6),k=left(save.today.k,kanjiN),first=S4?'calc':'kuku',card=(id,name,left)=>`<button class="job ${d[id]?'done':''}" id="j_${id}"><span>${name}</span><small>${d[id]?'できた！ もっと やる':left}</small></button>`;
- $('main').innerHTML=`<h2>${save.today.built?'きょうの しごとは おわり！':'きょうの しごと'}</h2>`+card(first,S4?'計算':'九九',n<6?`あと ${n}もん`:'6もん')+card('kanji','漢字',k<kanjiN?`あと ${k}字`:kanjiN+'字')+card('story','おはなし もんだい','1もん')+`<p class="sub">${who.ok()?(save.today.built?(Core.site(save.steps).name?'また あした、つづきを つくろう。':'また あした、島で あそぼう。'):(Core.site(save.steps).name?'3つ できると、島の 工事が すすむよ。':'島は かんせい！ きょうも 3つ やってみよう。')):'この画面では、きろくが のこりません。'}</p>`;
+ $('main').innerHTML=`<h2>しごと</h2>`+card(first,S4?'計算':'九九',n<6?`あと ${n}もん`:'6もん')+card('kanji','漢字',k<kanjiN?`あと ${k}字`:kanjiN+'字')+card('story','おはなし もんだい','1もん')+`<p class="sub">${who.ok()?(tsugi()?`3つ できると、「${tsugi()}」を えらべるよ。`:Core.site(save).name?'3つ できると、島の 工事が すすむよ。':Core.giftLeft(save)?'3つ できると、もようがえの ものが もらえるよ。':'島は かんせい！ すきなだけ あそんでね。'):'この画面では、きろくが のこりません。'}</p>`;
  $('j_'+first).onclick=S4?calc4:kuku;$('j_kanji').onclick=kanji;$('j_story').onclick=ST4?story4:story;say(msg===undefined?'じめんを タップすると 歩くよ':msg)}
+// ── 家を選ぶ・もようがえ ──
+const IE=Core.IE,tsugi=()=>{const k=Core.nextSlot(save);return k&&IE.head[k]},FIRST='さいしょ',nameOf=(k,i)=>i===3?FIRST:IE.name[Core.slotKey(save,k)][i],setIe=f=>Scene.setHouse(Core.look(save),f);
+const pics=(k,ids,lock)=>{const l=Core.look(save),ok=ids.filter(i=>!lock(i)),ph=Scene.photos(ok.map(i=>({...l,[k]:i})),l,k);return`<div class="pic">${ids.map(i=>lock(i)?'<button disabled><i>？</i>ひみつ</button>':`<button id="p${i}" aria-pressed="false"><img alt="" src="${ph[ok.indexOf(i)]}">${nameOf(k,i)}</button>`).join('')}</div>`};
+const mark=n=>document.querySelectorAll('.pic button[id]').forEach(b=>b.setAttribute('aria-pressed',b.id==='p'+n));
+// しごとが3つ終わったら：3つの中から1つ
+function erabu(){const k=Core.nextSlot(save);let c=-1;mode='erabu';lock=true;$('box').hidden=true;title();Scene.focus(true);
+ $('main').innerHTML=`<h2>${IE.head[k]}を えらぼう</h2>${pics(k,[0,1,2],()=>false)}<button id="kime" disabled>これに する</button>`;say('おすと、島の 家で ためせるよ');
+ for(const i of[0,1,2])$('p'+i).onclick=()=>{if(c===i)return;c=i;mark(i);Scene.setHouse({...Core.look(save),[k]:i},k);say(nameOf(k,i));$('kime').disabled=false};
+ $('kime').onclick=async()=>{if(c<0)return;const n=nameOf(k,c);if(!Core.choose(save,c))return;keep();title();setIe();$('main').innerHTML=`<h2>${n}に きまり！</h2>`;say(Core.nextSlot(save)?`${n}が できた！`:'家が かんせい！');Scene.cheer(1.6);await Scene.wait(2400);Scene.focus(false);home(tsugi()?`つぎは「${tsugi()}」を えらべるよ`:'つぎは 島の 工事だよ。家は「もようがえ」で かえられるよ')}}
+// もようがえ：持っているものに変える
+const ROOF=['赤','青','むらさき','みどり'],DOT=['#b5472f','#2f6f94','#6d4a92','#3e7a4e'];
+function moyo(k){const l=Core.look(save),tabs=IE.order.filter(t=>t==='extra'?l.size<3&&l.size>=0&&save.ie.n>5:l[t]>=0);if(!tabs.length)return say('家が できたら かえられるよ');
+ k=k||tabs[0];const enter=mode!=='moyo';mode='moyo';lock=true;$('box').hidden=true;if(enter)Scene.focus(true);const own=k==='color'?[]:Core.owned(save,k),name={size:'大きさ',roof:'やね',wall:'かべ',win:'まど',yard:'にわ',extra:'へや',color:'やねの色'};
+ $('main').innerHTML=`<div class="top"><h2>もようがえ</h2><button id="owari">おわる</button></div><div class="tabs">${[...tabs,...(l.roof>=0?['color']:[])].map(t=>`<button id="t_${t}" aria-pressed="${t===k}">${name[t]}</button>`).join('')}</div>`+(k==='color'?`<div class="pic">${ROOF.map((n,i)=>`<button id="p${i}"><i style="background:${DOT[i]}"></i>${n}</button>`).join('')}</div>`:pics(k,own.includes(3)?[0,1,2,3]:[0,1,2],i=>!own.includes(i)));
+ mark(l[k]);say(k!=='color'&&own.length<3?'「？」は、しごとを すると もらえるよ':'すきな ものを おしてね');$('owari').onclick=()=>{Scene.focus(false);home('')};
+ for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>moyo(b.id.slice(2));
+ for(const b of document.querySelectorAll('.pic button[id]'))b.onclick=()=>{const i=+b.id[1];if(k==='color')save.roof=i;else if(!Core.change(save,k,i))return;keep();setIe(k==='color'?'roof':k);mark(i);say(k==='color'?ROOF[i]+'の やね':nameOf(k,i));if(k==='size')setTimeout(()=>{if(mode==='moyo'&&$('t_size')?.getAttribute('aria-pressed')==='true'&&!!$('t_extra')!==(Core.look(save).size<3&&save.ie.n>5))moyo('size')},900)}}
 // はじめて開いたときだけ：学年、つぎに男の子・女の子を選ぶ
 function chooseGrade(){mode='sei';title();$('box').hidden=true;const l=Object.keys(GRADES).filter(g=>GRADES[g].sub.calc);$('main').innerHTML=`<h2>なん年生？</h2><div class="row two">${l.map(g=>`<button id="g_${g}">${GRADES[g].name}</button>`).join('')}</div><p class="sub">あとから おうちの人が かえられるよ。</p>`;say('');for(const g of l)$('g_'+g).onclick=()=>{Core.setGrade(save,+g);use(save);keep();home()}}
 function chooseSei(){mode='sei';title();$('box').hidden=true;$('main').innerHTML='<h2>どっちで あそぶ？</h2><div class="row two"><button id="s_g">女の子</button><button id="s_b">男の子</button></div><p class="sub">あとから「キャラ」で かえられるよ。</p>';say('');for(const k of['g','b'])$('s_'+k).onclick=()=>{save.sei=k;keep();Scene.setSei(k);Scene.puff();home()}}
@@ -135,25 +152,26 @@ function hint4(pre=''){const {q}=job,e=STORY4.evalF(q.f);if(!job.at){const n=job
 function answer4(){if(lock||!job.text)return;const {q}=job;if(!CALC.same(job.text,q.a)){job.miss++;job.text='';document.querySelector('.ab').textContent='';return hint4('おしい！ ')}
  lock=true;hush();memo(false,true);Core.answerStory(save,q.id,{miss:job.miss,hint:job.hint},job.day);keep();say(`せいかい！ ${tight(q.f)} ＝ ${CALC.show(q.den?`[□/${q.den}]`:'□',q.a)}${q.u}`);const id=run;Scene.cheer(1.2);setTimeout(()=>{if(id===run)finish('story')},2000)}
 
-const DONE=['かべが できた！','やねが できた！','家が かんせい！','花が さいたよ！','花が ふえたよ！','また 花が ふえたよ！','もう すこしで 花畑だ！','花畑が かんせい！','はしの はしらが 立った！','はしらが むこうまで とどいた！','いたを はりはじめたよ！','いたが むこうまで つながった！','はしが かんせい！ わたってみよう！','木の上に ゆかが できた！','はしごが ついたよ！','小さな へやが できた！','やねが ついたよ！','ツリーハウスが かんせい！','海に 石の 土台が できた！','とうだいの 下が できた！','もっと 高く なったよ！','てっぺんが できた！','とうだいに 光が ついた！','つぎの島に 花の アーチが できた！','赤い きのこの 家が できた！','青と 黄色の 家も できた！','みんなの テーブルが できた！','大きな にじが かかった！ 島が かんせい！'];
+const DONE=['花が さいたよ！','花が ふえたよ！','また 花が ふえたよ！','もう すこしで 花畑だ！','花畑が かんせい！','はしの はしらが 立った！','はしらが むこうまで とどいた！','いたを はりはじめたよ！','いたが むこうまで つながった！','はしが かんせい！ わたってみよう！','木の上に ゆかが できた！','はしごが ついたよ！','小さな へやが できた！','やねが ついたよ！','ツリーハウスが かんせい！','海に 石の 土台が できた！','とうだいの 下が できた！','もっと 高く なったよ！','てっぺんが できた！','とうだいに 光が ついた！','つぎの島に 花の アーチが できた！','赤い きのこの 家が できた！','青と 黄色の 家も できた！','みんなの テーブルが できた！','大きな にじが かかった！ 島が かんせい！'];
 // ── おわったら：木をはこぶ、工事、ごほうび。記録は先に残す ──
 async function finish(id){lock=true;mode='build';const first=!Core.roll(save,job.day).done[id],r=Core.finishJob(save,id,job.day),fresh=dans().filter(a=>!job.before.includes(a)),hero=r.built&&save.steps<=3;
  if(id==='kuku')save.today.q=null;if(id==='kanji')save.today.k=null;if(id==='calc')save.today.c=null;if(hero)save.wear=save.steps;keep();
  $('main').innerHTML='<h2>よく がんばったね！</h2>';
- if(first){say('なかまが 木を はこぶよ');await Scene.carry(r.built?()=>{Scene.setBuild(save.steps,true);title();say(DONE[save.steps-1]||'島は ぜんぶ できているよ！')}:()=>say('木が あつまった！'),r.built?save.steps:0)}
+ if(first){say('なかまが 木を はこぶよ');await Scene.carry(r.built?()=>{Scene.setBuild(save.ie.isl+3,true);title();say(r.pick?'ざいりょうが そろった！':r.isl?DONE[save.ie.isl-1]:'きょうも ありがとう！')}:()=>say('木が あつまった！'),r.isl?save.ie.isl+3:0)}
  else{say('もっと できたね！');Scene.clear();Scene.cheer(1.4);await Scene.wait(1700)}
  if(hero){Scene.setHero(save.wear,true);say(`「${Scene.HERO[save.wear][1]}」に なれるよ！`);await Scene.wait(2000)}
  for(const a of fresh){Scene.setDecor(dans());Scene.cheer(1.4);say(`${S4?'計算の わざが ふえた！':Core.danDone(save,a)?a+'のだん ぜんぶ おぼえた！':'九九が ふえた！'} ${DECOR[a]}が できたよ`);await Scene.wait(2800)}
- if(!$('box').hidden)closet();home(r.built?'きょうの 工事が おわったよ':first?'つぎの しごとも できるかな':'')}
+ if(r.gift){Scene.cheer(1.4);say(`「${Core.giftName(r.gift)}」を もらった！ もようがえで つかえるよ`);await Scene.wait(3000)}
+ if(!$('box').hidden)closet();home(r.built?'つぎの しごとも できるよ':first?'つぎの しごとも できるかな':'')}
 
 // ── キャラと屋根 ──
-function closet(){const n=heroes();$('box').innerHTML=Scene.HERO.map((h,i)=>`<button id="w${i}" class="${i===save.wear?'sel':''} ${i>n?'lock':''}">${i>n?`？<small>工事 あと${i-n}回</small>`:h[1]}</button>`).join('')+`<button id="sei">${SEI[other()]}に かえる</button><button id="roof" class="${n<3?'lock':''}">やねの色${n<3?'<small>家が できたら</small>':''}</button>`;
+function closet(){const n=heroes();$('box').innerHTML=Scene.HERO.map((h,i)=>`<button id="w${i}" class="${i===save.wear?'sel':''} ${i>n?'lock':''}">${i>n?`？<small>工事 あと${i-n}回</small>`:h[1]}</button>`).join('')+`<button id="sei">${SEI[other()]}に かえる</button><button id="moyo" class="${Core.look(save).size<0?'lock':''}">もようがえ${Core.look(save).size<0?'<small>家が できたら</small>':''}</button>`;
  Scene.HERO.forEach((h,i)=>$('w'+i).onclick=()=>{if(i>heroes())return say(`工事が あと ${i-heroes()}回で なれるよ`);save.wear=i;keep();Scene.setHero(i,true);closet()});
  $('sei').onclick=()=>{save.sei=other();keep();Scene.setSei(save.sei);Scene.puff();closet()};
- $('roof').onclick=()=>{if(heroes()<3)return say('家が できたら かえられるよ');save.roof=(save.roof+1)%4;keep();Scene.setRoof(save.roof)}}
-$('wear').onclick=()=>{if(mode==='load'||mode==='sei')return;$('box').hidden=!$('box').hidden;if(!$('box').hidden){say('');closet()}};
+ $('moyo').onclick=()=>{if(mode!=='home')return say('さきに しごとを おわらせてね');moyo()}}
+$('wear').onclick=()=>{if(['load','sei','erabu','moyo'].includes(mode))return;$('box').hidden=!$('box').hidden;if(!$('box').hidden){say('');closet()}};
 // ── おうちの人の画面 ──
-const apply=()=>{if(!SEI[save.sei])save.sei='';Scene.setSei(save.sei);save.wear=Math.max(0,Math.min(save.wear|0,heroes()));Scene.setHero(save.wear);Scene.setRoof((save.roof|0)%4);Scene.setBuild(save.steps);Scene.setDecor(dans())};
+const apply=()=>{if(!SEI[save.sei])save.sei='';Scene.setSei(save.sei);save.wear=Math.max(0,Math.min(save.wear|0,heroes()));Scene.setHero(save.wear);setIe();Scene.setBuild(save.ie.isl+3);Scene.setDecor(dans())};
 const swap=s=>{const old=JSON.stringify(save);use(s);who.setPrev(old);keep();apply()};
 const enter=s=>{use(s);apply()};
 Oya.hold($('oyabtn'),()=>mode==='home'||(mode!=='load'&&!lock&&say('さきに しごとを おわらせてね'),false),()=>{mode='oya';hush();$('box').hidden=true;
