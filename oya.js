@@ -1,0 +1,61 @@
+// おうちの人の画面。ui.js から Oya.open(c) で開く。c は記録の出し入れ役
+const Oya=(()=>{
+const el=document.getElementById('oya'),$=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"]/g,x=>'&#'+x.charCodeAt(0)+';');
+let S4,LV,KANJI,c,pen='known',sure=0,out=0,note={},code='',got=null;
+const day=()=>Core.dayKey(new Date()),md=k=>k.split('-').slice(1).map(Number).join('/'),n0=v=>Number(v)||0;
+const kState=(s,k)=>s.kset[k]==='known'?'known':Core.knows(s,k)?'done':s.kset[k]||(s.kanji[k]?'now':'');
+const MARK={known:'済',first:'先',done:'◎',now:'練'},NAME={known:'もうできる',first:'先に出す',done:'おぼえた',now:'練習中','':'まだ'};
+const msg=k=>`<p class="msg" role="status">${note[k]||''}</p>`;
+const sum=s=>`やった日 ${s.days.length}日、工事 ${n0(s.steps)}回、おはなし 段階${n0(s.lv)}`;
+function cal(s){const t=day(),dow=new Date().getDay(),from=Core.addDays(t,-21-dow),done=new Set(s.days);
+ return'<div class="cal" role="img" aria-label="さいきん4週間で '+Array.from({length:28},(_,i)=>Core.addDays(from,i)).filter(d=>done.has(d)).length+'日 やりました">'+[...'日月火水木金土'].map(d=>`<b>${d}</b>`).join('')+Array.from({length:28},(_,i)=>{const d=Core.addDays(from,i);return`<span class="${done.has(d)?'on':''} ${d===t?'now':''} ${d>t?'off':''}">${i&&!d.endsWith('-01')?+d.slice(8):md(d)}</span>`}).join('')+'</div>'}
+// 小3・小4の計算：種類ごとの進みぐあい
+const calcBox=s=>`<section><h3>計算</h3><p>もうできる種類を押すと、出題しなくなります。もう一度押すと戻ります。</p>${CALC.GROUPS[s.sub.calc].map(([g,n])=>`<p><b>${n}</b></p><div class="dan two">${CALC.LIST.filter(i=>CALC.TYPES[i].g===g).map(i=>`<button id="o_c${i}" aria-pressed="${!!s.skip[i]}">${CALC.TYPES[i].name}<small>${s.skip[i]?'もうできる':CALC.learned(s,i)?'おぼえた':s.calc[i]?'練習中':'まだ'}</small></button>`).join('')}</div>`).join('')}<p class="s">毎日、3つの分野から2問ずつ出ます。ちがう日に2回できると、次の種類に進みます。</p></section>`;
+// 使う人と、教科ごとのレベル
+const SUBN={calc:'計算',kanji:'漢字',story:'おはなし問題'};
+function whoBox(s){const l=c.who.list(),cur=c.who.cur(),p=l.find(x=>x.id===cur);
+ return`<section><h3>使う人</h3>${l.length>1?`<p>使う人を押すと、島と記録がその人のものに変わります。</p><div class="dan two">${l.map(x=>`<button id="o_p${x.id}" aria-pressed="${x.id===cur}">${esc(x.label)}${x.g?'':'<small>まだ はじめていません</small>'}</button>`).join('')}</div>`:''}
+<label for="o_name">よび名（入れなくても使えます）</label><input id="o_name" maxlength="10" autocomplete="off" value="${esc(p.name)}"><p class="s">よび名は、このスマホの中だけに残ります。</p>
+<div class="pens"><button id="o_add">使う人をふやす</button>${l.length>1?`<button id="o_drop" ${out?'class="red"':''}>${out?'本当に外す':'この人を外す'}</button>`:''}</div>${msg('who')}<p class="s">1台を何人かで使うときだけ、ふやしてください。</p></section>
+<section><h3>${l.length>1?esc(p.label)+'の':''}問題のレベル</h3><p>学年に関係なく、1つずつ選べます。</p>${Core.SUB.map(k=>`<p><b>${SUBN[k]}</b></p><div class="pens">${Object.keys(GRADES).filter(g=>GRADES[g].sub[k]).map(g=>`<button id="o_g${k}${g}" aria-pressed="${s.sub[k]===+g}">${GRADES[g].sub[k]}</button>`).join('')}</div>`).join('')}<p class="s">変わるのは問題だけです。島・服・これまでの記録は、そのまま続きます。もっと細かくは、下の${s.sub.calc>2?'計算':'九九'}・漢字・おはなし問題で決められます。</p></section>`}
+function draw(){const s=c.save();S4=s.sub.calc>2;LV=GRADES[s.sub.story].lv;KANJI=KANJIS[s.sub.kanji];const wk=S4?[]:Core.weak(s.kuku,k=>s.skip[k[0]]),wc=S4?Core.weak(s.calc,k=>s.skip[k]||CALC.TYPES[k]?.lv!==s.sub.calc):[],own=new Set(Object.keys(KANJIS).filter(g=>g<=s.sub.kanji).flatMap(g=>KANJIS[g].map(k=>k[0]))),wj=Core.weak(s.kanji,k=>s.kset[k]==='known'||!own.has(k)),st=KANJI.map(k=>kState(s,k[0])),cnt=v=>st.filter(x=>x===v).length,L=s.log.slice(-10),h=f=>L.filter(f).length;
+ const top=el.scrollTop,id=document.activeElement?.id,paste=$('o_in')?.value||'';
+ el.innerHTML=`<div class="in"><header><h2>おうちの人の画面</h2><button id="o_close">閉じる</button></header>${c.canSave()?'':'<p class="msg">この画面では記録が残りません。設定も、閉じると消えます。</p>'}
+${whoBox(s)}
+<section><h3>これまで</h3><p>${sum(s)}</p>${cal(s)}<p class="s">色のついた日が、1つ以上やった日です。</p></section>
+<section><h3>苦手なもの</h3>${wk.length+wj.length+wc.length?`<ul>${wc.length?`<li>計算：${wc.map(([k,m])=>`<b>${CALC.TYPES[k].name}</b>（${m}回）`).join('、')}</li>`:''}${wk.length?`<li>九九：${wk.map(([k,m])=>`<b>${k.replace('x','×')}</b>（${m}回）`).join('、')}</li>`:''}${wj.length?`<li>漢字の読み：${wj.map(([k,m])=>`<b>${k}</b>（${m}回）`).join('、')}</li>`:''}</ul><p class="s">（　）は、まちがえた回数です。</p>`:'<p>今はありません。</p>'}<p class="s">まちがえたものは、合格するまで毎日出ます。合格したら1週間後にもう一度出ます。2回以上まちがえたものは、そのあともときどき混ざります。</p></section>
+${S4?calcBox(s):`<section><h3>九九</h3><p>もうできる段を押すと、出題しなくなります。もう一度押すと戻ります。</p><div class="dan">${Core.ORDER.map(a=>{let n=0;for(let b=1;b<=9;b++)n+=Core.learned(s,a,b);return`<button id="o_d${a}" aria-pressed="${!!s.skip[a]}">${a}の段<small>${s.skip[a]?'もうできる':n===9?'おぼえた':`${n} / 9`}</small></button>`}).join('')}</div><p class="s">「もうできる」にした段の飾りも、島に出ます。</p></section>`}
+<section><h3>漢字</h3><p>おぼえた ${cnt('done')}字、もうできる ${cnt('known')}字、練習中 ${cnt('now')}字、先に出す ${cnt('first')}字</p><p>付けたい印を選んで、字を押してください。もう一度押すと消えます。</p><div class="pens"><button id="o_known" aria-pressed="${pen==='known'}">済 もうできる</button><button id="o_first" aria-pressed="${pen==='first'}">先 先に出す</button></div><div class="kan">${KANJI.map((k,i)=>`<button id="o_k${i}" class="${st[i]}" aria-label="${k[0]} ${NAME[st[i]]}">${k[0]}<small>${MARK[st[i]]||''}</small></button>`).join('')}</div><p class="s">◎ おぼえた（ちがう日に2回できた）　練 練習中</p></section>
+<section><h3>おはなし問題</h3><div class="lv">${LV.map((t,i)=>`<button id="o_l${i+1}" aria-pressed="${s.lv===i+1}"><b>段階${i+1}</b>${t}</button>`).join('')}</div><p>${L.length?`さいきんの${L.length}問：ヒントなしで正解 ${h(x=>!x[2]&&!x[3])}問、ヒントを使った ${h(x=>x[2]>0&&x[2]<4)}問、最後のヒントまで ${h(x=>x[2]>=4)}問`:'まだ記録がありません。'}</p><p class="s">段階は自動でも変わります。ヒントなしで3問つづくと1つ上がり、最後のヒントまで使う問題が2問つづくと1つ下がります。</p></section>
+<section><h3>記録の控え</h3><p>別のスマホに移すときや、もしものために、記録を文字にして取っておけます。</p><button id="o_copy">控えをコピーする</button><textarea id="o_out" aria-label="記録の控え" readonly rows="3" ${code?'':'hidden'}>${code}</textarea>${msg('out')}<label for="o_in">控えから戻す（ここに貼り付け）</label><textarea id="o_in" rows="3"></textarea><button id="o_load">${got?'この記録に入れかえる':'控えを確かめる'}</button>${msg('in')}</section>
+<section><h3>最初からやり直す</h3><p>記録と島を、全部はじめの状態に戻します。</p><div class="pens">${sure?`<button id="o_no">やめる</button>`:''}<button id="o_reset" class="red">${['最初からやり直す','本当に消す','もう一度確認。消してよい'][sure]}</button></div>${msg('reset')}${c.hasPrev()?'<p>入れかえや、やり直しの前の記録が1つ残っています。</p><button id="o_prev">1つ前の記録に戻す</button>':''}${msg('prev')}</section></div>`;
+ $('o_in').value=paste;el.scrollTop=top;if(id&&$(id))$(id).focus({preventScroll:true});
+ const set=f=>()=>{f(c.save());Core.repick(c.save());c.keep();draw()};
+ $('o_close').onclick=close;
+ const fresh=()=>{sure=out=0;note={};code='';got=null;$('o_in').value=''};
+ for(const p of c.who.list())if($('o_p'+p.id))$('o_p'+p.id).onclick=()=>{fresh();c.pick(p.id);if(!c.save().g)return close();draw()};
+ for(const k of Core.SUB)for(const g in GRADES)if(GRADES[g].sub[k])$('o_g'+k+g).onclick=()=>{fresh();c.sub(k,+g);draw()};
+ $('o_name').oninput=e=>c.who.rename(e.target.value);$('o_name').onchange=draw;
+ // ふやしたら画面を閉じて、その人の学年を選ぶところから始める
+ $('o_add').onclick=()=>{fresh();c.add();close()};
+ if($('o_drop'))$('o_drop').onclick=()=>{if(!out){out=1;note={who:'一覧から外すと、この人の島はもう開けません。残したいときは、先に下の「記録の控え」を取ってください。'};return draw()}fresh();c.drop();if(!c.save().g)return close();draw()};
+ if(S4)for(const i of CALC.listOf(s.sub.calc))$('o_c'+i).onclick=set(s=>{if(s.skip[i])delete s.skip[i];else s.skip[i]=1});
+ else for(const a of Core.ORDER)$('o_d'+a).onclick=set(s=>{if(s.skip[a])delete s.skip[a];else s.skip[a]=1});
+ $('o_known').onclick=()=>{pen='known';draw()};$('o_first').onclick=()=>{pen='first';draw()};
+ KANJI.forEach(([k],i)=>$('o_k'+i).onclick=set(s=>{if(s.kset[k]===pen)delete s.kset[k];else s.kset[k]=pen}));
+ for(let i=1;i<=5;i++)$('o_l'+i).onclick=set(s=>Core.setLevel(s,i));
+ $('o_copy').onclick=async()=>{try{code=await Core.pack(c.save())}catch{note={out:'このスマホでは控えを作れませんでした。OSを新しくすると作れます。'};return draw()}note={};draw();const t=$('o_out');let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch{t.focus({preventScroll:true});t.select();t.setSelectionRange(0,code.length);try{ok=document.execCommand('copy')}catch{}}note={out:ok?'コピーしました。LINEやメモに貼って取っておいてください。':'自動でコピーできませんでした。上の文字を長押しして、全部コピーしてください。'};draw()};
+ $('o_in').oninput=()=>{if(got){got=null;note={};draw()}};
+ $('o_load').onclick=async()=>{if(got){const g=got;got=null;code='';$('o_in').value='';c.replace(g);note={in:'入れかえました。'};return draw()}
+  const g=await Core.unpack($('o_in').value);if(!g)note={in:'読み取れませんでした。文字が全部入っているか確かめてください。今の記録はそのままです。'};else{got=g;note={in:`今の記録：${sum(c.save())}<br>控えの記録：${sum(g)}`}}draw()};
+ $('o_reset').onclick=()=>{note={};if(sure<2){sure++;note={reset:sure===1?`消える記録：${sum(c.save())}`:'これが最後の確認です。'};return draw()}sure=0;code='';got=null;c.replace(Core.newSave(c.save().g));note={reset:'最初の状態に戻しました。'};draw()};
+ if($('o_no'))$('o_no').onclick=()=>{sure=0;note={};draw()};
+ if($('o_prev'))$('o_prev').onclick=()=>{sure=0;code='';c.prev();note={prev:'1つ前の記録と入れかえました。もう一度押すと、元に戻ります。'};draw()}}
+function open(ctx){c=ctx;sure=out=0;note={};code='';got=null;pen='known';el.innerHTML='';el.hidden=false;draw();el.scrollTop=0;$('o_close').focus()}
+function close(){el.hidden=true;el.innerHTML='';c.close()}
+el.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+// 3秒の長押しで開く印
+function hold(b,ready,go,tip){let tm;const on=()=>{if(tm)return;if(!ready())return;b.classList.add('on');tm=setTimeout(()=>{off(true);go()},3000)},off=done=>{if(!tm)return;clearTimeout(tm);tm=0;b.classList.remove('on');if(!done)tip()};
+ b.onpointerdown=e=>{if(e.button)return;on()};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>off();b.oncontextmenu=e=>e.preventDefault();
+ b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();on()}};b.onkeyup=b.onblur=()=>off()}
+return{open,hold}})();
