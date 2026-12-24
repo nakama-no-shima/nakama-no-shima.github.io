@@ -65,15 +65,19 @@ const RAW=[`
 const PR={'＋':1,'−':1,'×':2,'÷':2},tok=e=>e.match(/\[\d+\/\d+\]|[\d.]+|[＋−×÷()]/g);
 // 式の答え。小数は1000倍の整数で、分数は下の数でそろえて計算する
 const R6=v=>Math.round(v*1e6)/1e6;
-function evalF(e){const st=[],T=tok(e),den=+(e.match(/\/(\d+)\]/)?.[1]||0),out=[],op=[],ap=()=>{const o=op.pop(),b=out.pop(),a=out.pop();const v=R6(o==='＋'?a+b:o==='−'?a-b:o==='×'?a*b:a/b);st.push([`${a} ${o} ${b}`,v]);out.push(e.includes('[')?(o==='＋'?a+b:o==='−'?a-b:a*b):v)};
+// D＝答えの分数の下の数。書いていなければ、式の下の数と同じ
+function evalF(e,D){const st=[],T=tok(e),den=D===undefined?+(e.match(/\/(\d+)\]/)?.[1]||0):D,out=[],op=[],ap=()=>{const o=op.pop(),b=out.pop(),a=out.pop();const v=R6(o==='＋'?a+b:o==='−'?a-b:o==='×'?a*b:a/b);st.push([`${a} ${o} ${b}`,v]);out.push(e.includes('[')?(o==='＋'?a+b:o==='−'?a-b:o==='×'?a*b:a/b):v)};
  for(const t of T){if(t==='(')op.push(t);else if(t===')'){while(op.at(-1)!=='(')ap();op.pop()}else if(PR[t]){while(op.length&&PR[op.at(-1)]>=PR[t])ap();op.push(t)}else{const m=t.match(/\[(\d+)\/(\d+)\]/);out.push(m?m[1]/m[2]:+t)}}while(op.length)ap();
  const v=out[0]*(den||1);return{v:R6(v),den,st}}
 // 式の選択肢4つ：正しい式と、計算の記号だけをかえた式
-function forms(f){const alt={'＋':'−×÷','−':'＋×÷','×':'÷＋−','÷':'×−＋'},o=[f],T=f.split(' '),at=T.map((t,i)=>PR[t]?i:-1).filter(i=>i>=0),add=n=>{const s=n.join(' ');if(!o.includes(s)&&evalF(s).v>=0&&Math.abs(evalF(s).v-evalF(f).v)>1e-9)o.push(s)};
- if(f.includes('[')){const [a,p,b]=T;add(p==='＋'?(evalF(a).v>evalF(b).v?[a,'−',b]:[b,'−',a]):[a,'＋',b]);add([a,'×',b])}
+// g＝1（小1）では、たし算と ひき算だけ
+function forms(f,g){const alt=g===1?{'＋':'−','−':'＋'}:{'＋':'−×÷','−':'＋×÷','×':'÷＋−','÷':'×−＋'},o=[f],T=f.split(' '),at=T.map((t,i)=>PR[t]?i:-1).filter(i=>i>=0),add=n=>{const s=n.join(' ');if(!o.includes(s)&&evalF(s).v>=0&&Math.abs(evalF(s).v-evalF(f).v)>1e-9)o.push(s)};
+ if(g===1){const k=at.length;if(k===1&&T[1]==='＋'&&+T[0]<+T[2])add([T[2],'−',T[0]]);for(let m=1;m<1<<k;m++){const n=[...T];at.forEach((i,j)=>{if(m>>j&1)n[i]=alt[T[i]]});add(n)}}
+ else if(f.includes('[')&&g>4){const [a,p,b]=T;for(const n of[[a,'＋',b],[a,'−',b],[b,'−',a],[a,'×',b],[a,'÷',b],[b,'÷',a]])if(o.length<4)add(n)}
+ else if(f.includes('[')){const [a,p,b]=T;add(p==='＋'?(evalF(a).v>evalF(b).v?[a,'−',b]:[b,'−',a]):[a,'＋',b]);add([a,'×',b])}
  else for(let k=0;k<3;k++)for(const i of [...at].reverse()){const n=[...T];n[i]=alt[T[i]][k];if(o.length<4)add(n)}
  return o}
-const read=R=>R.map((t,l)=>t.trim().split('\n').map((r,i)=>{const [f,u,h,b]=r.split('|'),e=evalF(f);return{id:`${l+1}-${i}`,lv:l+1,f,u,h,a:String(e.v),den:e.den,s:b.split('。').filter(x=>x.trim()).map(x=>(x+'。').trim().split(' '))}}));
-const list=read(RAW),lists={3:read(globalThis.STORY3||require('../shou3/story.js')),4:list};
+const read=R=>R.map((t,l)=>t.trim().split('\n').map((r,i)=>{const [f0,u,h,b,pic]=r.split('|'),[f,d]=f0.split(' @'),e=evalF(f,d===undefined?d:d==='1'?0:+d);return{id:`${l+1}-${i}`,lv:l+1,f,u,h,pic,a:String(e.v),den:e.den,s:b.replace(/、(?! )/g,'、 ').split('。').filter(x=>x.trim()).map(x=>(x+'。').trim().split(' '))}}));
+const list=read(RAW),lists={1:read(globalThis.STORY1||require('../shou1/story.js')),3:read(globalThis.STORY3||require('../shou3/story.js')),4:list,5:read(globalThis.STORY5||require('../shou5/story.js')),6:read(globalThis.STORY6||require('../shou6/story.js'))};
 return{list,lists,evalF,forms}})();
 if(typeof module!=='undefined')module.exports=STORY4;

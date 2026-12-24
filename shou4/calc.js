@@ -31,7 +31,7 @@ const G={
  ['帯分数の たし算',r=>{const d=I(r,4,9),x=I(r,1,4),y=I(r,1,4),a=I(r,1,d-2),b=I(r,1,d-1-a);return{q:`${x}と [${a}/${d}] ＋ ${y}と [${b}/${d}] ＝ ${x+y}と [□/${d}]`,a:a+b,h:[`整数と 分数に 分けて 考えよう`,`整数は ${x} ＋ ${y} ＝ ${x+y}`,`分数の 上は ${a} ＋ ${b}`]}}],
  ['くり下がる 帯分数の ひき算',r=>{const d=I(r,4,9),y=I(r,1,3),x=y+I(r,2,4),b=I(r,2,d-1),a=I(r,1,b-1);return{q:`${x}と [${a}/${d}] − ${y}と [${b}/${d}] ＝ ${x-y-1}と [□/${d}]`,a:a+d-b,h:[`[${a}/${d}]から [${b}/${d}]は ひけないね`,`${x}から 1を かりて、${x-1}と [${a+d}/${d}]に しよう`,`${a+d} − ${b} は？`]}}]]};
 // レベルごとの分野と、その名前。番号は分野の名前＋順番
-const ALL={3:(globalThis.CALC3||require('../shou3/calc.js'))({I,dec}),4:G},GROUPS={3:[['kake','九九・かけ算'],['wari','わり算'],['tasu','たし算・ひき算（大きい数・小数・分数）']],4:[['kuku','九九・かけ算・わり算'],['shosu','小数'],['bunsu','分数']]};
+const K={I,pick,dec},ALL={1:(globalThis.CALC1||require('../shou1/calc.js'))(K),3:(globalThis.CALC3||require('../shou3/calc.js'))(K),4:G,5:(globalThis.CALC5||require('../shou5/calc.js'))(K),6:(globalThis.CALC6||require('../shou6/calc.js'))(K)},GROUPS={1:[['tashi','たし算'],['hiki','ひき算'],['kazu','数・時計']],5:[['shoA','小数のかけ算・わり算'],['bunA','倍数・約数・分数'],['kuraA','割合・速さ・図形']],6:[['bunB','分数のかけ算・わり算'],['hiB','比・文字・比例'],['zuB','円・体積・場合の数']],3:[['kake','九九・かけ算'],['wari','わり算'],['tasu','たし算・ひき算（大きい数・小数・分数）']],4:[['kuku','九九・かけ算・わり算'],['shosu','小数'],['bunsu','分数']]};
 const TYPES={},LIST=[];for(const lv in ALL)for(const g in ALL[lv])ALL[lv][g].forEach(([name,make],i)=>{const id=g+i;TYPES[id]={id,g,lv:+lv,name,make};LIST.push(id)});
 const listOf=lv=>LIST.filter(i=>TYPES[i].lv===lv);
 const make=(id,r=Math.random)=>{const p=TYPES[id].make(r);return{...p,a:String(p.a),id}};

@@ -7,7 +7,9 @@ let pool,S4,ST4,kanjiN,KANJI,STROKES,DATA,save,mode='load',lock=false,run=0,job=
 const who=Who.make({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)}),keep=()=>who.write(save);
 // 使う人やレベルが変わったら、問題を入れかえる
 const brand=()=>{const n=save.nm||'なかまの島';$('nm').textContent=document.title=n;$('hometitle').content=n};
-const use=s=>{save=s;brand();const g=s.sub.kanji||2;S4=s.sub.calc>2;ST4=s.sub.story>2;kanjiN=GRADES[g].kanji;KANJI=KANJIS[g];STROKES=Object.assign({},...Object.values(STROKE));pool=Object.keys(KANJIS).filter(n=>n<=g).flatMap(n=>KANJIS[n]);DATA=Object.fromEntries(pool.map(k=>[k[0],k]))};
+const use=s=>{save=s;brand();const g=s.sub.kanji||2;S4=s.sub.calc!==2;ST4=s.sub.story!==2;kanjiN=GRADES[g].kanji;KANJI=KANJIS[g];pool=Object.keys(KANJIS).filter(n=>n<=g).flatMap(n=>KANJIS[n]);DATA=Object.fromEntries(pool.map(k=>[k[0],k]));fude()};
+// 書き順は、今のレベルまでの分だけ読みこむ
+const yomi={},fude=()=>{const g=save.sub.kanji||0;return Promise.all([...document.querySelectorAll('script[data-n]')].filter(e=>e.dataset.n<=g).map(e=>yomi[e.dataset.n]||(yomi[e.dataset.n]=new Promise((ok,ng)=>{const s=document.createElement('script');s.src=e.getAttribute('src');s.onload=ok;s.onerror=()=>{yomi[e.dataset.n]=0;s.remove();ng()};document.head.append(s)})))).then(()=>{STROKES=Object.assign({},...Object.values(STROKE));return true},()=>false)};
 use(who.read());
 
 // ── 共通 ──
@@ -38,7 +40,7 @@ document.addEventListener('mousedown',e=>{if(document.activeElement===kb&&e.targ
 function home(msg){kb.blur();memo(false,true);mode='home';lock=false;job=null;hush();Scene.clear();$('panel').className='';if(!save.g)return chooseGrade();if(!save.sei)return chooseSei();Core.roll(save,today());keep();title();if(save.ie.wait)return erabu();
  const d=save.today.done,left=(q,n)=>q?q.list.length-q.i:n,n=left(S4?save.today.c:save.today.q,6),k=left(save.today.k,kanjiN),first=S4?'calc':'kuku',p=Core.site(save),card=(id,pic,name,left)=>app('j_'+id,pic,name,d[id]?'もっと やる':left,d[id]?'done':'');
  $('panel').className='home';title();$('main').innerHTML=`<div class="wd" style="background-image:url(${PIC.bg})">${hosi()}<div><div class="px t">${p.name?p.name+'づくり':'島'}</div>${p.name?`<div class="px big">${p.at}<small> / ${p.need}</small></div>`:'<div class="px big fin">かんせい</div>'}</div><div><p>${who.ok()?(tsugi()?`3つ できると<br>「${tsugi()}」を えらべるよ`:p.name?'3つ できると<br>島の 工事が すすむよ':Core.giftLeft(save)?'3つ できると<br>もようがえの ものが もらえるよ':'すきなだけ<br>あそんでね'):'この画面では<br>きろくが のこりません'}</p>${p.name?`<div class="pip">${Array.from({length:p.need},(_,i)=>`<i class="${i<p.at?'on':''}"></i>`).join('')}</div>`:''}</div></div>
-<div class="apps">${card(first,'calc',S4?'計算':'九九',n<6?`あと ${n}もん`:'6もん')}${card('kanji','kanji','漢字',k<kanjiN?`あと ${k}字`:kanjiN+'字')}${card('story','story','おはなし','1もん')}</div>
+<div class="apps">${card(first,'calc',save.sub.calc===1?'けいさん':S4?'計算':'九九',n<6?`あと ${n}もん`:'6もん')}${card('kanji','kanji',save.sub.kanji===1?'かん字':'漢字',k<kanjiN?`あと ${k}字`:kanjiN+'字')}${card('story','story','おはなし','1もん')}</div>
 <div class="dock">${app('d_ie','heya','家の 中')}${app('d_kyara',save.sei+0,'きがえ')}${app('d_moyo','deco','もようがえ')}${app('d_tomo','tomo','ともだち')}</div>`;
  $('d_moyo').onclick=()=>moyo();$('d_kyara').onclick=()=>kyara();$('d_ie').onclick=ie;$('d_tomo').onclick=tomo;
  $('j_'+first).onclick=S4?calc4:kuku;$('j_kanji').onclick=kanji;$('j_story').onclick=ST4?story4:story;say(msg===undefined?'じめんを タップすると 歩くよ':msg)}
@@ -86,7 +88,7 @@ function kukuAnswer(){if(lock||!job.text)return;const {a,b,q}=job;
 const next=ms=>{const id=run;setTimeout(()=>{if(id===run&&mode===job?.go)job.step()},ms)};
 
 // ── 漢字：読む → なぞる → 見ないで書く ──
-function kanji(){if(lock||mode!=='home')return;const day=today(),t=Core.roll(save,day);if(!t.k)t.k={list:Core.pickKanji(save,day,KANJI.map(k=>k[0]),pool.map(k=>k[0])),i:0};keep();mode='kanji';$('panel').className='';job={day,q:t.k,before:dans(),go:'kanji',step:yomu};Scene.clear();yomu()}
+async function kanji(){if(lock||mode!=='home')return;lock=true;const slow=setTimeout(()=>say('じゅんびを しているよ'),400),ok=await fude();clearTimeout(slow);lock=false;if(mode!=='home')return;if(!ok)return say('よみこめなかったよ。電波の いい ところで もういちど おしてね');const day=today(),t=Core.roll(save,day);if(!t.k)t.k={list:Core.pickKanji(save,day,KANJI.map(k=>k[0]),pool.map(k=>k[0])),i:0};keep();mode='kanji';$('panel').className='';job={day,q:t.k,before:dans(),go:'kanji',step:yomu};Scene.clear();yomu()}
 const bun=f=>{const [k,s,y]=DATA[job.k],[a,w,b]=s.split(/[{}]/),rub=t=>t.split(' ').map(x=>ruby(x)).join(' ');return`<div id="bun">${rub(a)}<span class="w">${f(w,y,k)}</span>${rub(b)}</div>`};
 const head=t=>qh(t,job.q,'字');
 function yomu(){const q=job.q;if(q.i>=q.list.length)return finish('kanji');lock=false;Object.assign(job,{k:q.list[q.i],hint:0,miss:0});const [,,y,d]=DATA[job.k],o=[y,...d].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
@@ -146,29 +148,30 @@ const MBTN='<button id="mbtn" aria-expanded="false" aria-controls="memo">メモ<
 const tape=([d,a,b])=>`<div class="tape" style="grid-template-columns:repeat(${d},1fr)">${Array.from({length:d},(_,i)=>`<i class="${b<0?(i<a+b?'a':i<a?'x':''):i<a?'a':i<a+b?'b':''}"></i>`).join('')}</div>`;
 function calc4(){if(lock||mode!=='home')return;const day=today(),t=Core.roll(save,day);if(!t.c)t.c={list:CALC.pickCalc(save,day),i:0};keep();mode='calc';$('panel').className='';job={day,q:t.c,before:dans(),go:'calc',step:askC};askC()}
 // 式が1行に入るいちばん大きい字にする
-const fit=()=>{const e=$('eq');for(const c of['','m','s']){e.className=c;if(e.scrollWidth<=e.clientWidth)break}};
+const kana=t=>t.replace(/([一-龠]+)\(([ぁ-ん]+)\)/g,'<ruby>$1<rt>$2</rt></ruby>'),qt=(p,b)=>kana(CALC.show(p.q,b));
+const fit=()=>{const e=$('eq');for(const c of['','m','s','x']){e.className=c;if(e.scrollWidth<=e.clientWidth)break}};
 function askC(){const q=job.q;if(q.i>=q.list.length)return finish('calc');const p=q.list[q.i];lock=false;Scene.clear();Object.assign(job,{p,hint:0,miss:0,text:''});memo(false,true);
- $('main').innerHTML=`${qh(p.again?'もういちど':CALC.TYPES[p.id].name,q)}<div id="eq">${CALC.show(p.q)}</div><div id="tape"></div>${pad(true)}<div class="row"><button id="hint">ヒント</button>${MBTN}<button id="go">こたえる</button></div>`;
- $('panel').scrollTop=0;$('back').onclick=back;padOn(6,true);memoOn();$('hint').onclick=()=>{if(!lock)calcHint()};$('go').onclick=calcAnswer;fit();say(p.again?'さっきの もんだいだよ':'')}
+ $('main').innerHTML=`${qh(p.again?'もういちど':CALC.TYPES[p.id].name,q)}<div id="eq"${p.t?' class="t"':''}>${qt(p)}</div><div id="tape"></div>${pad(save.sub.calc!==1)}<div class="row"><button id="hint">ヒント</button>${MBTN}<button id="go">こたえる</button></div>`;
+ $('panel').scrollTop=0;$('back').onclick=back;padOn(6,save.sub.calc!==1);memoOn();$('hint').onclick=()=>{if(!lock)calcHint()};$('go').onclick=calcAnswer;if(!p.t)fit();say(p.again?'さっきの もんだいだよ':'')}
 function calcHint(pre=''){const {p}=job;job.hint=Math.min(3,job.hint+1);if(p.bar&&job.hint===1)$('tape').innerHTML=tape(p.bar);if((p.id==='kuku0'||p.id==='kake0')&&job.hint===1){memo(false);const [a,b]=p.q.match(/\d+/g).map(Number);Scene.groups({kind:'kuku',per:a,n:b})}
- say(pre+CALC.show(p.h[job.hint-1],'□'));$('hint').textContent=`ヒント ${job.hint}/3`}
-function calcAnswer(){if(lock||!job.text)return;const {p,q}=job,full=CALC.show(p.q,p.a);
+ say(pre+kana(CALC.show(p.h[job.hint-1],'□')));$('hint').textContent=`ヒント ${job.hint}/3`}
+function calcAnswer(){if(lock||!job.text)return;const {p,q}=job,full=qt(p,p.a);
  if(CALC.same(job.text,p.a)){lock=true;if(!job.miss&&!p.again)Core.answerCalc(save,p.id,{ok:true,hint:job.hint},job.day);q.i++;keep();say(`せいかい！ ${full}`);Scene.cheer(.9);return next(1500)}
  if(!job.miss&&!p.again){Core.answerCalc(save,p.id,{ok:false,hint:job.hint},job.day);q.list.push({...p,again:1});keep()}
  job.miss++;put('');if(job.miss<3)return calcHint('おしい！ ');
  lock=true;document.querySelector('.ab').textContent=p.a;say(`こたえは こうだよ。 ${full}`);q.i++;keep();next(4000)}
 const tight=f=>CALC.show(f.replace(/\( /g,'(').replace(/ \)/g,')'),'');
 function story4(){if(lock||mode!=='home')return;mode='story';$('panel').className='';const day=today(),L=STORY4.lists[save.sub.story].flat(),q=L.find(q=>q.id===Core.pickStory(save,day))||L[0],ps=phrases(q.s);job={day,q,ps,hint:0,miss:0,at:0,text:'',before:dans(),out:[]};Scene.clear();memo(false,true);
- job.o=STORY4.forms(q.f).map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
- $('main').innerHTML=`${qh('おはなし もんだい')}<div id="q">${ps.map(l=>'<p>'+l.map(p=>`<span class="${p[2]}">${p[0]}</span>`).join('')+'</p>').join('')}</div><div class="row"><button id="read">よんで</button><button id="hint">ヒント</button>${MBTN}</div><div id="ans4"><p class="ask">どの 式に なるかな</p><div class="forms">${job.o.map((f,i)=>`<button id="f${i}">${tight(f)}</button>`).join('')}</div></div>`;
+ job.o=STORY4.forms(q.f,save.sub.story).map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+ $('main').innerHTML=`${qh('おはなし もんだい')}<div id="q">${ps.map(l=>'<p>'+l.map(p=>`<span class="${p[2]}">${p[0]}</span>`).join('')+'</p>').join('')}</div><div class="row"><button id="read">よんで</button><button id="hint">ヒント</button>${MBTN}</div><div id="ans4"><p class="ask">${save.sub.story===1?'どの しきに なるかな':'どの 式に なるかな'}</p><div class="forms${job.o.some(f=>f.length>17)?' l':''}">${job.o.map((f,i)=>`<button id="f${i}">${tight(f)}</button>`).join('')}</div></div>`;
  $('panel').scrollTop=0;$('back').onclick=back;$('read').onclick=()=>{if(!lock)readOut(ps)};memoOn();$('hint').onclick=()=>{if(!lock)hint4()};say('');
  job.o.forEach((f,i)=>$('f'+i).onclick=()=>{if(lock)return;if(f!==q.f){job.miss++;job.out.push(i);$('f'+i).disabled=true;return hint4('おしい！ ')}right4()})}
-function right4(){const {q}=job;job.at=1;job.st=0;hush();$('q').className='';$('ans4').innerHTML=`<div id="eq" class="${q.f.length>14?'s':'m'}">${tight(q.f)} ＝ ${CALC.show(q.den?`[□/${q.den}]`:'□')}<small>${q.u}</small></div>${pad(true)}<div class="row"><button id="go">こたえる</button></div>`;padOn(6,true);$('go').onclick=answer4;say('そう、その 式だね。計算しよう');$('go').scrollIntoView({block:'nearest'})}
+function right4(){const {q}=job;job.at=1;job.st=0;hush();$('q').className='';$('ans4').innerHTML=`<div id="eq">${tight(q.f)} ＝ ${CALC.show(q.den?`[□/${q.den}]`:'□')}<small>${q.u}</small></div>${pad(save.sub.story!==1)}<div class="row"><button id="go">こたえる</button></div>`;padOn(6,save.sub.story!==1);fit();$('go').onclick=answer4;say(save.sub.story===1?'そう、その しきだね。こたえは？':'そう、その 式だね。計算しよう');$('go').scrollIntoView({block:'nearest'})}
 // ヒント4は「いっしょに やった」しるし。段階を下げる目安になる
 function hint4(pre=''){const {q}=job,e=STORY4.evalF(q.f);if(!job.at){const n=job.st0=(job.st0||0)+1;job.hint=Math.min(3,job.hint+1);$('q').className='h';
-  if(n===1)return say(pre+'色の ついた 数に 気をつけて');if(n===2)return say(pre+q.h);const l=job.o.map((f,i)=>i).filter(i=>job.o[i]!==q.f&&!job.out.includes(i));
-  if(l.length>1){job.out.push(l[0]);$('f'+l[0]).disabled=true;return say(pre+'ちがう 式を 1つ へらしたよ')}job.hint=4;right4();return say(`式は こう なるよ。計算しよう`)}
- const st=e.st,n=job.st++,first=st.length>1?`先に ${st[0][0]} ＝ ${st[0][1]}`:q.den?`下の 数は ${q.den}の まま。上だけ 計算しよう`:/\./.test(q.f)?'小数点の いちに 気をつけて':'「メモ」で ひっ算を してみよう';
+  if(n===1&&q.pic){const [a,o,b]=q.f.split(' ');memo(false);Scene.change({item:q.pic,op:o==='＋'?'+':'-',a:+a,b:+b});return say(pre+'えを 見て かんがえよう')}if(n===1)return say(pre+'色の ついた 数に 気をつけて');if(n===2)return say(pre+q.h);const l=job.o.map((f,i)=>i).filter(i=>job.o[i]!==q.f&&!job.out.includes(i));
+  if(l.length>1){job.out.push(l[0]);$('f'+l[0]).disabled=true;return say(pre+'ちがう 式を 1つ へらしたよ')}job.hint=4;right4();return say(save.sub.story===1?'しきは こう なるよ。けいさんしよう':'式は こう なるよ。計算しよう')}
+ const st=e.st,n=job.st++,lv=save.sub.story,first=st.length>1?`先に ${st[0][0]} ＝ ${st[0][1]}`:lv===1?'「メモ」に まるを かいて かぞえて みよう':lv===5&&q.den?'下の 数を そろえてから、上だけ 計算しよう':/\[/.test(q.f)&&lv===6?(/÷/.test(q.f)?'わる 数を ひっくりかえして かけよう。さいごに 約分しよう':'上どうし、下どうし かけよう。さいごに 約分しよう'):q.den?`下の 数は ${q.den}の まま。上だけ 計算しよう`:/\./.test(q.f)?'小数点の いちに 気をつけて':'「メモ」で ひっ算を してみよう';
  if(n===0){job.hint=Math.min(3,job.hint+1);return say(pre+first)}if(n===1&&st.length>1){job.hint=Math.min(3,job.hint+1);return say(pre+`つぎに ${st[1][0]} は？`)}job.hint=4;say(pre+`こたえは ${q.a}だよ。書いてみよう`)}
 function answer4(){if(lock||!job.text)return;const {q}=job;if(!CALC.same(job.text,q.a)){job.miss++;put('');return hint4('おしい！ ')}
  lock=true;hush();memo(false,true);Core.answerStory(save,q.id,{miss:job.miss,hint:job.hint},job.day);keep();say(`せいかい！ ${tight(q.f)} ＝ ${CALC.show(q.den?`[□/${q.den}]`:'□',q.a)}${q.u}`);const id=run;Scene.cheer(1.2);setTimeout(()=>{if(id===run)finish('story')},2000)}
