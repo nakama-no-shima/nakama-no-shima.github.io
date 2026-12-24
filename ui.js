@@ -42,10 +42,10 @@ document.addEventListener('mousedown',e=>{if(document.activeElement===kb&&e.targ
 function home(msg){kb.blur();memo(false,true);mode='home';lock=false;job=null;hush();Scene.clear();$('panel').className='';if(!save.g)return chooseGrade();if(!save.sei)return chooseSei();Core.roll(save,today());keep();title();if(save.ie.wait)return erabu();
  const d=save.today.done,left=(q,n)=>q?q.list.length-q.i:n,n=E7?left(save.today.e,CHU1.N('eng')):left(S4?save.today.c:save.today.q,6),z=left(save.today.s,CHU1.N('soc')),k=left(save.today.k,kanjiN),[first,,last]=Core.jobs(save),p=Core.site(save),card=(id,pic,name,left)=>app('j_'+id,pic,name,d[id]?'もっと やる':left,d[id]?'done':'');
  $('panel').className='home';title();$('main').innerHTML=`<div class="wd" style="background-image:url(${PIC.bg})">${hosi()}<div><div class="px t">${p.name?p.name+'づくり':'島'}</div>${p.name?`<div class="px big">${p.at}<small> / ${p.need}</small></div>`:'<div class="px big fin">かんせい</div>'}</div><div><p>${who.ok()?(tsugi()?`3つ できると<br>「${tsugi()}」を えらべるよ`:p.name?'3つ できると<br>島の 工事が すすむよ':Core.giftLeft(save)?'3つ できると<br>もようがえの ものが もらえるよ':'すきなだけ<br>あそんでね'):'この画面では<br>きろくが のこりません'}</p>${p.name?`<div class="pip">${Array.from({length:p.need},(_,i)=>`<i class="${i<p.at?'on':''}"></i>`).join('')}</div>`:''}</div></div>
-<div class="apps">${E7?card('eng','eng','英語',n<CHU1.N('eng')?`あと ${n}問`:n+'問'):card(first,'calc',save.sub.calc===1?'けいさん':S4?'計算':'九九',n<6?`あと ${n}もん`:'6もん')}${card('kanji','kanji',save.sub.kanji<1?GRADES[save.sub.kanji].name:save.sub.kanji===1?'かん字':'漢字',k<kanjiN?`あと ${k}字`:kanjiN+'字')}${Z7?card('soc','soc','社会',z<CHU1.N('soc')?`あと ${z}問`:z+'問'):card('story','story','おはなし','1もん')}</div>
+<div class="apps">${E7?card('eng','eng','英語',n<CHU1.N('eng')?`あと ${n}問`:n+'問'):card(first,'calc',save.sub.calc===1?'けいさん':S4?'計算':'九九',n<6?`あと ${n}もん`:'6もん')}${card('kanji','kanji',jiSel()?'もじ':save.sub.kanji<1?GRADES[save.sub.kanji].name:save.sub.kanji===1?'かん字':'漢字',k<kanjiN?`あと ${k}字`:kanjiN+'字')}${Z7?card('soc','soc','社会',z<CHU1.N('soc')?`あと ${z}問`:z+'問'):card('story','story','おはなし','1もん')}</div>
 <div class="dock">${app('d_ie','heya','家の 中')}${app('d_kyara',save.sei+0,'きがえ')}${app('d_moyo','deco','もようがえ')}${app('d_tomo','tomo','ともだち')}</div>`;
  $('d_moyo').onclick=()=>moyo();$('d_kyara').onclick=()=>kyara();$('d_ie').onclick=ie;$('d_tomo').onclick=tomo;
- $('j_'+first).onclick=E7?()=>quiz('eng'):S4?calc4:kuku;$('j_kanji').onclick=kanji;$('j_'+last).onclick=Z7?()=>quiz('soc'):ST4?story4:story;say(msg===undefined?'じめんを タップすると 歩くよ':msg)}
+ $('j_'+first).onclick=E7?()=>quiz('eng'):S4?calc4:kuku;$('j_kanji').onclick=()=>jiSel()?moji():kanji();$('j_'+last).onclick=Z7?()=>quiz('soc'):ST4?story4:story;say(msg===undefined?'じめんを タップすると 歩くよ':msg)}
 // ── 家を選ぶ・もようがえ ──
 const IE=Core.IE,tsugi=()=>{const k=Core.nextSlot(save);return k&&IE.head[k]},FIRST='さいしょ',nameOf=(k,i)=>i===3?FIRST:IE.name[Core.slotKey(save,k)][i],setIe=f=>Scene.setHouse(Core.look(save),f);
 const pics=(k,ids,lock)=>{const l=Core.look(save),ok=ids.filter(i=>!lock(i)),ph=Scene.photos(ok.map(i=>({...l,[k]:i})),l,k);return`<div class="pic">${ids.map(i=>lock(i)?'<button disabled><i>？</i>ひみつ</button>':`<button id="p${i}" aria-pressed="false"><img alt="" src="${ph[ok.indexOf(i)]}">${nameOf(k,i)}</button>`).join('')}</div>`};
@@ -88,6 +88,12 @@ function kukuAnswer(){if(lock||!job.text)return;const {a,b,q}=job;
  lock=true;say('いっしょに かぞえよう');Scene.groups({kind:'kuku',per:a,n:b});const id=run;
  Scene.count(a,()=>{if(id!==run)return;$('ansbox').textContent=a*b;say(`${a} × ${b} ＝ ${a*b}　「${Core.READ[a][b]}」`);q.i++;keep();next(3200)})}
 const next=ms=>{const id=run;setTimeout(()=>{if(id===run&&mode===job?.go)job.step()},ms)};
+
+// 1年生（と、かなの練習中）は、おすたびに ひらがな・カタカナ・かん字から選べる。記録はどれも残る
+const jiSel=()=>save.sub.kanji<1||save.g===1&&save.sub.kanji===1;
+function moji(){if(lock||mode!=='home')return;mode='moji';$('panel').className='';const now=save.sub.kanji,t=save.today.k,L=[[.1,'ひらがな','あ・が・しょ'],[.2,'カタカナ','ア・ガ・ギョ'],[1,'かん字','一・山・花']];
+ $('main').innerHTML=`<div class="top"><h2>どれを れんしゅうする？</h2><button id="back">もどる</button></div><div class="row lvs">${L.map(([n,a,b],i)=>`<button id="m${i}" aria-pressed="${n===now}">${a}<small>${n===now&&t&&t.i?`つづき あと ${t.list.length-t.i}字`:b}</small></button>`).join('')}</div>`;say('');$('back').onclick=back;
+ L.forEach(([n],i)=>$('m'+i).onclick=()=>{if(lock)return;Core.setSub(save,'kanji',n);use(save);keep();mode='home';kanji()})}
 
 // ── 漢字：読む → なぞる → 見ないで書く ──
 async function kanji(){if(lock||mode!=='home')return;lock=true;const slow=setTimeout(()=>say('じゅんびを しているよ'),400),ok=await fude();clearTimeout(slow);lock=false;if(mode!=='home')return;if(!ok)return say('よみこめなかったよ。電波の いい ところで もういちど おしてね');const day=today(),t=Core.roll(save,day);if(!t.k)t.k={list:Core.pickKanji(save,day,KANJI.map(k=>k[0]),pool.map(k=>k[0])),i:0};keep();mode='kanji';$('panel').className='';job={day,q:t.k,before:dans(),go:'kanji',step:yomu};Scene.clear();yomu()}
