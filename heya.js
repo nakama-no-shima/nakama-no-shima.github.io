@@ -72,7 +72,7 @@ const SX=-.15,KY=.75,KZ=1.05;
 function make(S){const R=new T.Scene();R.environment=S.environment;R.background=new T.Color('#cfe0f6');
  const sun=new T.DirectionalLight('#fff0d8',1.75);sun.position.set(-3.2,7,5.5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:18});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=4;R.add(sun,new T.HemisphereLight('#fff6ea','#c9a37c',.42));
  const lamp=new T.PointLight('#ffc070',0,5,1.6);R.add(lamp);
- const box=new T.Group(),all=new T.Group();R.add(box,all);let W=2.6,D=2.3,fl=0,two=false,kai=null,solid=[],key='',things={},cur={pos:{}},sel='',gap=null,moved=false;
+ const box=new T.Group(),all=new T.Group();R.add(box,all);let temae=null,maeOn=false,W=2.6,D=2.3,fl=0,two=false,kai=null,solid=[],key='',things={},cur={pos:{}},sel='',gap=null,moved=false;
  // いま置く場所 [x, z, 向き, 高さ]。動かしてあれば、部屋の大きさに合わせて内側へ寄せる
  const base=(a,i)=>(a==='deco'?DECO[i]:AT[a])(W,D),slot=(a,i)=>a==='deco'?'deco'+i:a,pic=k=>k==='deco4',plane=new T.Plane(),hitP=new T.Vector3();
  const fit=(a,i,x,z,r)=>{const e=ext(FULL(a,i),r);return[cl(x,-W+.03-e[0],W-.03-e[1]),cl(z,-D+.03-e[2],D-.03-e[3]),r]};
@@ -96,12 +96,16 @@ function make(S){const R=new T.Scene();R.environment=S.environment;R.background=
   for(let i=0;i<5;i++)dan((i+1)*KY/5,-D+KZ-.1-i*.21,(i+1)*KY/5-.05);for(let i=0;i<6;i++)dan(KY+(i+1)*.17,-D-.2-i*.21,.4);
   // 手すり
   for(const q of[-1,1]){for(const[i,k]of[[0,.15],[1,.95]])put(kai,cy(.032,.036,.62,14),t,SX+q*.5,.31+k*KY,-D+KZ-.08-k*.86);const o=put(kai,cy(.035,.035,1.13,14),m(wd),SX+q*.5,.62+.55*KY+.02,-D+KZ-.08-.55*.86);o.rotation.x=-Math.atan2(.8*.86,.8*KY);for(const k of[.15,.95])put(kai,sp(.055,14),m(gd),SX+q*.5,.64+k*KY,-D+KZ-.08-k*.86)}}
- function shell(on){drop(box);box.clear();kai=null;const wm=std('#fff',{map:tex('wall',on.wall),roughness:.92}),fm=std('#fff',{map:tex('floor',on.floor),roughness:on.floor===2?.35:.7}),fl=uvs(new T.PlaneGeometry(W*2,D*2),W*2/1.7,D*2/1.7);
-  put(box,fl,fm,0,0,0,[-PI/2,0,0]).castShadow=false;put(box,rb(W*2+.24,.26,D*2+.24,.03),m('#e8d5bb'),0,-.145,0);
+ function shell(on){drop(box);box.clear();kai=null;const wm=std('#fff',{map:tex('wall',on.wall),roughness:.92}),fm=std('#fff',{map:tex('floor',on.floor),roughness:on.floor===2?.35:.7}),yuka=uvs(new T.PlaneGeometry(W*2,D*2),W*2/1.7,D*2/1.7);
+  put(box,yuka,fm,0,0,0,[-PI/2,0,0]).castShadow=false;put(box,rb(W*2+.24,.26,D*2+.24,.03),m('#e8d5bb'),0,-.145,0);
   const wall=(len,x,z,r)=>{const o=put(box,uvs(new T.PlaneGeometry(len,HH),len/1.5,HH/1.5),wm,x,HH/2,z,[0,r,0]);o.castShadow=false};if(two)kabe(wm);else wall(W*2,0,-D,0);wall(D*2,-W,0,PI/2);wall(D*2,W,0,-PI/2);
   const t=m('#fffaf2');for(const[y,h,q]of[[.07,.14,.05],[HH+.02,.1,.14]]){yoko(W*2+.2,h,q,.02,t,y,-D+(y>1?-.05:.02));for(const s of[-1,1])put(box,rb(q,h,D*2+.12,.02),t,s*(W-(y>1?-.05:.02)),y,0).castShadow=false}
   if(on.wall!==4){yoko(W*2,.62,.03,.008,t,.4,-D+.012);yoko(W*2,.06,.07,.02,t,.73,-D+.03);for(const s of[-1,1]){put(box,rb(.03,.62,D*2,.008),t,s*(W-.012),.4,0);put(box,rb(.07,.06,D*2,.02),t,s*(W-.03),.73,0)}const L=m('#f1e6d8');for(let x=-W+.2;x<W;x+=.24)if(!two||Math.abs(x-SX)>.55)put(box,rb(.012,.52,.01,.003,1),L,x,.42,-D+.03);for(let z=-D+.2;z<D;z+=.24)for(const s of[-1,1])put(box,rb(.01,.52,.012,.003,1),L,s*(W-.03),.42,z)}
   win(box,W-.85,1.75,-D,0);win(box,-W,1.72,D-.75,PI/2);win(box,W,1.7,.55,-PI/2);
+  // 目線のときだけ見せる、手前のかべ・天井・ドア
+  temae=new T.Group();temae.visible=maeOn;box.add(temae);const nk=(...a)=>{put(temae,...a).castShadow=false};nk(uvs(new T.PlaneGeometry(W*2,HH),W*2/1.5,HH/1.5),wm,0,HH/2,D,[0,PI,0]);nk(new T.PlaneGeometry(W*2,D*2),m('#fffaf2',{emissive:'#fff1dc',emissiveIntensity:.45}),0,HH+.05,0,[PI/2,0,0]);nk(cy(.24,.2,.1,30),m('#fffdf6',{emissive:'#fff0c8',emissiveIntensity:.9}),0,HH,0);
+  nk(rb(W*2,.14,.05,.02),t,0,.07,D-.02);nk(rb(W*2,.1,.14,.02),t,0,HH,D-.05);if(on.wall!==4){nk(rb(W*2,.62,.03,.008),t,0,.4,D-.012);nk(rb(W*2,.06,.07,.02),t,0,.73,D-.03)}
+  if(!fl){nk(rb(1.14,2.12,.07,.03),t,0,1.05,D-.04);nk(rb(.94,1.98,.1,.03),m(wd),0,1,D-.05);for(const y of[.55,1.42])nk(rb(.62,.62,.03,.02),m(y>1?'#cfeaff':wl),0,y,D-.1);nk(sp(.045,16),m(gd),.36,.98,D-.13)}
   if(fl)return;
   const mt=put(box,rb(1.05,.03,.5,.012),m('#e58f7a',{roughness:1}),0,.016,D-.27);mt.castShadow=false;put(box,ex(heart(.18),.006,.004),m('#fff3e4'),0,.034,D-.26,[-PI/2,0,0]).castShadow=false}
  function set(on,size,fresh,t,f=0){const[w,d]=DIM[size]||DIM[3],k=[size+(f?'u':''),on.wall,on.floor].join();cur=on;if(k!==key){const re=!key||+key.split(',')[0]!==size+(f?'u':'');two=size===2;fl=f;W=w;D=d;key=k;shell(on);if(re){for(const q in things){drop(things[q]);all.remove(things[q])}things={}}}
@@ -139,5 +143,5 @@ function make(S){const R=new T.Scene();R.environment=S.environment;R.background=
   let e=s,far=1e9;for(const c of Q){const p=at(c),d=Math.hypot(p[0]-tx,p[1]-tz);if(d<far){far=d;e=c}}const L=[];for(let c=e;c!==s;c=from[c])L.push(at(c));L.push(at(s));L.reverse();if(far<.12&&!hit(tx,tz))L.push([tx,tz]);const o=[L[0]];for(let i=0;i<L.length-1;){let j=L.length-1;while(j>i+1&&!mieru(L[i],L[j]))j--;o.push(L[j]);i=j}return o};
  // さわった家具の、いちばん近い いすや ベッド
  const seat=ray=>{const h=ray.intersectObjects(all.children,true)[0];let g=h?.object;while(g&&g.parent!==all)g=g.parent;const L=g&&SEAT[g.userData.a]?.(g.userData.i);if(!L)return null;const r=g.rotation.y,C=Math.cos(r),N=Math.sin(r);return L.map(([x,y,z,a,k,c])=>({c,x:g.position.x+x*C+z*N,y,z:g.position.z+z*C-x*N,r:r+a,k})).sort((a,b)=>Math.hypot(a.x-h.point.x,a.z-h.point.z)-Math.hypot(b.x-h.point.x,b.z-h.point.z))[0]};
- return{route,seat,stairs:ray=>!!kai&&ray.intersectObjects(kai.children,true).length>0,foot:()=>[SX,-D+(fl?.45:KZ+.32)],top:()=>[SX,fl?-.5:KY,-D-(fl?.45:.05)],choose:q=>{const g=things[sel];if(g)g.scale.setScalar(1);return choose(q)},grab,drag,spin,moved:()=>moved,pos:()=>cur.pos,canSpin:()=>!!sel&&!pic(sel),scene:R,set,hit,touch,tick,dim:()=>[W,D]}}
+ return{mae:on=>{maeOn=on;if(temae)temae.visible=on},kai:()=>!!kai,route,seat,stairs:ray=>!!kai&&ray.intersectObjects(kai.children,true).length>0,foot:()=>[SX,-D+(fl?.45:KZ+.32)],top:()=>[SX,fl?-.5:KY,-D-(fl?.45:.05)],choose:q=>{const g=things[sel];if(g)g.scale.setScalar(1);return choose(q)},grab,drag,spin,moved:()=>moved,pos:()=>cur.pos,canSpin:()=>!!sel&&!pic(sel),scene:R,set,hit,touch,tick,dim:()=>[W,D]}}
 return{make,item,swatch}})();

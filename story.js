@@ -114,16 +114,30 @@ const rb=(k,y)=>`<ruby>${k}<rt>${y}</rt></ruby>`,isK=c=>/[一-龠]/.test(c);
 const KEYS=Object.keys(YOMI).sort((x,y)=>y.length-x.length);
 // 数のあとの漢字は、数で読みが変わる
 const count=(n,k)=>{const d=n%10;return k==='人'?(n<3?'り':'にん'):k==='本'?(d===3?'ぼん':[0,1,6,8].includes(d)?'ぽん':'ほん'):k==='日'?(n===1?'にち':[2,3,4,5,6,7,8,9,10].includes(n)?'か':'にち'):{組:'くみ',回:'かい',時:'じ',円:'えん',台:'だい'}[k]};
-function ruby(t,plain){if(/^たんじょう日/.test(t))return'たんじょう'+(plain?'び':rb('日','び'))+t.slice(6);let o='',i=0;while(i<t.length){const e=t.slice(i).match(/^([一-龠]+)\(([ぁ-ん]+)\)/);if(e){o+=plain?e[2]:rb(e[1],e[2]);i+=e[0].length;continue}
+function ruby(t,plain){if(/^たんじょう日/.test(t))return'たんじょう'+(plain?'び':rb('日','び'))+t.slice(6);let o='',i=0;while(i<t.length){
+ // 「7日」「1人」は、まとめて「なのか」「ひとり」とふる
+ const z=!plain&&!/\d/.test(t[i-1]||'')&&t.slice(i).match(/^(\d+)(?:日(?:\(か\))?(?!\()|人(?:\(り\))?(?!\())/),zy=z&&(z[0].includes('日')?KA[z[1]]:+z[1]<3&&HI[z[1]]+'り');if(zy){o+=rb(z[1]+z[0].replace(/^\d+|\(.*/g,''),zy);i+=z[0].length;continue}
+ const e=t.slice(i).match(/^([一-龠]+)\(([ぁ-ん]+)\)/);if(e){o+=plain?e[2]:rb(e[1],e[2]);i+=e[0].length;continue}
  const m=t.slice(i).match(/^(\d+)([人本日組回時円台])/);if(m){const y=count(+m[1],m[2]);o+=m[1]+(plain?y:rb(m[2],y));i+=m[0].length;continue}
  const w=t.slice(i).match(/^何([人本回組])/);if(w){const y={人:'なんにん',本:'なんぼん',回:'なんかい',組:'なんくみ'}[w[1]];o+=plain?y:rb(w[0],y);i+=2;continue}
  const k=isK(t[i])&&KEYS.find(k=>t.startsWith(k,i));if(k){const n=k.match(/^[一-龠]+/)[0];if(k==='女の子'){o+=plain?'おんなのこ':rb('女','おんな')+'の'+rb('子','こ');i+=3;continue}o+=plain?YOMI[k]:rb(n,YOMI[k]);i+=n.length;continue}
  o+=t[i++]}return o}
-// 数がある言葉は漢字のまま読ませる（「3本」を機械が正しく読めるため）
-const speak=t=>{t=t.replace(/[<>\[\]、。]/g,'');return /\d|何\(なん\)/.test(t)?t.replace(/[一-龠]+\(([ぁ-ん]+)\)/g,'$1').replace(/(\d|なん|の\d)(mL|cm|km|kg|L|m|g)/g,(_,n,u)=>n+{mL:'ミリリットル',cm:'センチメートル',km:'キロメートル',kg:'キログラム',L:'リットル',m:'メートル',g:'グラム'}[u]):ruby(t,true).replace(/(.)は$/,'$1わ').replace(/(.)へ$/,'$1え')};
+// 数も、かなにしてから読ませる。数字のままだと「1こ」を「いちこ」、「6ぴき」を「ろくぴき」と読む声があるため
+const KZ=['','いち','に','さん','よん','ご','ろく','なな','はち','きゅう'],HY=['','ひゃく','にひゃく','さんびゃく','よんひゃく','ごひゃく','ろっぴゃく','ななひゃく','はっぴゃく','きゅうひゃく'];
+const kazu=s=>{const [a,b]=String(s).split('.'),f=n=>n>=10000?f(Math.floor(n/10000))+'まん'+f(n%10000):[(n>=1000?(n<2000?'':n<4000&&n>=3000?'さん':n>=8000&&n<9000?'はっ':KZ[n/1000|0])+(n>=3000&&n<4000?'ぜん':'せん'):''),HY[n%1000/100|0],(q=>q?(q>1?KZ[q]:'')+'じゅう':'')(n%100/10|0),KZ[n%10]].join('');
+ return(f(+a)||'れい')+(b?'てん'+[...b].map(c=>KZ[c]||'れい').join(''):'')};
+const HI=['','ひと','ふた'],TU=['','ひとつ','ふたつ','みっつ','よっつ','いつつ','むっつ','ななつ','やっつ','ここのつ'],KA={2:'ふつか',3:'みっか',4:'よっか',5:'いつか',6:'むいか',7:'なのか',8:'ようか',9:'ここのか',10:'とおか',14:'じゅうよっか',20:'はつか',24:'にじゅうよっか'};
+// つまる音「っ」になる数：言い方ごとに、1・6・8・10（t）・100（h）
+const TUM=[[/^(こ|かい|かげつ|きょうか|けん|ぴき|ぽん|ぷん|ぱい|ぺん)/,'168th'],[/^(さつ|さい|そう|しゅう|しょく|てん|センチ|へいほうセンチ|りっぽうセンチ)/,'18t'],[/^(キロ|へいほうキロ)/,'6t'],[/^(ページ|パーセント|パック|チーム)/,'t']];
+const TAN={mL:'ミリリットル',dL:'デシリットル',L:'リットル',mm:'ミリメートル',cm:'センチメートル',km:'キロメートル',m:'メートル',kg:'キログラム',g:'グラム'};
+const kana=t=>t.replace(/(mL|dL|mm|cm|km|kg|L|m|g)([²³]?)/g,(_,u,p)=>({'²':'へいほう','³':'りっぽう'}[p]||'')+TAN[u]).replace(/[%％]/g,'パーセント').replace(/^[:：]$/,'たい').replace(/(\d+(?:\.\d+)?)([ぁ-んァ-ヶー]*)/g,(_,s,k)=>{const n=+s,one=n===1||n===2;let y=kazu(s);
+ if(/^つ/.test(k)&&TU[n])return TU[n]+k.slice(1);if(/^り/.test(k)&&one)return HI[n]+k;if(/^か(?!い|げつ|しょ)/.test(k)&&KA[n])return KA[n]+k.slice(1);if(/^にち/.test(k)&&KA[n]&&n>10)return KA[n]+k.slice(2);if(one&&(/^(さら|はこ|ふくろ|たば)/.test(k)||/^くみ(?!は|から|では)/.test(k)))return HI[n]+k;
+ if(/^(にん|じ|ねん|えん)/.test(k))y=y.replace(/よん$/,'よ');if(/^じ/.test(k))y=y.replace(/なな$/,'しち').replace(/きゅう$/,'く');if(/^がつ/.test(k))y=y.replace(/よん$/,'し').replace(/なな$/,'しち').replace(/きゅう$/,'く');
+ const c=TUM.find(([r])=>r.test(k))?.[1]||'';if(!s.includes('.')||/^[さしセ]/.test(k))y=y.replace(/(いち|ろく|はち|じゅう|[ひびぴ]ゃく)$/,e=>c.includes({いち:'1',ろく:'6',はち:'8',じゅう:'t'}[e]||'h')?e.slice(0,-1)+'っ':e);return y+k});
+const speak=t=>kana(ruby(t.replace(/[<>\[\]、。]/g,''),true)).replace(/(.)は$/,'$1わ').replace(/(.)へ$/,'$1え');
 // 文 → [表示, 読み上げ, 印]
 function phrases(s){return s.map(l=>{let m='';return l.map(w=>{if(w[0]==='<')m='a';if(w[0]==='[')m='b';const r=[ruby(w.replace(/[<>\[\]]/g,'')),speak(w),m];if(/[>\]]/.test(w))m='';return r})})}
 const calc=q=>q.op==='x'?q.a*q.b:q.op==='+'?q.a+q.b:q.a-q.b;
 // 答えの3つ：正しい答えと、まちがえやすい答え2つ
 function choices(q){const r=calc(q),c=q.op==='x'?[q.a+q.b,q.a*(q.b+1),q.a*(q.b-1),r+2]:q.op==='+'?[r-10,r+10,q.a-q.b,r+1]:[q.a+q.b,r+10,r-1,r+1],o=[r];for(const x of c)if(o.length<3&&x>0&&!o.includes(x))o.push(x);const k=(q.a*3+q.b*5+q.lv)%3;return[o[k],o[(k+1)%3],o[(k+2)%3]]}
-if(typeof module!=='undefined')module.exports={STORY,ruby,speak,phrases,calc,choices,isK};
+if(typeof module!=='undefined')module.exports={STORY,ruby,speak,kana,phrases,calc,choices,isK};
