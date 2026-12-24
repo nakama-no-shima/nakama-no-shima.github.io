@@ -234,15 +234,20 @@ function narabe({title:ti,keys,k,head,pic,show,end,again,note}){const M=save.mon
   L.forEach((x,i)=>$('p'+i).onclick=()=>{if(Mono.has(M,k,i)){c=null;Mono.put(M,k,i);keep();show(M.on)}else{c=i;show(Mono.trial(M,k,i))}say(note?.(k,i,c!==null)||(mode==='kagu'?'':x[0]));draw()});
   $('kime').onclick=()=>{if(c===null||!Mono.buy(M,k,c))return;keep();const n=L[c][0];c=null;show(M.on);Scene.cheer(1.3);say(`「${n}」を もらった！`);draw()}};
  draw()}
-function kyara(k='fuku'){if(!['home','kyara'].includes(mode))return;const enter=mode!=='kyara';mode='kyara';lock=true;title();$('panel').className='';if(enter){Scene.near(true);say('しごとを 1つ すると ほしが 1こ もらえるよ')}Scene.behind(k==='back');
- const keys=[...Mono.FUKU,'sei'],head=q=>q==='sei'?'女の子・男の子':Mono.HEAD[q],end=()=>{Scene.near(false);home('')};
+function kyara(k='fuku'){if(!['home','kyara'].includes(mode))return;const enter=mode!=='kyara';mode='kyara';lock=true;title();$('panel').className='';if(enter){Scene.near(true);say('しごとを 1つ すると ほしが 1こ もらえるよ')}Scene.behind(k==='back');Scene.kao(k==='mi');if(k==='mi'){say('');return kaoE()}
+ const keys=[...Mono.FUKU,'mi','sei'],head=q=>q==='sei'?'女の子・男の子':q==='mi'?'かみ・かお':Mono.HEAD[q],end=()=>{Scene.near(false);home('')};
  if(k!=='sei')return narabe({title:'きがえ',keys,k,head,pic:i=>i?PIC[save.sei+k+i]:k==='fuku'&&PIC[save.sei+0],show:on=>Scene.setHero(on,true),end,again:kyara,note:(q,i)=>q==='hat'&&i&&[4,5].includes(save.mono.on.fuku)?'きぐるみを ぬぐと かぶれるよ':''});
  $('main').innerHTML=`<div class="top"><h2>きがえ</h2>${hosi()}<button id="owari">おわる</button></div><div class="tabs s">${keys.map(q=>`<button id="t_${q}" aria-pressed="${q===k}">${head(q)}</button>`).join('')}</div><div class="pic">${['g','b'].map(q=>`<button id="s_${q}" aria-pressed="${q===save.sei}"><img alt="" src="${PIC[q+0]}">${SEI[q]}</button>`).join('')}</div>`;
- $('owari').onclick=end;for(const q of Mono.FUKU)$('t_'+q).onclick=()=>kyara(q);
+ $('owari').onclick=end;for(const q of[...Mono.FUKU,'mi'])$('t_'+q).onclick=()=>kyara(q);
  for(const q of['g','b'])$('s_'+q).onclick=()=>{if(q===save.sei)return;save.sei=q;keep();Scene.setSei(q);Scene.setHero(save.mono.on,true);say(SEI[q]);kyara('sei')}}
 // ── 家の中 ──
 const hirosa=()=>Core.look(save).size;
 function ie(){if(mode!=='home')return;if(hirosa()<0)return say('家が できたら 入れるよ。しごとを 3つ しよう');lock=true;Scene.goIn(save.mono.on,hirosa());naka('ゆかを なぞると 歩くよ。明かりや テレビも さわってみてね')}
+// 髪型・髪・目・肌の色。ただで いつでも変えられる
+function kaoE(j=0,back=false){const on=save.mono.on,S=save.sei;Scene.behind(back);
+ $('main').innerHTML=`<div class="top"><h2>かみ・かお</h2>${j<2?`<button id="ura">${back?'まえ':'うしろ'}を 見る</button>`:''}<button id="owari">もどる</button></div><div class="tabs w">${Mono.MIH.map((h,i)=>`<button id="m_${i}" aria-pressed="${i===j}">${h}</button>`).join('')}</div>`+(j?`<div class="iro">${Mono.miList(j,S).map(i=>{const c=Mono.miCol(j,i,S);return`<button id="p${i}" aria-label="${Mono.miName(j,i,S)}" aria-pressed="${on.mi[j]===i}" style="background:${j===2?`radial-gradient(circle at 36% 30%,#fff 0 11%,transparent 12%),radial-gradient(circle,${c[1]} 0 24%,transparent 25%),linear-gradient(${c[1]},${c[2]} 35%,${c[3]} 66%,${c[4]})`:j===1?`linear-gradient(135deg,${c[2]},${c[1]} 45%,${c[3]})`:c[1]}"></button>`}).join('')}</div>`:`<div class="pic kg">${Mono.miList(0,S).map(i=>`<button id="p${i}" aria-pressed="${on.mi[0]===i}"><img alt="" src="${PIC[S+'k'+i]}">${Mono.miName(0,i,S)}</button>`).join('')}</div>`);
+ for(const i of[0,1,2,3])$('m_'+i).onclick=()=>kaoE(i);if($('ura'))$('ura').onclick=()=>kaoE(j,!back);$('owari').onclick=()=>kyara();
+ for(const i of Mono.miList(j,S))$('p'+i).onclick=()=>{if(on.mi[j]===i)return;on.mi=on.mi.map((v,q)=>q===j?i:v);keep();Scene.setHero(on,j===0);say(Mono.miName(j,i,S));kaoE(j,back)}}
 function naka(msg=''){mode='ie';title();$('panel').className='';$('main').innerHTML='<div class="row"><button id="h_kagu">家具</button><button id="h_nara">ならべかえ</button><button id="h_out">外に 出る</button></div>';say(msg);$('h_nara').onclick=()=>naraberu();$('h_kagu').onclick=()=>kagu();$('h_out').onclick=deru}
 const deru=()=>{if(mode==='ie'){const t=tan;Scene.goOut();home('');if(t)tanken()}else if(mode==='visit')tomoSoto()};
 // 家具の ならべかえ：指で動かす、まわす。1つずつ戻せる

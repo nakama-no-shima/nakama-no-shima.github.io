@@ -18,12 +18,25 @@ const FUKU=['fuku','hat','back'],HEYA=['wall','floor','rug','bed','desk','shelf'
 // pos＝動かした家具の場所 {bed:[横cm, 奥cm, 向き]}。向きは45度ずつ0〜7、-1は はじめの向き。絵（deco4）は [横, 高さ, -1]。はたの かざり（deco5）は動かさない
 const POS=['rug','bed','desk','shelf','table',...LIST.deco.map((x,i)=>'deco'+i).filter((x,i)=>i&&i!==5)];
 const fixPos=o=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k of POS){const v=o[k];if(Array.isArray(v)&&v.length===3&&v.every(Number.isInteger)&&Math.abs(v[0])<=400&&Math.abs(v[1])<=400&&v[2]>=-1&&v[2]<8)r[k]=[...v]}return r};
-const zero=()=>({...Object.fromEntries(Object.keys(LIST).map(k=>[k,k==='deco'?[]:0])),pos:{}});
+// 見た目（ただで いつでも変えられる）。on.mi＝[髪型, 髪の色, 目の色, 肌の色]。0番は 女の子・男の子それぞれの はじめの色と形
+// 髪の色＝[名前, もと, 明るい, 暗い, まゆ]、目の色＝[名前, 上から下へ4色]、肌の色＝[名前, もと, かげ]
+const MIH=['かみがた','かみ','目','はだ'],MI=[
+ [['いつもの'],['ロング'],['ボブ'],['ポニーテール'],['おだんご'],['ショート'],['みつあみ']],
+ [['はじめの'],['くろ','#45414f','#746f86','#292633','#2f2b38'],['こげちゃ','#6b4a3e','#95705f','#48302a','#4d342c'],['ちゃいろ','#a8744f','#cf9d72','#7c5037','#80543a'],['きんいろ','#f6cf72','#ffe9ac','#cf9c42','#c08d3b'],['オレンジ','#f79a5c','#ffc08c','#cc6b37','#c0683a'],['あか','#d9545c','#f48a88','#a53644','#a33a46'],['ピンク','#ff9aa4','#ffbcc0','#dd6a7d','#d9707f'],['むらさき','#ab90e2','#cfbcf6','#7d62bb','#7f66ba'],['あお','#5673cc','#87a0ea','#3a509c','#3e539b'],['みずいろ','#7dbcff','#a9d6ff','#4687dc','#4a86d6'],['みどり','#72bf95','#a5dfbd','#46906b','#4a8f6c'],['しろ','#e6e8f2','#ffffff','#aeb4ca','#8f95ac']],
+ [['はじめの'],['ちゃいろ','#24110d','#54301f','#95603d','#d6a678'],['くろ','#15131c','#2f2b3b','#575268','#9d98b2'],['オレンジ','#35120f','#8c3216','#ee9a30','#ffdc6e'],['あお','#0c1f4d','#1a4fa6','#2f97ea','#7fdcff'],['みずいろ','#0f3a50','#1f7f9e','#46c6dc','#b4f6f4'],['みどり','#0f3324','#1f6f47','#46b56f','#b2f0a0'],['むらさき','#25134a','#55329c','#9467e0','#d9b8ff'],['ピンク','#4a1230','#a52c64','#ee6a9c','#ffc2d6'],['あか','#3d0c12','#8e1d2a','#dd4650','#ffa493'],['グレー','#20242e','#4d5566','#8f9bb0','#dbe4f0']],
+ [['はじめの','#ffe5dc','#f9c8b8'],['うすい オレンジ','#fddcc4','#f0b999'],['こむぎいろ','#f3c69e','#dda073'],['ひやけ','#dda676','#bd8152'],['ちゃいろ','#b57c54','#935d3b'],['こげちゃ','#8a5a40','#6b412d']]];
+const MI0={g:['ふたつむすび',MI[1][7],MI[2][3]],b:['ショート',MI[1][10],MI[2][4]]};
+// いまの性別で えらべる番号。はじめのと 同じものは出さない
+const miList=(j,sei)=>MI[j].map((x,i)=>i).filter(i=>!i||j===3||!j||MI[j][i]!==MI0[sei][j]);
+const miName=(j,i,sei)=>j===0&&!i?MI0[sei][0]:j===0&&i===5?MI0[sei==='g'?'b':'g'][0]:MI[j][i][0];
+const miCol=(j,i,sei)=>i||j===3?MI[j][i]:MI0[sei][j];
+const fixMi=a=>MI.map((l,j)=>Array.isArray(a)&&Number.isInteger(a[j])&&l[a[j]]?a[j]:0);
+const zero=()=>({mi:[0,0,0,0],...Object.fromEntries(Object.keys(LIST).map(k=>[k,k==='deco'?[]:0])),pos:{}});
 const newMono=()=>({star:0,got:[],on:zero()});
 // 前の版で手に入れた服（工事1〜3回）と、それまでのしごとの分のほしを引きつぐ
 const OLD=[['hat1','back1'],['hat2','back2'],['hat3','fuku1','back3']],SET=[{},{hat:1,back:1},{hat:2,back:2},{hat:3,fuku:1,back:3}];
 const has=(m,k,i)=>i===0||m.got.includes(k+i),num=v=>Number.isInteger(v)&&v>0?v:0;
-function fixOn(o,ok){const r=zero();if(o&&typeof o==='object')for(const k in LIST){if(k==='deco'){if(Array.isArray(o.deco))r.deco=[...new Set(o.deco)].filter(i=>num(i)&&LIST.deco[i]&&ok(k,i))}else if(num(o[k])&&LIST[k][o[k]]&&ok(k,o[k]))r[k]=o[k]}r.pos=fixPos(o?.pos);return r}
+function fixOn(o,ok){const r=zero();if(o&&typeof o==='object')for(const k in LIST){if(k==='deco'){if(Array.isArray(o.deco))r.deco=[...new Set(o.deco)].filter(i=>num(i)&&LIST.deco[i]&&ok(k,i))}else if(num(o[k])&&LIST[k][o[k]]&&ok(k,o[k]))r[k]=o[k]}r.pos=fixPos(o?.pos);r.mi=fixMi(o?.mi);return r}
 function fixMono(o,s={}){if(!o||typeof o!=='object'||Array.isArray(o)){const st=num(Number(s.steps)),m=newMono();m.star=Math.min(30,st*3);m.got=OLD.slice(0,st).flat();m.on=fixOn(SET[s.wear]||{},(k,i)=>has(m,k,i));return m}
  const m=newMono();m.star=Math.min(9999,num(o.star));m.got=[...new Set(Array.isArray(o.got)?o.got:[])].filter(x=>{const q=/^([a-z]+)([1-9]\d*)$/.exec(x);return q&&LIST[q[1]]?.[q[2]]});m.on=fixOn(o.on,(k,i)=>has(m,k,i));return m}
 const isOn=(m,k,i)=>k==='deco'?m.on.deco.includes(i):m.on[k]===i;
@@ -35,16 +48,16 @@ const trial=(m,k,i)=>k==='deco'?{...m.on,deco:[...new Set([...m.on.deco,i])]}:{.
 const left=m=>Object.keys(LIST).reduce((n,k)=>n+LIST[k].filter((x,i)=>!has(m,k,i)).length,0);
 // ── しょうたい：見た目だけを短い文字にする。べんきょうの記録は入れない ──
 const KEYS=[...FUKU,...HEYA.filter(k=>k!=='deco')],SEI=['g','b'],HK=['size','roof','wall','win','yard','x0','x1','x2'];
-function invite(s,decor=[]){const e=s.ie,d=[1,Math.max(0,SEI.indexOf(s.sei)),KEYS.map(k=>s.mono.on[k]),s.mono.on.deco,HK.map(k=>e.pick[k]??-1),[e.old,e.isl,s.roof|0],s.nm||'',decor,Object.entries(s.mono.on.pos||{}).map(([k,v])=>[POS.indexOf(k),...v])];
+function invite(s,decor=[]){const e=s.ie,d=[1,Math.max(0,SEI.indexOf(s.sei)),KEYS.map(k=>s.mono.on[k]),s.mono.on.deco,HK.map(k=>e.pick[k]??-1),[e.old,e.isl,s.roof|0],s.nm||'',decor,Object.entries(s.mono.on.pos||{}).map(([k,v])=>[POS.indexOf(k),...v]),fixMi(s.mono.on.mi)];
  return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function visit(t){try{if(typeof t!=='string'||t.length>1500)return null;const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(!Array.isArray(d)||d[0]!==1||!SEI[d[1]]||![2,3,4,5,7].every(i=>Array.isArray(d[i])))return null;
- const on=fixOn({...Object.fromEntries(KEYS.map((k,i)=>[k,d[2][i]])),deco:d[3],pos:Object.fromEntries((Array.isArray(d[8])?d[8]:[]).filter(Array.isArray).map(([k,...v])=>[POS[k],v]))},()=>true),pick={};HK.forEach((k,i)=>{if([0,1,2,3].includes(d[4][i]))pick[k]=d[4][i]});
+ const on=fixOn({...Object.fromEntries(KEYS.map((k,i)=>[k,d[2][i]])),deco:d[3],pos:Object.fromEntries((Array.isArray(d[8])?d[8]:[]).filter(Array.isArray).map(([k,...v])=>[POS[k],v])),mi:d[9]},()=>true),pick={};HK.forEach((k,i)=>{if([0,1,2,3].includes(d[4][i]))pick[k]=d[4][i]});
  return{sei:SEI[d[1]],mono:{star:0,got:[],on},ie:{n:6,wait:false,pick,got:[],isl:Math.min(25,num(d[5][1])),old:Math.min(3,num(d[5][0]))},roof:Math.min(3,num(d[5][2])),nm:typeof d[6]==='string'?d[6]:'',decor:d[7].filter(x=>typeof x==='string'||Number.isInteger(x)).slice(0,60)}}catch{return null}}
 // 友達の島の 行き先。新しい順に8つまで
 const fixTomo=l=>(Array.isArray(l)?l:[]).filter(x=>x&&typeof x.n==='string'&&visit(x.c)).slice(0,8).map(x=>({n:x.n.slice(0,24),c:x.c}));
 const addTomo=(l,n,c)=>fixTomo([{n,c},...l.filter(x=>x.n!==n&&x.c!==c)]);
 // 送られた文の中から、行き先の文字だけ取り出す
 const codeOf=t=>/[#&]t=([\w-]+)/.exec(t||'')?.[1]||'';
-const api={fixTomo,addTomo,codeOf,LIST,HEAD,FUKU,HEYA,POS,newMono,fixMono,has,isOn,put,buy,trial,left,invite,visit};
+const api={fixTomo,addTomo,codeOf,LIST,HEAD,FUKU,HEYA,POS,MIH,MI,miList,miName,miCol,newMono,fixMono,has,isOn,put,buy,trial,left,invite,visit};
 if(typeof module!=='undefined')module.exports=api;else root.Mono=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -8,13 +8,14 @@ const nm=n=>n.replace(/[.]/g,'');
 function clipFix(c){const o=c.clone();o.tracks=o.tracks.filter(t=>/quaternion$/.test(t.name)||/^(hips|root)\.position$/.test(t.name)).map(t=>{if(t.name!=='hips.position')return t;const n=t.clone();n.values=n.values.slice();for(let i=1;i<n.values.length;i+=3)n.values[i]=.406+(n.values[i]-.406)*1.3+UP;return n});return o}
 const girl_=k=>k==='g'?4271:9183;
 // on＝{hat,fuku,back}：番号は mono.js の一覧
-function make(rig,kind,on={}){const {fuku:TP=0,back=0}=on,KG=TP===4||TP===5,hat=KG?0:TP===2&&!on.hat?8:on.hat|0;
+function make(rig,kind,on={}){const {fuku:TP=0,back=0,mi=[0,0,0,0]}=on,ST=mi[0],iro=j=>Mono.miCol(j,mi[j],kind),KG=TP===4||TP===5,hat=KG?0:TP===2&&!on.hat?8:on.hat|0;
  const o=rig.clone(true),B={},bones=[];o.traverse(b=>{if(b.isMesh)b.visible=false;if(b.isBone||/^(root|hips|spine|chest|head|upper|lower|foot|toes|wrist|hand)/.test(b.name)){bones.push(b);B[b.name]=b}});
  for(const n in LEN)B[nm(n)]?.position.set(...LEN[n]);B.hips.position.y=.406+UP;
  let TX; const girl=kind==='g',HAT=KG||[1,2,6].includes(hat),HC=V(0,1.635,.02),RX=.4,RY=.4,RZ=.39;
- for(const s of girl?[1,-1]:[]){const b=new T.Bone();b.name='tail'+(s>0?'l':'r');B.head.add(b);b.position.set(s*.4,.31,-.1);bones.push(b);B[b.name]=b}
+ const gh=ST===5?!girl:girl,both=ST===0||ST===5; // gh＝髪の形が女の子のもの。5番は もう一方の形
+ for(const s of gh&&both?[1,-1]:[]){const b=new T.Bone();b.name='tail'+(s>0?'l':'r');B.head.add(b);b.position.set(s*.4,.31,-.1);bones.push(b);B[b.name]=b}
  o.updateMatrixWorld(true);const ID={};bones.forEach((b,i)=>ID[b.name]=i);const at=n=>V(0,0,0).setFromMatrixPosition(B[n].matrixWorld);
- const pos=[],nor=[],clr=[],si=[],sw=[],ix=[],hs=[];let hid=0,seed=girl_(kind);const rn=(a=0,b=1)=>{seed=seed*16807%2147483647;return a+(b-a)*seed/2147483647};
+ const pos=[],nor=[],clr=[],si=[],sw=[],ix=[],hs=[];let hid=0,seed=girl_(gh?'g':'b');const rn=(a=0,b=1)=>{seed=seed*16807%2147483647;return a+(b-a)*seed/2147483647};
  // 形を足す。c＝色か色を返すもの、w＝骨の名前か重みを返すもの
  function add(g,c,w='head'){const p=g.attributes.position,n=g.attributes.normal,o=pos.length/3,k=typeof c==='function'?null:c.isColor?c:col(c);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);pos.push(x,y,z);nor.push(n.getX(i),n.getY(i),n.getZ(i));const q=k||c(x,y,z,i);clr.push(q.r,q.g,q.b);g.H?hs.push(g.H[i][0],g.H[i][1],g.H[i][2]):hs.push(0,0,q.skin?.25:0);
    const l=(typeof w==='string'?[[w,1]]:w(x,y,z)).filter(a=>a[1]>.001).sort((a,b)=>b[1]-a[1]).slice(0,4),s=l.reduce((a,b)=>a+b[1],0);for(let j=0;j<4;j++){si.push(l[j]?ID[l[j][0]]:0);sw.push(l[j]?l[j][1]/s:0)}}
@@ -30,11 +31,11 @@ function make(rig,kind,on={}){const {fuku:TP=0,back=0}=on,KG=TP===4||TP===5,hat=
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
   const v=(i)=>V(...P.slice(i*3,i*3+3)),e=v(1).sub(v(0)).cross(v(m).sub(v(0)));if(e.dot(v(0).sub(cv.getPoint(0)))<0){for(let i=0;i<I.length;i+=3)[I[i],I[i+1]]=[I[i+1],I[i]];g.setIndex(I);g.computeVertexNormals()}
   g.K=K;return g}
- const HAIR=girl?['#ff9aa4','#ffbcc0','#dd6a7d']:['#7dbcff','#a9d6ff','#4687dc'],[h0,h1,h2]=HAIR.map(col);
- const hair=(pts,w,d,o={},b='head')=>{const g=lock(pts,w,d,{n:14,m:8,...o});hid=(hid+.37)%1;g.H=g.K.map(k=>[k[2]*w,k[0],(b==='head'?1:3)+hid]);add(g,(x,y,z,i)=>{const[t,s]=g.K[i],c=h0.clone();const e=Math.abs(g.K[i][2]);return c.lerp(h2,Math.min(.9,.85*ss(.62,1,e)+.8*ss(.25,-.3,s)+.2*ss(.18,0,t))).lerp(h1,.6*ss(.6,1,s)*(.25+.75*ss(.1,.5,t)*ss(1,.7,t)))},b)};
+ const [h0,h1,h2]=iro(1).slice(1,4).map(col);
+ const hair=(pts,w,d,o={},b='head')=>{const g=lock(pts,w,d,{n:14,m:8,...o});if(o.h==null)hid=(hid+.37)%1;const hh=o.h??hid;g.H=g.K.map(k=>[k[2]*w,o.y?o.y(k[0]):k[0],(b==='head'&&!o.y?1:3)+hh]);add(g,(x,y,z,i)=>{const[t,s]=g.K[i],c=h0.clone();const e=Math.abs(g.K[i][2]);return c.lerp(h2,Math.min(.9,.85*ss(.62,1,e)+.8*ss(.25,-.3,s)+.2*ss(.18,0,t))).lerp(h1,.6*ss(.6,1,s)*(.25+.75*ss(.1,.5,t)*ss(1,.7,t)))},b)};
  const H=(az,el,o=0)=>{const a=az*D,e=el*D;return V(HC.x+Math.sin(a)*Math.cos(e)*(RX+o*.85),HC.y+Math.sin(e)*(RY+o)+.075*ss(25,90,el),HC.z+Math.cos(a)*Math.cos(e)*(RZ+o))};
  // ── 頭と顔 ──
- const SK=col('#ffe5dc'),SKd=col('#f9c8b8'),jaw=k=>Math.pow(Math.max(0,1-Math.pow(k,2.25)),1/2.25),jx=k=>jaw(k)*(1-.2*k*k),jz=k=>jaw(k)*(1-.1*k*k),headAt=(x,y,z)=>{if(y<0){const k=Math.min(1,-y/RY),c=Math.max(1e-4,Math.sqrt(1-k*k));x*=jx(k)/c;z*=jz(k)/c;y*=1-.1*k}if(z>0)z*=.96;return[x,y,z]};
+ const [SK,SKd]=iro(3).slice(1).map(col),jaw=k=>Math.pow(Math.max(0,1-Math.pow(k,2.25)),1/2.25),jx=k=>jaw(k)*(1-.2*k*k),jz=k=>jaw(k)*(1-.1*k*k),headAt=(x,y,z)=>{if(y<0){const k=Math.min(1,-y/RY),c=Math.max(1e-4,Math.sqrt(1-k*k));x*=jx(k)/c;z*=jz(k)/c;y*=1-.1*k}if(z>0)z*=.96;return[x,y,z]};
  SK.skin=SKd.skin=true;const mixS=(a,b,k)=>{const q=a.clone().lerp(b,k);q.skin=true;return q};{const g=new T.SphereGeometry(1,36,26);g.scale(RX,RY,RZ);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,...headAt(p.getX(i),p.getY(i),p.getZ(i)));g.computeVertexNormals();g.translate(HC.x,HC.y,HC.z);add(g,SK)}
  for(const s of[1,-1]){add(ball(.09,s*.425,1.53,.02,.55,1,.75),SK);add(ball(.055,s*.46,1.53,.045,.4,1,.65),SKd)}
  add(lathe(smooth([[.085,1.18],[.078,1.26],[.09,1.36]],8)),(x,y)=>mixS(SKd,SK,ss(1.34,1.22,y)),(x,y)=>[['chest',ss(1.3,1.2,y)],['head',ss(1.2,1.3,y)]]);
@@ -43,7 +44,7 @@ function make(rig,kind,on={}){const {fuku:TP=0,back=0}=on,KG=TP===4||TP===5,hat=
  const crown=[-10,82,.05];
  const st=(a,w,d=.05,o={})=>{const K=w>=.12?(rn()<.45?2:3):w>=.07?(rn()<.3?1:2):1,e=a.length-1,ws=Array.from({length:K},()=>rn(.6,1.4)),W=ws.reduce((x,y)=>x+y,0);let at0=-1;for(let i=0;i<K;i++){const sh=ws[i]/W,u=K>1?at0+sh:0;at0+=sh*2;const s=u*w*68,ja=rn(-7,7),je=rn(-5,7),bend=rn(-6,6),lift=rn(-.008,.016);
   hair(a.map((p,j)=>{const k=j/e,f=.35+.65*Math.sin(Math.min(1,k*1.35)*1.9);let q=p[2]*.86;if(HAT&&p[1]>-25)q=Math.min(q,.085);return H(p[0]+s*f+ja*k*k+bend*Math.sin(k*3.14),p[1]+je*k*k*k,(q>.13&&j===e?.13+(q-.13)*.3:q)+lift*Math.sin(k*3.14))}),K>1?w*sh*1.5:w*rn(.75,1.05),d*(K>1?.72:.88)*rn(.85,1.15),{base:.45,...o,thin:rn(.42,.6),taper:.82,pow:2,root:.5,n:11,m:6})}};
- if(girl){
+ if(gh){
   // 前髪：つむじから大きな束で流す
   st([[-6,80,.09],[-34,60,.12],[-44,34,.115],[-38,18,.09],[-27,7,.08]],.16);
   st([[-4,80,.09],[-22,62,.13],[-29,38,.13],[-23,22,.11],[-11,8,.09]],.14,.05);
@@ -53,6 +54,8 @@ function make(rig,kind,on={}){const {fuku:TP=0,back=0}=on,KG=TP===4||TP===5,hat=
   st([[0,80,.08],[-2,60,.11],[-3,38,.105],[-2,18,.085],[1,5,.075]],.13,.04);
   st([[-8,82,.09],[-50,58,.13],[-60,32,.13],[-56,8,.1],[-52,-10,.08]],.11);
   st([[8,82,.09],[50,58,.13],[60,32,.13],[56,8,.1],[52,-10,.08]],.11);
+  }
+ if(gh&&both){
   for(const s of[1,-1]){
    st([[s*14,82,.08],[s*64,54,.12],[s*72,22,.12],[s*69,-14,.1],[s*64,-36,.09],[s*56,-52,.06]],.1,.05,{taper:.6,pow:2.2,root:.6});
    st([[s*16,82,.08],[s*78,50,.12],[s*86,16,.12],[s*82,-22,.11],[s*78,-44,.09],[s*72,-58,.05]],.09,.045,{taper:.6,pow:2.2,root:.6})}
@@ -60,15 +63,17 @@ function make(rig,kind,on={}){const {fuku:TP=0,back=0}=on,KG=TP===4||TP===5,hat=
   for(let i=0;i<10;i++){const az=100+i*17.8,e=az>180?-1:1,l=(i%3)*5;st([[az,84,.1],[az,56,.15],[az+3,22,.148],[az-e*2,-10,.115],[az-e*5,-30-l,.075],[az-e*6,-42-l,.05]],.07,.04,{base:.4,taper:.55})}
   for(let i=0;i<9;i++){const az=92+i*22,e=az>180?-1:1;st([[az,84,.09],[az,56,.13],[az,20,.125],[az-e*3,-12,.085],[az-e*6,-32-(i%2)*7,.03],[az-e*8,-46-(i%2)*8,.03]],.165,.05,{base:.35,taper:.6})}
   // ふたつ結び：大きく波うって、先はくるんと丸まる
-  for(const s of[1,-1]){const b='tail'+(s>0?'l':'r'),O=at(b),q=(x,y,z)=>V(O.x+s*x,O.y+y,O.z+z),N=9;
+  for(const s of[1,-1]){const b='tail'+(s>0?'l':'r'),O=at(b),q=(x,y,z)=>V(O.x+s*x,O.y+y,O.z+z);tail(q,b);bow(q(.08,.05,.2),.165,'#fff0dc','#e8cfa6',b,s*.2,V(s*.08,.05,1))}
+ }
+ // ふさ：q が置く場所を決める
+ function tail(q,b,x={}){
    // 束はみんな同じ波にそって流れる。k＝0が結び目、1が毛先
    const cx=(k,g,A=1,F=8.8)=>.03+.2*Math.sin(Math.min(1,k*1.6)*1.57)+.07*k+.085*ss(.05,.4,k)*A*Math.sin(k*F-1.7+g),cy=k=>.03+.06*Math.sin(Math.min(1,k*5)*3.14)-.84*Math.pow(k,1.12),env=k=>.3+.8*ss(0,.4,k)-.28*ss(.6,1,k);
-   const strand=(X,Z,w,L,g,A,F,sw)=>{const p=(k,o)=>q(cx(k,o?0:g,A,F)+(o?0:X*env(k)+sw*k*k),cy(k),(o?0:Z*env(k))+.025*Math.sin(k*6+g*2));hair(Array.from({length:12},(_,j)=>p(j/11*L)),w,w*.64,{out:Math.hypot(X,Z)<.03?q(.1,-.3,-.6):t=>p(t*L,1),n:19,m:6,base:.55,thin:rn(.28,.45),taper:1-1.7*w,pow:2,root:.5},b)};
+   const strand=(X,Z,w,L,g,A,F,sw)=>{const p=(k,o)=>q(cx(k,o?0:g,A,F)+(o?0:X*env(k)+sw*k*k),cy(k),(o?0:Z*env(k))+.025*Math.sin(k*6+g*2));hair(Array.from({length:12},(_,j)=>p(j/11*L)),w,w*.64,{...x,out:Math.hypot(X,Z)<.03?q(.1,-.3,-.6):t=>p(t*L,1),n:19,m:6,base:.55,thin:rn(.28,.45),taper:1-1.7*w,pow:2,root:.5},b)};
    for(let c=0;c<9;c++){const th=c/9*Math.PI*2+rn(-.25,.25),R=c%4===3?rn(.3,.5):rn(.8,1.12),CX=Math.cos(th)*.15*R,CZ=Math.sin(th)*.105*R,L=[.95,.76,.88,.68,.99,.8,.92,.72,.85][c]+rn(-.03,.03),g=-CX*2.2+rn(-.45,.45),A=rn(.7,1.25),F=rn(8,9.6),sw=rn(-.045,.045),n=1+(c%3?1:2);
     for(let i=0;i<n;i++)strand(CX+(i?rn(-.045,.045):0),CZ+(i?rn(-.035,.035):0),i?rn(.032,.05):rn(.062,.09),L*(i?rn(.84,1.03):1),g+rn(-.2,.2),A,F,sw+rn(-.02,.02))}
-   for(let i=0;i<2;i++)strand(rn(-.16,.12),rn(.05,.15),.026,rn(.6,.85),rn(-.8,.8),rn(.8,1.3),rn(8,9.6),0);
-   bow(q(.08,.05,.2),.165,'#fff0dc','#e8cfa6',b,s*.2,V(s*.08,.05,1))}
- }else{
+   for(let i=0;i<2;i++)strand(rn(-.16,.12),rn(.05,.15),.026,rn(.6,.85),rn(-.8,.8),rn(.8,1.3),rn(8,9.6),0)}
+ if(!gh){
   st([[-6,80,.09],[-38,60,.13],[-48,34,.125],[-42,17,.095],[-32,5,.085]],.15);
   st([[-4,80,.09],[-20,62,.13],[-26,38,.135],[-19,20,.115],[-8,5,.095]],.145,.05);
   st([[6,80,.09],[30,60,.13],[40,36,.13],[37,19,.105],[28,7,.09]],.155);
@@ -78,6 +83,8 @@ function make(rig,kind,on={}){const {fuku:TP=0,back=0}=on,KG=TP===4||TP===5,hat=
   st([[8,82,.08],[48,58,.125],[58,34,.13],[55,12,.11],[50,-6,.095]],.12);
   st([[-8,82,.09],[-56,56,.14],[-66,30,.14],[-64,8,.11],[-60,-14,.1]],.095);
   st([[10,82,.09],[62,56,.14],[72,30,.14],[70,8,.11],[65,-13,.105]],.095);
+  }
+ if(!gh&&both){
   // 横とうしろ：外にはねる毛先
   for(const s of[1,-1]){
    st([[s*20,82,.09],[s*80,52,.14],[s*90,28,.15],[s*92,14,.15],[s*98,7,.25]],.1);
@@ -93,6 +100,41 @@ function make(rig,kind,on={}){const {fuku:TP=0,back=0}=on,KG=TP===4||TP===5,hat=
   st([[-4,84,.09],[-30,76,.19],[-56,62,.21],[-70,46,.2],[-72,34,.17]],.05,.03);
   st([[20,84,.09],[-60,80,.2],[-90,62,.21],[-100,50,.3]],.075,.04);
  }
+  // ── ほかの髪型。前髪は その子のまま、横と うしろを作る ──
+ if(!both){const cap=o=>HAT?Math.min(o,.085):o,low=HAT||[5,7,8].includes(hat),rb=['#fff0dc','#e8cfa6'];
+  // かおの横の髪
+  for(const s of[1,-1]){st([[s*14,82,.08],[s*64,54,.12],[s*72,22,.12],[s*69,-14,.1],[s*64,-36,.09],[s*56,-52,.06]],.09,.045,{taper:.6,pow:2.2,root:.6});st([[s*12,82,.09],[s*56,56,.135],[s*66,28,.135],[s*64,0,.115],[s*60,-20,.105],[s*57,-32,.09]],.045,.035,{taper:.5})}
+  // 頭にそって a から b へ とかす
+  const dir=(az,el)=>V(Math.sin(az*D)*Math.cos(el*D),Math.sin(el*D),Math.cos(az*D)*Math.cos(el*D)),comb=(a,b,o0,o1,w,d=.04)=>{const p=dir(...a),e=dir(...b),j=rn(-.05,.05);hair(Array.from({length:8},(_,i)=>{const k=i/7,v=p.clone().lerp(e,k).add(V(j*Math.sin(k*3.14),0,0)).normalize();return H(Math.atan2(v.x,v.z)/D,Math.asin(v.y)/D,cap(o0+(o1-o0)*k+.05*Math.sin(k*3.14)))}),w,d,{base:.6,taper:.86,thin:.25,root:.6,n:12,m:6})};
+  // 頭から まっすぐ下へ。az＝向き、y1＝毛先の高さ、curl＝毛先の内がわへの丸まり
+  const fall=(az,y1,R,w,{A=.03,ph=0,nar=.2,curl=0,n=16,y}={})=>{const a=az*D,sn=Math.sin(a),cs=Math.cos(a),pts=[H(az,84,cap(.08)),H(az,60,cap(.13)),H(az,34,cap(R))],y0=1.72;for(let i=0;i<7;i++){const k=i/6,m=(1-nar*ss(.25,1,k))*(1-curl*ss(.6,1,k)),q=A*Math.sin(k*7.5+ph)*k,rr=HAT?R-.05+.05*ss(.3,.6,k):R;pts.push(V(sn*(RX+rr)*m+cs*q,y0+(y1-y0)*k,HC.z+cs*(RZ+rr)*m-sn*q))}hair(pts,w,w*.42,{n,m:6,base:.5,thin:rn(.08,.26),taper:.88,pow:2,root:.5,y})};
+  if(ST===1){const y=t=>Math.max(0,(t-.5)/.5)*.75; // ロング：ゆるく波うつ
+   for(let i=0;i<16;i++)fall(84+i*12.8+rn(-3,3),rn(.76,.9),.09,rn(.1,.13),{A:.02,ph:i*.7,nar:.3,y});
+   for(let i=0;i<27;i++){const az=74+i*8.15+rn(-2.5,2.5),e=Math.min(az,360-az);fall(az,(e<95?.98:.74)+rn(-.08,.17),.13+rn(-.015,.022),rn(.04,.085),{A:rn(.02,.075),ph:i*.45+rn(-1.3,1.3),nar:.26+rn(-.1,.08),n:22,y})}
+   for(let i=0;i<9;i++)fall(88+i*23+rn(-8,8),rn(.8,1.12),.155,rn(.022,.034),{A:rn(.05,.09),ph:rn(0,6),nar:.2+rn(-.08,.05),n:22,y})}
+  if(ST===2){ // ボブ：あごの高さで 内がわに丸まる
+   for(let i=0;i<14;i++)fall(86+i*14.5+rn(-3,3),rn(1.2,1.26),.09,rn(.1,.13),{A:.01,nar:.12,curl:.3,n:12});
+   for(let i=0;i<25;i++){const az=70+i*9.15+rn(-2.5,2.5);fall(az,1.24+rn(-.07,.08),.14+rn(-.014,.02),rn(.045,.085),{A:rn(.005,.04),ph:rn(0,6),nar:.06,curl:rn(.15,.45),n:20})}
+   for(let i=0;i<8;i++)fall(84+i*27+rn(-9,9),rn(1.24,1.42),.158,rn(.022,.034),{A:rn(.02,.05),ph:rn(0,6),nar:.04,curl:rn(-.05,.35),n:20})}
+  if(ST===3){const E=HAT?-26:low?34:54,P=H(180,E,cap(.1)); // ポニーテール
+   for(let i=0;i<19;i++){const g=-116+i*12.9;comb([180+g,Math.abs(g)>85?-16:-40],[180+g*.06,E],.045,.1,rn(.07,.1))}
+   for(let i=0;i<11;i++)comb([(i-5)*17,70-Math.abs(i-5)*3],[180+(5-i)*1.5,E],.07,.085,rn(.07,.095));for(const s of[1,-1])for(const[a,e]of[[84,44],[90,28],[92,12],[104,-4]])comb([s*a,e],[180-s*2,E],.06,.09,rn(.075,.1));
+   const q=(x,y,z)=>V(P.x+z*1.9,P.y+y*(HAT?.8:1.02),P.z-x*(HAT?.55:.95)-.02);tail(q,'head',{y:t=>t*.9});
+   const f=V(0,.35,-1);girl?bow(P.clone().add(V(0,.03,-.09)),.17,...rb,'head',0,f):band(P.clone().add(V(0,0,-.05)),f,.075,'#4a5a8c')}
+  if(ST===4)for(const s of[1,-1]){const B=low?[s*112,-2]:[s*88,47],R=.15,c=H(...B,low?.13:.15); // おだんご
+   for(const[a,e]of[[66,-14],[84,-22],[102,-36],[120,-40],[138,-41],[156,-42],[174,-42]])comb([s*a,e],B,.045,.09,rn(.07,.095));for(const[a,e]of[[25,72],[55,64],[110,72],[160,60],[168,25],[177,78],[176,46],[176,8],[176,-14],[176,-30],[88,20]])comb([s*a,e],B,.08,.09,rn(.08,.1));
+   if(HAT)continue;add(ball(R*.93,...c.toArray(),1,1,1,14),h0.clone().lerp(h2,.45));
+   const n=c.clone().sub(HC).normalize(),u=V(0,1,0).cross(n).normalize(),v=n.clone().cross(u);for(let i=0;i<9;i++){const r=[.98,.98,.98,.86,.86,.86,.6,.6,.32][i]*R,z=[.02,.02,.02,.09,.09,.09,.13,.13,.15][i],a0=i*2.1+rn(0,.6),L=i<6?2.9:3.8;hair(Array.from({length:9},(_,j)=>{const g=a0+L*j/8;return c.clone().addScaledVector(u,Math.cos(g)*r).addScaledVector(v,Math.sin(g)*r).addScaledVector(n,z+.015*Math.sin(j))}),rn(.045,.06),.03,{out:c,n:14,m:6,base:.35,taper:.7,thin:.2,h:.4})}
+   if(girl)bow(c.clone().addScaledVector(n,-.06).add(V(-s*.02,-.05,.14)),.1,...rb,'head',-s*.4,V(s*.2,.1,1))}
+  if(ST===6){ // みつあみ：耳のうしろから 胸の前へ
+   for(let i=0;i<10;i++){const g=(i-4.5)*20.5,s=g>0?-1:1;comb([180+g*.6,80],[s*(116-Math.abs(g)*.0),-34],.09,.05,rn(.09,.12));comb([180+g*.12+(s>0?-3:3),52-i%5*20],[s*112,-34],.09,.05,rn(.08,.1))}
+   for(let s of[1,-1])for(const e of[60,40])comb([s*82,e],[s*110,-32],.09,.05,.1);
+   for(const s of[1,-1]){const C=new T.CatmullRomCurve3([H(s*110,-30,.03),V(s*.41,1.25,.0),V(s*.37,1.12,.14),V(s*.31,.98,.235),V(s*.29,.82,.27)]),N=26;
+    for(let i=0;i<3;i++)hair(Array.from({length:N},(_,j)=>{const k=j/(N-1),g=k*Math.PI*5+i*2.094,m=1-.3*k;return C.getPoint(k).add(V(Math.sin(g)*.042*m,0,Math.sin(g*2)*.026*m))}),.05,.042,{out:t=>C.getPoint(t).add(V(-s*.08,0,-.4)),n:36,m:7,base:.8,taper:.97,h:.3});
+    const e=C.getPoint(1);for(let i=0;i<4;i++)hair([e,e.clone().add(V((i-1.5)*.03,-.06,.012)),e.clone().add(V((i-1.5)*.025,-.15+rn(-.02,.02),0))],.032,.024,{out:e.clone().add(V(0,0,-.3)),n:8,m:6,base:.5,h:.3});
+    girl?bow(e.clone().add(V(0,.01,.05)),.085,...rb,'head',0,V(s*.15,.1,1)):band(e,V(0,1,0),.045,'#4a5a8c')}}
+ }
+ function band(c,n,r,k){const g=new T.TorusGeometry(r,r*.36,8,20);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,0,1),n.clone().normalize()));g.translate(c.x,c.y,c.z);add(g,k)}
  // リボン
  function bow(c,s,a,dk,b,rot=0,face=V(0,0,1)){const A=col(a),K=col(dk),q=new T.Quaternion().setFromUnitVectors(V(0,0,1),face.clone().normalize()),f=(x,y,z)=>V(x*Math.cos(rot)-y*Math.sin(rot),x*Math.sin(rot)+y*Math.cos(rot),z).multiplyScalar(s).applyQuaternion(q).add(c),bk=c.clone().addScaledVector(face.clone().normalize(),-s*1.5);
   const p=(pts,w,d,o)=>{const g=lock(pts,w*s,d*s,{out:bk,n:9,m:8,...o});add(g,(x,y,z,i)=>A.clone().lerp(K,.8*ss(.35,-.4,g.K[i][1])+.45*ss(.22,0,g.K[i][0])),b)};
@@ -278,10 +320,10 @@ function make(rig,kind,on={}){const {fuku:TP=0,back=0}=on,KG=TP===4||TP===5,hat=
  // 顔の絵：頭の前に同じ丸みではる
  {const N=30,pw=.33,ph=.31,yc=-.06,P=[],U=[],I=[];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const x=(i/N*2-1)*pw,y=yc+(j/N*2-1)*ph;let yy=y;if(y<0)for(let q=0;q<6;q++)yy=y/(1+.1*yy/RY);const k=Math.min(.97,Math.max(0,-yy/RY)),up=y>=0?Math.sqrt(1-(y/RY)**2):0,fx=y<0?jx(k):up,fz=(y<0?jz(k):up)*.96,z=RZ*fz*Math.sqrt(Math.max(.02,1-(x/fx/RX)**2));P.push(HC.x+x*1.004,HC.y+y,HC.z+z+.004);U.push(i/N,j/N)}for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;I.push(a,a+1,b,b,a+1,b+1)}
   const f=new T.BufferGeometry();f.setAttribute('position',F(P,3));f.setAttribute('uv',F(U,2));f.setIndex(I);f.computeVertexNormals();const n=P.length/3;f.setAttribute('skinIndex',new T.Uint16BufferAttribute(Array.from({length:n*4},(_,i)=>i%4?0:ID.head),4));f.setAttribute('skinWeight',F(Array.from({length:n*4},(_,i)=>i%4?0:1),4));
-  const tx=TX=[face(kind,false),face(kind,true)].map(c=>{const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t}),fm=new T.MeshStandardMaterial({map:tx[0],transparent:true,color:'#5c5c62',roughness:.8,envMapIntensity:.1,toneMapped:false,emissive:'#ffffff',emissiveIntensity:.86,emissiveMap:tx[0],polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),q=new T.SkinnedMesh(f,fm);o.add(q);q.bind(sk,m.matrixWorld.clone());q.frustumCulled=false;m.blink=b=>{const t=tx[b?1:0];if(fm.map!==t)fm.map=fm.emissiveMap=t}}
+  const tx=TX=[false,true].map(z=>face(kind,z,iro(2).slice(1),iro(1)[4])).map(c=>{const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t}),fm=new T.MeshStandardMaterial({map:tx[0],transparent:true,color:'#5c5c62',roughness:.8,envMapIntensity:.1,toneMapped:false,emissive:'#ffffff',emissiveIntensity:.86,emissiveMap:tx[0],polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),q=new T.SkinnedMesh(f,fm);o.add(q);q.bind(sk,m.matrixWorld.clone());q.frustumCulled=false;m.blink=b=>{const t=tx[b?1:0];if(fm.map!==t)fm.map=fm.emissiveMap=t}}
  B.head.scale.setScalar(girl?.84:.83);return{o,mesh:m,bones:B,tx:TX,tris:ix.length/3}}
 // 顔をかく（たて横 1024）。目・まゆ・口・ほお
-function face(kind,shut){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d'),girl=kind==='g',E=girl?['#35120f','#8c3216','#ee9a30','#ffdc6e']:['#0c1f4d','#1a4fa6','#2f97ea','#7fdcff'],line=girl?'#33161a':'#141c3a',brow=girl?'#d9707f':'#4a86d6',el=(a,b,rx,ry,f)=>{x.fillStyle=f;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill()};
+function face(kind,shut,E,brow){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d'),girl=kind==='g',line=girl?'#33161a':'#141c3a',el=(a,b,rx,ry,f)=>{x.fillStyle=f;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill()};
  for(const s of[1,-1]){x.save();x.translate(512+s*263,520);x.scale(s*1.3,1.3);x.lineCap='round';x.lineJoin='round';
   const bl=x.createRadialGradient(34,158,5,34,158,80);bl.addColorStop(0,'rgba(255,120,125,.2)');bl.addColorStop(1,'rgba(255,120,125,0)');x.fillStyle=bl;x.fillRect(-80,70,240,200);
   if(shut){x.strokeStyle=line;x.lineWidth=19;x.beginPath();x.moveTo(-90,26);x.quadraticCurveTo(0,86,104,18);x.stroke();x.lineWidth=12;x.beginPath();x.moveTo(94,28);x.lineTo(128,40);x.stroke()}

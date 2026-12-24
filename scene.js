@@ -9,7 +9,7 @@ const S=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.2,200);
 // ── キャラクター ──
 const me=new T.Group();S.add(me);me.position.set(0,0,1.5);let clips={},cur='',rig=null,sei='',hero=null,H=null,room=false,toDoor=false,pal2=null;
 // 形は使うときに1人分だけ作る。変えたら前の分は片づける
-function dress(){const k=sei+Mono.FUKU.map(p=>wear[p]|0).join('');if(!rig||hero?.k===k)return;if(hero){hero.mx.stopAllAction();me.remove(hero.o);hero.o.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose();m.skeleton.dispose()}});hero.tx.forEach(x=>x.dispose());hero=null}
+function dress(){const k=sei+Mono.FUKU.map(p=>wear[p]|0).join('')+(wear.mi||'');if(!rig||hero?.k===k)return;if(hero){hero.mx.stopAllAction();me.remove(hero.o);hero.o.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose();m.skeleton.dispose()}});hero.tx.forEach(x=>x.dispose());hero=null}
  cur='';if(!sei)return;const c=Chara.make(rig,sei,wear),mx=new T.AnimationMixer(c.o),ac={};for(const n in clips)ac[n]=mx.clipAction(clips[n]);c.o.scale.setScalar(.8);me.add(c.o);hero={k,...c,mx,ac};anim('Idle_A')}
 const setSei=k=>{sei=k||''};
 const guest=new T.Group();S.add(guest);guest.visible=false;
@@ -151,6 +151,8 @@ function shots(k,ids){const R=new T.Scene(),c=new T.PerspectiveCamera(24,1,.1,30
 // キャラを近くで見る
 const near=on=>{busy=on;yawGoal=0;me.goal=null;if(on){clear();me.position.set(0,0,1.5);shot={at:[0,.86,1.5],d:5.6,w:1.1,p:.1};pals.forEach((p,i)=>p.goal=new T.Vector3((i%2?1:-1)*(1.7+(i>>1)%3*.6),0,.2-Math.floor(i/6)*.7))}else{off=0;shot=null;pals.forEach(p=>p.goal=null)}};
 // うしろ姿を見せる
+// 顔と髪を 大きく見る
+const kao=on=>{if(shot)shot=on?{at:[0,1.12,1.5],d:3.9,w:1,p:.06}:{at:[0,.86,1.5],d:5.6,w:1.1,p:.1}};
 const behind=on=>{off=on?2.6:0};
 // 選ぶ前：女の子と男の子が ならんで待つ
 const pair=()=>{sei='g';wear={};setGuest({sei:'b',on:{}});near(true);me.position.x=-.62;guest.position.set(.62,0,1.5)};
@@ -160,5 +162,5 @@ const explore=on=>{exp=on};
 const cheer=s=>{party=now+s};
 // 仲間が丸太をはこぶ。build があれば着いた所で工事が進む
 async function carry(build,n=0){const v=B.view(n);busy=true;clear();yawGoal=0;me.goal=new T.Vector3(1.6,0,.8);cheer(1.2);await wait(1300);if(v){shot=v;yawGoal=v.yaw}for(let i=0;i<6;i++)Oto.play('ki',i,i*.12);const ms=v?v.ms:2700;for(let i=0;i<(ms-1300)/170;i++)setTimeout(()=>Oto.play('ashi',i),900+i*170);pals.forEach((p,i)=>{p.log.visible=true;const a=.25+i/11*2.65;p.goal=v?new T.Vector3(v.go[0]+(i%4-1.5)*.5*(v.go[2]||1),0,v.go[1]+(Math.floor(i/4)-1)*.45):new T.Vector3(Math.cos(a)*2.85,0,-3.1+Math.sin(a)*2.5)});await wait(ms);pals.forEach(p=>p.log.visible=false);Oto.play('don');if(v)for(let i=0;i<4;i++)Oto.play('ton',i,.3+i*.17);if(build)build();cheer(1.5);await wait(v?3200:1700);pals.forEach(p=>p.goal=null);if(v){shot=null;yawGoal=0}busy=false}
-return{setSei,puff:()=>{puff();party=now+1.3},info:()=>re.info.render,hook,load,start,setHero,setBuild,setHouse,setGuest,setRoom,arrange,spin:()=>H.spin(),canSpin:()=>H.canSpin(),placed:()=>H.pos(),goIn,goOut,shots,behind,home,pair,photos,focus,near,setDecor:l=>D.set(l),groups,change,count,clear,cheer,explore,carry,wait};
+return{setSei,puff:()=>{puff();party=now+1.3},info:()=>re.info.render,hook,load,start,setHero,setBuild,setHouse,setGuest,setRoom,arrange,spin:()=>H.spin(),canSpin:()=>H.canSpin(),placed:()=>H.pos(),goIn,goOut,shots,behind,kao,home,pair,photos,focus,near,setDecor:l=>D.set(l),groups,change,count,clear,cheer,explore,carry,wait};
 })();
