@@ -37,8 +37,8 @@ const giftLeft=s=>s.ie.got.length<Object.keys(IE.name).length*3;
 const nameFix=t=>typeof t==='string'?[...t.replace(/\s+/g,' ').trim()].slice(0,12).join(''):'';
 // 打った言葉から出す案。「ゆう」→「ゆうの島」「ゆう」
 const nameIdeas=t=>{const n=[...nameFix(t)].slice(0,10).join('');return!n?[]:/(島|しま)$/.test(n)?[n]:[n+(/の$/.test(n)?'島':'の島'),n]};
-const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},sei:'',nm:'',past:{},ie:newIe(),mono:Mono.newMono(),tomo:[]});
-function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.mono=Mono.fixMono(o.mono,s);s.tomo=Mono.fixTomo(o.tomo);s.nm=nameFix(o.nm);return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
+const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},sei:'',nm:'',past:{},ie:newIe(),mono:Mono.newMono(),tomo:[],pad:''});
+function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.mono=Mono.fixMono(o.mono,s);s.tomo=Mono.fixTomo(o.tomo);s.pad=o.pad==='os'?'os':'';s.nm=nameFix(o.nm);return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
 const learned=(s,a,b)=>(s.kuku[a+'x'+b]?.ok||[]).length>=2;
 // skip＝おうちの人が「もうできる」にした段
 const danDone=(s,a)=>{if(s.skip[a])return true;for(let b=1;b<=9;b++)if(!learned(s,a,b))return false;return true};

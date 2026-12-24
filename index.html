@@ -21,7 +21,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 button{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:18px;padding:0 14px;cursor:pointer;color:var(--n);background:var(--g)}
 button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #1467b3;outline-offset:2px}button:disabled{opacity:.38}
 #go,#ok,#kime,.forms button,.row.two button,#ans button{background:var(--n);color:#fff}
-#hint,#read{background:var(--p);box-shadow:inset 0 0 0 2px var(--b)}
+#hint,#read{padding:0 4px;font-size:16px;letter-spacing:-.4px;white-space:nowrap;background:var(--p);box-shadow:inset 0 0 0 2px var(--b)}
 /* 島 */
 #view{flex:1 1 0;position:relative;overflow:hidden;background:#8fcbe6;min-height:180px}
 canvas{display:block;touch-action:none;width:100%;height:100%}
@@ -63,8 +63,9 @@ h2{margin:2px 0 0;font-size:20px;font-weight:800}.sub{margin:10px 0 0;font-size:
 #eq b{display:inline-block;min-width:80px;padding:0 8px;border-radius:16px;background:var(--p);box-shadow:inset 0 0 0 3px var(--b);min-height:50px;vertical-align:bottom}
 #eq.m{font-size:30px}#eq.s{font-size:23px}#eq small{font-size:16px;margin-left:4px}
 .fr{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr i{font-style:normal;padding:0 5px}.fr i+i{border-top:2.5px solid}#eq .fr b{min-width:48px;min-height:1.2em;margin-bottom:3px}
-#pad{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}#pad button,#yom button{background:#fff;box-shadow:inset 0 0 0 2px var(--l),0 3px 0 #dfe8f5}#pad button{font-size:26px;min-height:52px;padding:0;border-radius:17px}
-#pad.six{grid-template-columns:repeat(6,1fr);gap:7px}#pad.six #del{font-size:14px;background:var(--g);box-shadow:none}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:auto}#pad button,#yom button{background:#fff;box-shadow:inset 0 0 0 2px var(--l),0 3px 0 #dfe8f5}#pad button{font-size:27px;min-height:50px;padding:0;border-radius:17px}
+#pad #del{background:var(--g);box-shadow:none}#pad svg{display:block;width:32px;margin:auto}#kbon{width:100%;background:var(--p);box-shadow:inset 0 0 0 2px var(--b)}
+#kb{position:fixed;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none}.kbd #kbon{display:none}.kbd #view{min-height:90px}.kbd #panel{max-height:78%;padding-bottom:12px}
 #yom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}#yom button{font-size:21px;min-height:56px}
 #q p{margin:0;font-size:17.5px;font-weight:800;line-height:1.8}#q span{padding:2px 3px;border-radius:7px;display:inline-block}
 #q.h .a{background:var(--k)}#q.h .b{background:#cfe4ff}#q .on,#q.h .on{background:var(--y)}
@@ -99,16 +100,17 @@ rt{font-size:10px;font-weight:500}
 #oya .kan .known{background:var(--n);color:#fff}#oya .kan .first{background:var(--k);box-shadow:inset 0 0 0 2px #e0718a}#oya .kan .done{background:#cfe2fa;box-shadow:inset 0 0 0 2px #7ea6dc}#oya .kan .now{background:var(--y);box-shadow:inset 0 0 0 2px #d9b541}
 #oya .lv{display:grid;gap:7px;margin:8px 0 12px}#oya .lv button{display:flex;gap:12px;align-items:center;text-align:left;padding:6px 12px;font-weight:500;font-size:15px;line-height:1.35}#oya .lv b{flex:none}
 #oya textarea,#oya input{display:block;width:100%;border:2px solid var(--l);border-radius:14px;background:#fff;color:inherit;-webkit-user-select:text;user-select:text}#oya textarea{margin:10px 0;padding:8px;font:16px/1.4 monospace;resize:vertical}#oya input{max-width:280px;min-height:48px;margin:6px 0;padding:0 12px;font:inherit}#oya label{display:block;margin-top:16px;font-weight:800}
-@media(max-height:720px){#panel{max-height:73%;padding:12px 14px 10px}#view{min-height:150px}.wd{min-height:92px;padding:9px 16px}.wd .big{font-size:40px}.apps{margin:10px 0}.app b{width:72px;height:72px;border-radius:23px}.dock{padding:7px 6px 6px}.dock b{width:48px;height:48px;border-radius:16px}#q p{font-size:16px;line-height:1.72}#ans{margin-top:9px}#ans button{min-height:48px}#fude{width:min(60vw,33vh)}#eq{margin:2px 0 6px;font-size:36px}#pad button{min-height:48px}}
+@media(max-height:720px){#panel{max-height:73%;padding:12px 14px 10px}#view{min-height:150px}.wd{min-height:92px;padding:9px 16px}.wd .big{font-size:40px}.apps{margin:10px 0}.app b{width:72px;height:72px;border-radius:23px}.dock{padding:7px 6px 6px}.dock b{width:48px;height:48px;border-radius:16px}#q p{font-size:16px;line-height:1.72}#ans{margin-top:9px}#ans button{min-height:48px}#fude{width:min(60vw,33vh)}#eq{margin:2px 0 6px;font-size:36px}#pad{gap:6px}#pad button{min-height:44px}}
 </style></head><body>
 <div id="view"><h1><button id="d_nm" aria-label="島の名前を かえる"><span id="nm">なかまの島</span><svg viewBox="0 0 32 32"><path d="M7 25l1-6L21 6l5 5L13 24zM18 9l5 5"/></svg></button><small id="lv"></small></h1><button id="oyabtn" aria-label="おうちの人の画面。3秒長押しで開く"><svg viewBox="0 0 32 32"><circle cx="12" cy="12" r="3.5"/><circle cx="21" cy="14" r="2.5"/><path d="M6 25c0-8 12-8 12 0M19 20c4-1 7 1 7 5"/></svg></button><div id="nums"></div><div id="memo" hidden><svg id="mpad" role="img" aria-label="しきを 書く メモ"><g id="mink"></g></svg><b>メモ　しきを 書いてみよう</b><button id="mdel">1つ もどす</button></div><div id="say" role="status" hidden></div><div id="load">島を よみこみ中<i><b id="bar"></b></i></div></div>
 <div id="oya" role="dialog" aria-label="おうちの人の画面" hidden></div>
 <div id="panel"><div><div id="main"></div></div></div>
+<input id="kb" type="text" inputmode="decimal" autocomplete="off" aria-label="こたえ">
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="grade.js?v=2dadac8d"></script>
 <script src="mono.js?v=2a357e82"></script>
-<script src="core.js?v=1ff69539"></script>
+<script src="core.js?v=4bfd893d"></script>
 <script src="story.js?v=bb6b62ed"></script>
 <script src="who.js?v=ff7b43a3"></script>
 <script src="kanji.js?v=bf7b4e43"></script>
@@ -131,6 +133,6 @@ rt{font-size:10px;font-weight:500}
 <script src="chara.js?v=686efac0"></script>
 <script src="pics.js?v=6b8bd25b"></script>
 <script src="scene.js?v=d316923f"></script>
-<script src="oya.js?v=eb804aa5"></script>
-<script src="ui.js?v=d628d5e9"></script>
+<script src="oya.js?v=507cb608"></script>
+<script src="ui.js?v=7d95f1e7"></script>
 </body></html>

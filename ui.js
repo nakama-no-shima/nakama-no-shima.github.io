@@ -23,8 +23,19 @@ $('d_nm').onclick=()=>{if(mode==='home')nameIsle()};
 function title(){const l=who.list();$('lv').textContent=l.length>1&&!save.nm?l.find(x=>x.id===who.cur()).label:''}
 Scene.hook.walk=()=>{if(mode==='home')say('')};
 
+// ── 数を入れる：スマホと同じ並びのボタンか、スマホのキーボード（おうちの人の画面で選ぶ）──
+const kb=$('kb'),os=()=>save.pad==='os';let padMax=6,padDot=false;
+const put=t=>{t=t.normalize('NFKC').replace(/[,、。]/g,'.').replace(/[^\d.]/g,'');if(!padDot)t=t.replace(/\./g,'');t=t.replace(/^\./,'0.').replace(/(\..*)\./g,'$1').slice(0,padMax);job.text=t;const b=document.querySelector('.ab')||$('ansbox');if(b)b.textContent=t;if(kb.value!==t)kb.value=t};
+const pad=dot=>os()?'<button id="kbon">キーボードを 出す</button>':`<div id="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button id="n${n}">${n}</button>`).join('')}${dot?'<button id="dot" aria-label="小数点">.</button>':'<span></span>'}<button id="n0">0</button><button id="del" aria-label="1つ けす"><svg viewBox="0 0 32 32"><path d="M11 8h15v16H11l-7-8zM15 13l6 6M21 13l-6 6"/></svg></button></div>`;
+const padOn=(max,dot)=>{padMax=max;padDot=dot;put('');if(os()){if(document.activeElement!==kb)kb.focus({preventScroll:true});$('kbon').onclick=()=>{kb.blur();kb.focus({preventScroll:true})};return}
+ const add=c=>{if(!lock&&job.text.length<max)put(job.text+c)};for(let n=0;n<10;n++)$('n'+n).onclick=()=>add(n);if(dot)$('dot').onclick=()=>{if(!job.text.includes('.'))add('.')};$('del').onclick=()=>{if(!lock)put(job.text.slice(0,-1))}};
+kb.oninput=()=>{if(!job||lock)kb.value=job?.text||'';else put(kb.value)};kb.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('go')?.click()}};
+// ボタンをおしても、キーボードは出したままにする
+document.addEventListener('mousedown',e=>{if(document.activeElement===kb&&e.target.closest('button'))e.preventDefault()});
+{const vv=self.visualViewport,f=()=>{const on=document.activeElement===kb&&innerHeight-vv.height>120;document.body.classList.toggle('kbd',on);document.body.style.height=on?vv.height+'px':'';if(on){scrollTo(0,0);$('go')?.scrollIntoView({block:'nearest'})}};if(vv){vv.addEventListener('resize',f);vv.addEventListener('scroll',f);kb.addEventListener('blur',f)}}
+
 // ── しごとを選ぶ ──
-function home(msg){memo(false,true);mode='home';lock=false;job=null;hush();Scene.clear();$('panel').className='';if(!save.g)return chooseGrade();if(!save.sei)return chooseSei();Core.roll(save,today());keep();title();if(save.ie.wait)return erabu();
+function home(msg){kb.blur();memo(false,true);mode='home';lock=false;job=null;hush();Scene.clear();$('panel').className='';if(!save.g)return chooseGrade();if(!save.sei)return chooseSei();Core.roll(save,today());keep();title();if(save.ie.wait)return erabu();
  const d=save.today.done,left=(q,n)=>q?q.list.length-q.i:n,n=left(S4?save.today.c:save.today.q,6),k=left(save.today.k,kanjiN),first=S4?'calc':'kuku',p=Core.site(save),card=(id,pic,name,left)=>app('j_'+id,pic,name,d[id]?'もっと やる':left,d[id]?'done':'');
  $('panel').className='home';title();$('main').innerHTML=`<div class="wd" style="background-image:url(${PIC.bg})">${hosi()}<div><div class="px t">${p.name?p.name+'づくり':'島'}</div>${p.name?`<div class="px big">${p.at}<small> / ${p.need}</small></div>`:'<div class="px big fin">かんせい</div>'}</div><div><p>${who.ok()?(tsugi()?`3つ できると<br>「${tsugi()}」を えらべるよ`:p.name?'3つ できると<br>島の 工事が すすむよ':Core.giftLeft(save)?'3つ できると<br>もようがえの ものが もらえるよ':'すきなだけ<br>あそんでね'):'この画面では<br>きろくが のこりません'}</p>${p.name?`<div class="pip">${Array.from({length:p.need},(_,i)=>`<i class="${i<p.at?'on':''}"></i>`).join('')}</div>`:''}</div></div>
 <div class="apps">${card(first,'calc',S4?'計算':'九九',n<6?`あと ${n}もん`:'6もん')}${card('kanji','kanji','漢字',k<kanjiN?`あと ${k}字`:kanjiN+'字')}${card('story','story','おはなし','1もん')}</div>
@@ -61,15 +72,14 @@ const back=()=>{if(!lock)home('')};
 function kuku(){if(lock||mode!=='home')return;const day=today(),t=Core.roll(save,day);if(!t.q)t.q={list:Core.pickKuku(save,day),i:0};keep();mode='kuku';$('panel').className='';job={day,q:t.q,before:dans(),go:'kuku',step:ask};ask()}
 function ask(){const q=job.q;if(q.i>=q.list.length){job.q=null;return finish('kuku')}
  lock=false;Scene.clear();const [a,b,again]=q.list[q.i];Object.assign(job,{a,b,again:!!again,hint:0,miss:0,text:''});
- $('main').innerHTML=`${qh(again?'もういちど':'九九',q)}<div id="eq">${a} × ${b} ＝ <b id="ansbox"></b></div><div id="pad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button id="n${n}">${n}</button>`).join('')}</div><div class="row"><button id="del">けす</button><button id="hint">ヒント</button><button id="go">こたえる</button></div>`;
- $('back').onclick=back;for(let n=0;n<10;n++)$('n'+n).onclick=()=>{if(!lock&&job.text.length<2){job.text+=n;$('ansbox').textContent=job.text}};
- $('del').onclick=()=>{if(!lock){job.text='';$('ansbox').textContent=''}};$('hint').onclick=()=>{if(!lock)kukuHint()};$('go').onclick=kukuAnswer;say(again?'さっきの もんだいだよ':'')}
+ $('main').innerHTML=`${qh(again?'もういちど':'九九',q)}<div id="eq">${a} × ${b} ＝ <b id="ansbox"></b></div>${pad(false)}<div class="row"><button id="hint">ヒント</button><button id="go">こたえる</button></div>`;
+ $('back').onclick=back;padOn(2,false);$('hint').onclick=()=>{if(!lock)kukuHint()};$('go').onclick=kukuAnswer;say(again?'さっきの もんだいだよ':'')}
 function kukuHint(pre=''){const {a,b}=job;job.hint=Math.min(3,job.hint+1);if(job.hint===1)Scene.groups({kind:'kuku',per:a,n:b});
  say(pre+[`${a}人ずつ ${b}組 いるよ`,b>1?`${a} × ${b-1} ＝ ${a*(b-1)}　それに ${a}を たすと？`:`${a}が 1つ だよ`,`「${Core.READ[a][b]}」`][job.hint-1]);$('hint').textContent=`ヒント ${job.hint}/3`}
 function kukuAnswer(){if(lock||!job.text)return;const {a,b,q}=job;
  if(+job.text===a*b){lock=true;if(!job.miss&&!job.again)Core.answerKuku(save,a,b,{ok:true,hint:job.hint},job.day);q.i++;keep();say(`せいかい！ ${a} × ${b} ＝ ${a*b}`);Scene.cheer(.9);return next(1300)}
  if(!job.miss&&!job.again){Core.answerKuku(save,a,b,{ok:false,hint:job.hint},job.day);q.list.push([a,b,1]);keep()}
- job.miss++;job.text='';$('ansbox').textContent='';
+ job.miss++;put('');
  if(job.miss<3)return kukuHint('おしい！ ');
  lock=true;say('いっしょに かぞえよう');Scene.groups({kind:'kuku',per:a,n:b});const id=run;
  Scene.count(a,()=>{if(id!==run)return;$('ansbox').textContent=a*b;say(`${a} × ${b} ＝ ${a*b}　「${Core.READ[a][b]}」`);q.i++;keep();next(3200)})}
@@ -131,8 +141,6 @@ function readOut(ps){hush();const w=ps.flat(),id=run,sp=[...$('q').querySelector
    u.onend=()=>{const e=performance.now()-t0;if(e<need*.3){clearTimeout(tm);tm=setTimeout(nx,need-e)}else nx()};u.onerror=()=>{clearTimeout(tm);tm=setTimeout(nx,need)};self._u=u;ss.speak(u)}};go(0)}
 
 // ── 小4：計算と、式を選ぶ おはなし ──
-const PAD='<div id="pad" class="six">'+[1,2,3,4,5,6,7,8,9,0].map(n=>`<button id="n${n}">${n}</button>`).join('')+'<button id="dot" aria-label="小数点">.</button><button id="del" aria-label="1つ もどす">もどす</button></div>';
-const padOn=()=>{const put=t=>{if(lock)return;job.text=t.slice(0,6);document.querySelector('.ab').textContent=job.text};for(let n=0;n<10;n++)$('n'+n).onclick=()=>put(job.text+n);$('dot').onclick=()=>{if(!job.text.includes('.'))put((job.text||'0')+'.')};$('del').onclick=()=>put(job.text.slice(0,-1))};
 const MBTN='<button id="mbtn" aria-expanded="false" aria-controls="memo">メモ</button>',memoOn=()=>$('mbtn').onclick=()=>{if(!lock)memo($('memo').hidden)};
 // 分数・小数の図。あとの分は、たすなら青、ひくなら しま
 const tape=([d,a,b])=>`<div class="tape" style="grid-template-columns:repeat(${d},1fr)">${Array.from({length:d},(_,i)=>`<i class="${b<0?(i<a+b?'a':i<a?'x':''):i<a?'a':i<a+b?'b':''}"></i>`).join('')}</div>`;
@@ -140,14 +148,14 @@ function calc4(){if(lock||mode!=='home')return;const day=today(),t=Core.roll(sav
 // 式が1行に入るいちばん大きい字にする
 const fit=()=>{const e=$('eq');for(const c of['','m','s']){e.className=c;if(e.scrollWidth<=e.clientWidth)break}};
 function askC(){const q=job.q;if(q.i>=q.list.length)return finish('calc');const p=q.list[q.i];lock=false;Scene.clear();Object.assign(job,{p,hint:0,miss:0,text:''});memo(false,true);
- $('main').innerHTML=`${qh(p.again?'もういちど':CALC.TYPES[p.id].name,q)}<div id="eq">${CALC.show(p.q)}</div><div id="tape"></div>${PAD}<div class="row"><button id="hint">ヒント</button>${MBTN}<button id="go">こたえる</button></div>`;
- $('panel').scrollTop=0;$('back').onclick=back;padOn();memoOn();$('hint').onclick=()=>{if(!lock)calcHint()};$('go').onclick=calcAnswer;fit();say(p.again?'さっきの もんだいだよ':'')}
+ $('main').innerHTML=`${qh(p.again?'もういちど':CALC.TYPES[p.id].name,q)}<div id="eq">${CALC.show(p.q)}</div><div id="tape"></div>${pad(true)}<div class="row"><button id="hint">ヒント</button>${MBTN}<button id="go">こたえる</button></div>`;
+ $('panel').scrollTop=0;$('back').onclick=back;padOn(6,true);memoOn();$('hint').onclick=()=>{if(!lock)calcHint()};$('go').onclick=calcAnswer;fit();say(p.again?'さっきの もんだいだよ':'')}
 function calcHint(pre=''){const {p}=job;job.hint=Math.min(3,job.hint+1);if(p.bar&&job.hint===1)$('tape').innerHTML=tape(p.bar);if((p.id==='kuku0'||p.id==='kake0')&&job.hint===1){memo(false);const [a,b]=p.q.match(/\d+/g).map(Number);Scene.groups({kind:'kuku',per:a,n:b})}
  say(pre+CALC.show(p.h[job.hint-1],'□'));$('hint').textContent=`ヒント ${job.hint}/3`}
 function calcAnswer(){if(lock||!job.text)return;const {p,q}=job,full=CALC.show(p.q,p.a);
  if(CALC.same(job.text,p.a)){lock=true;if(!job.miss&&!p.again)Core.answerCalc(save,p.id,{ok:true,hint:job.hint},job.day);q.i++;keep();say(`せいかい！ ${full}`);Scene.cheer(.9);return next(1500)}
  if(!job.miss&&!p.again){Core.answerCalc(save,p.id,{ok:false,hint:job.hint},job.day);q.list.push({...p,again:1});keep()}
- job.miss++;job.text='';document.querySelector('.ab').textContent='';if(job.miss<3)return calcHint('おしい！ ');
+ job.miss++;put('');if(job.miss<3)return calcHint('おしい！ ');
  lock=true;document.querySelector('.ab').textContent=p.a;say(`こたえは こうだよ。 ${full}`);q.i++;keep();next(4000)}
 const tight=f=>CALC.show(f.replace(/\( /g,'(').replace(/ \)/g,')'),'');
 function story4(){if(lock||mode!=='home')return;mode='story';$('panel').className='';const day=today(),L=STORY4.lists[save.sub.story].flat(),q=L.find(q=>q.id===Core.pickStory(save,day))||L[0],ps=phrases(q.s);job={day,q,ps,hint:0,miss:0,at:0,text:'',before:dans(),out:[]};Scene.clear();memo(false,true);
@@ -155,19 +163,19 @@ function story4(){if(lock||mode!=='home')return;mode='story';$('panel').classNam
  $('main').innerHTML=`${qh('おはなし もんだい')}<div id="q">${ps.map(l=>'<p>'+l.map(p=>`<span class="${p[2]}">${p[0]}</span>`).join('')+'</p>').join('')}</div><div class="row"><button id="read">よんで</button><button id="hint">ヒント</button>${MBTN}</div><div id="ans4"><p class="ask">どの 式に なるかな</p><div class="forms">${job.o.map((f,i)=>`<button id="f${i}">${tight(f)}</button>`).join('')}</div></div>`;
  $('panel').scrollTop=0;$('back').onclick=back;$('read').onclick=()=>{if(!lock)readOut(ps)};memoOn();$('hint').onclick=()=>{if(!lock)hint4()};say('');
  job.o.forEach((f,i)=>$('f'+i).onclick=()=>{if(lock)return;if(f!==q.f){job.miss++;job.out.push(i);$('f'+i).disabled=true;return hint4('おしい！ ')}right4()})}
-function right4(){const {q}=job;job.at=1;job.st=0;hush();$('q').className='';$('ans4').innerHTML=`<div id="eq" class="${q.f.length>14?'s':'m'}">${tight(q.f)} ＝ ${CALC.show(q.den?`[□/${q.den}]`:'□')}<small>${q.u}</small></div>${PAD}<div class="row"><button id="go">こたえる</button></div>`;padOn();$('go').onclick=answer4;say('そう、その 式だね。計算しよう');$('go').scrollIntoView({block:'nearest'})}
+function right4(){const {q}=job;job.at=1;job.st=0;hush();$('q').className='';$('ans4').innerHTML=`<div id="eq" class="${q.f.length>14?'s':'m'}">${tight(q.f)} ＝ ${CALC.show(q.den?`[□/${q.den}]`:'□')}<small>${q.u}</small></div>${pad(true)}<div class="row"><button id="go">こたえる</button></div>`;padOn(6,true);$('go').onclick=answer4;say('そう、その 式だね。計算しよう');$('go').scrollIntoView({block:'nearest'})}
 // ヒント4は「いっしょに やった」しるし。段階を下げる目安になる
 function hint4(pre=''){const {q}=job,e=STORY4.evalF(q.f);if(!job.at){const n=job.st0=(job.st0||0)+1;job.hint=Math.min(3,job.hint+1);$('q').className='h';
   if(n===1)return say(pre+'色の ついた 数に 気をつけて');if(n===2)return say(pre+q.h);const l=job.o.map((f,i)=>i).filter(i=>job.o[i]!==q.f&&!job.out.includes(i));
   if(l.length>1){job.out.push(l[0]);$('f'+l[0]).disabled=true;return say(pre+'ちがう 式を 1つ へらしたよ')}job.hint=4;right4();return say(`式は こう なるよ。計算しよう`)}
  const st=e.st,n=job.st++,first=st.length>1?`先に ${st[0][0]} ＝ ${st[0][1]}`:q.den?`下の 数は ${q.den}の まま。上だけ 計算しよう`:/\./.test(q.f)?'小数点の いちに 気をつけて':'「メモ」で ひっ算を してみよう';
  if(n===0){job.hint=Math.min(3,job.hint+1);return say(pre+first)}if(n===1&&st.length>1){job.hint=Math.min(3,job.hint+1);return say(pre+`つぎに ${st[1][0]} は？`)}job.hint=4;say(pre+`こたえは ${q.a}だよ。書いてみよう`)}
-function answer4(){if(lock||!job.text)return;const {q}=job;if(!CALC.same(job.text,q.a)){job.miss++;job.text='';document.querySelector('.ab').textContent='';return hint4('おしい！ ')}
+function answer4(){if(lock||!job.text)return;const {q}=job;if(!CALC.same(job.text,q.a)){job.miss++;put('');return hint4('おしい！ ')}
  lock=true;hush();memo(false,true);Core.answerStory(save,q.id,{miss:job.miss,hint:job.hint},job.day);keep();say(`せいかい！ ${tight(q.f)} ＝ ${CALC.show(q.den?`[□/${q.den}]`:'□',q.a)}${q.u}`);const id=run;Scene.cheer(1.2);setTimeout(()=>{if(id===run)finish('story')},2000)}
 
 const DONE=['花が さいたよ！','花が ふえたよ！','また 花が ふえたよ！','もう すこしで 花畑だ！','花畑が かんせい！','はしの はしらが 立った！','はしらが むこうまで とどいた！','いたを はりはじめたよ！','いたが むこうまで つながった！','はしが かんせい！ わたってみよう！','木の上に ゆかが できた！','はしごが ついたよ！','小さな へやが できた！','やねが ついたよ！','ツリーハウスが かんせい！','海に 石の 土台が できた！','とうだいの 下が できた！','もっと 高く なったよ！','てっぺんが できた！','とうだいに 光が ついた！','つぎの島に 花の アーチが できた！','赤い きのこの 家が できた！','青と 黄色の 家も できた！','みんなの テーブルが できた！','大きな にじが かかった！ 島が かんせい！'];
 // ── おわったら：木をはこぶ、工事、ごほうび。記録は先に残す ──
-async function finish(id){lock=true;mode='build';$('panel').className='';const first=!Core.roll(save,job.day).done[id],r=Core.finishJob(save,id,job.day),fresh=dans().filter(a=>!job.before.includes(a));
+async function finish(id){kb.blur();lock=true;mode='build';$('panel').className='';const first=!Core.roll(save,job.day).done[id],r=Core.finishJob(save,id,job.day),fresh=dans().filter(a=>!job.before.includes(a));
  if(id==='kuku')save.today.q=null;if(id==='kanji')save.today.k=null;if(id==='calc')save.today.c=null;keep();
  $('main').innerHTML='<h2>よく がんばったね！</h2>';
  if(first){say('なかまが 木を はこぶよ');await Scene.carry(r.built?()=>{Scene.setBuild(save.ie.isl+3,true);title();say(r.pick?'ざいりょうが そろった！':r.isl?DONE[save.ie.isl-1]:'きょうも ありがとう！')}:()=>say('木が あつまった！'),r.isl?save.ie.isl+3:0)}

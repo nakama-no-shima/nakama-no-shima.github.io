@@ -22,6 +22,7 @@ function draw(){const s=c.save();S4=s.sub.calc>2;LV=GRADES[s.sub.story].lv;KANJI
  const top=el.scrollTop,id=document.activeElement?.id,paste=$('o_in')?.value||'';
  el.innerHTML=`<div class="in"><header><h2>おうちの人の画面</h2><button id="o_close">閉じる</button></header>${c.canSave()?'':'<p class="msg">この画面では記録が残りません。設定も、閉じると消えます。</p>'}
 ${whoBox(s)}
+<section><h3>数字の入れ方</h3><p>計算の答えを入れるとき、アプリの数字ボタンと、スマホのキーボードのどちらを使うか選べます。</p><div class="pens"><button id="o_pad" aria-pressed="${s.pad!=='os'}">数字ボタン</button><button id="o_os" aria-pressed="${s.pad==='os'}">キーボード</button></div></section>
 <section><h3>これまで</h3><p>${sum(s)}</p>${cal(s)}<p class="s">色のついた日が、1つ以上やった日です。</p></section>
 <section><h3>苦手なもの</h3>${wk.length+wj.length+wc.length?`<ul>${wc.length?`<li>計算：${wc.map(([k,m])=>`<b>${CALC.TYPES[k].name}</b>（${m}回）`).join('、')}</li>`:''}${wk.length?`<li>九九：${wk.map(([k,m])=>`<b>${k.replace('x','×')}</b>（${m}回）`).join('、')}</li>`:''}${wj.length?`<li>漢字の読み：${wj.map(([k,m])=>`<b>${k}</b>（${m}回）`).join('、')}</li>`:''}</ul><p class="s">（　）は、まちがえた回数です。</p>`:'<p>今はありません。</p>'}<p class="s">まちがえたものは、合格するまで毎日出ます。合格したら1週間後にもう一度出ます。2回以上まちがえたものは、そのあともときどき混ざります。</p></section>
 ${S4?calcBox(s):`<section><h3>九九</h3><p>もうできる段を押すと、出題しなくなります。もう一度押すと戻ります。</p><div class="dan">${Core.ORDER.map(a=>{let n=0;for(let b=1;b<=9;b++)n+=Core.learned(s,a,b);return`<button id="o_d${a}" aria-pressed="${!!s.skip[a]}">${a}の段<small>${s.skip[a]?'もうできる':n===9?'おぼえた':`${n} / 9`}</small></button>`}).join('')}</div><p class="s">「もうできる」にした段の飾りも、島に出ます。</p></section>`}
@@ -31,7 +32,7 @@ ${S4?calcBox(s):`<section><h3>九九</h3><p>もうできる段を押すと、出
 <section><h3>最初からやり直す</h3><p>記録と島を、全部はじめの状態に戻します。</p><div class="pens">${sure?`<button id="o_no">やめる</button>`:''}<button id="o_reset" class="red">${['最初からやり直す','本当に消す','もう一度確認。消してよい'][sure]}</button></div>${msg('reset')}${c.hasPrev()?'<p>入れかえや、やり直しの前の記録が1つ残っています。</p><button id="o_prev">1つ前の記録に戻す</button>':''}${msg('prev')}</section></div>`;
  $('o_in').value=paste;el.scrollTop=top;if(id&&$(id))$(id).focus({preventScroll:true});
  const set=f=>()=>{f(c.save());Core.repick(c.save());c.keep();draw()};
- $('o_close').onclick=close;
+ $('o_close').onclick=close;$('o_pad').onclick=set(s=>s.pad='');$('o_os').onclick=set(s=>s.pad='os');
  const fresh=()=>{sure=out=0;note={};code='';got=null;$('o_in').value=''};
  for(const p of c.who.list())if($('o_p'+p.id))$('o_p'+p.id).onclick=()=>{fresh();c.pick(p.id);if(!c.save().g)return close();draw()};
  for(const k of Core.SUB)for(const g in GRADES)if(GRADES[g].sub[k])$('o_g'+k+g).onclick=()=>{fresh();c.sub(k,+g);draw()};
