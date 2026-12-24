@@ -8,6 +8,8 @@ const put=(g,geo,m,p=[0,0,0],r,s)=>{const o=World.mesh(g,geo,m,...p);if(r)o.rota
 const bar=(g,a,b,r,m)=>{const A=V(...a),B=V(...b),o=World.mesh(g,cy(r,r,A.distanceTo(B),8),m);o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(V(0,1,0),B.sub(A).normalize());return o};
 let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,ran=(a,b)=>a+rnd()*(b-a),pal=a=>a[Math.floor(rnd()*a.length)];
 const COL=[['#b5472f','#c4553a','#a53d2a','#cf6446'],['#2f6f94','#3a80a6','#285f82','#4b90b4'],['#6d4a92','#7d58a4','#5e3f80','#8c68b2'],['#3e7a4e','#4a8a5a','#336a42','#5a9a68']];
+// 壁の色：0＝もとの色。1つの色から、少しずつちがう4色を作る
+const WC=['','#f2a9b6','#9fcdec','#a9dcb8','#f6d877','#c3aee8','#ef9d6c','#7d8aa5'],iro=(s,l)=>{const k=WC[s.color2];if(!k)return l;const a=new T.Color(k),w=s.wall===2?.84:1;return[1,.93,1.06,.97].slice(0,l.length).map(v=>'#'+a.clone().multiplyScalar(v*w).getHexString())};
 const Y=.23,DIM=[{w:2.5,d:2,H:1.5},{w:3.6,d:2.1,H:1.55},{w:2.8,d:2.1,H:2.75},{w:3.1,d:2.2,H:1.62}],keepGeo=new Set();
 const flower=(g,items,n='Flower_3_Group')=>W.parts(n).forEach(o=>{keepGeo.add(o.geometry);scatter(g,o.geometry,o.material,items.map(([x,y,z,s],i)=>({p:[x,y,z],r:[0,i*1.7,0],s})),false)});
 // 角の丸い入口の形
@@ -22,11 +24,11 @@ function base(g,{w,d}){const cols=['#9a958c','#aaa59a','#8a877f','#b5aea0'],it=[
  scatter(g,rb(.25,.26,.25,.05,2),inst,it);const n=Math.round(X*2/.27);for(let i=0;i<n;i++)put(g,rb(X*2/n-.01,.08,Z*2,.015,1),i%2?wood:plank('#b07c4e'),[-X+(i+.5)*X*2/n,.2,0])}
 
 function walls(g,s){const {w,d,H}=DIM[s.size],m=Y+H/2,X=w/2,Z=d/2,k=s.wall,two=s.size===2,corner=(mat,t=.15)=>{for(const x of[-X,X])for(const z of[-Z,Z])put(g,rb(t,H+.03,t,.02),mat,[x,m,z])},band=(y,mat,h=.13,t=.06)=>put(g,rb(w+t*2,h,d+t*2,.02),mat,[0,y,0]);
- if(k===0){const n=Math.round(H/.2),h=H/n,c=['#b98352','#a87245','#c08c5a','#b07a4b'];for(let i=0;i<n;i++)put(g,rb(w+.05,h-.012,d+.05,.03),plank(c[i%4]),[0,Y+(i+.5)*h,0]);corner(dark,.17)}
- else if(k===1){put(g,rb(w,H,d,.03),M('#fbf6ea',{roughness:.95}),[0,m,0]);const it=[];for(let i=0;i<Math.floor(H/.19);i++)for(const x of[-X,X])for(const z of[-Z,Z])it.push({p:[x,Y+.1+i*.19,z],s:i%2?[1.35,1,1]:[1,1,1.35],c:pal(['#b9c3c8','#a9b5bb','#c6cfd2'])});scatter(g,rb(.2,.17,.2,.025,1),inst,it);band(Y+.1,M('#9fb0b8'),.2,.04)}
- else if(k===2){put(g,rb(w,H,d,.02),M('#d8c7b2',{roughness:1}),[0,m,0]);const it=[],c=['#b0563c','#bd6547','#a04a34','#c67455'],n=Math.floor(H/.125);for(let r=0;r<n;r++)for(const[len,f]of[[w,(u,q)=>[[u,q,Z],0]],[w,(u,q)=>[[u,q,-Z],0]],[d,(u,q)=>[[X,q,u],PI/2]],[d,(u,q)=>[[-X,q,u],PI/2]]]){const N=Math.round(len/.27);for(let i=0;i<N;i++){const u=-len/2+(i+.5+(r%2?.25:-.25))*len/N;const[p,ry]=f(u,Y+.065+r*.125);it.push({p,r:[0,ry,0],c:pal(c)})}}scatter(g,new T.BoxGeometry(.245,.105,.07),inst,it);corner(stone,.16)}
- else if(k===3){put(g,rb(w,H,d,.03),cream,[0,m,0]);corner(dark);for(const y of[Y+.09,Y+H-.02])band(y,dark,.13);for(const z of[-Z,Z])for(const x of[-X/3,X/3])put(g,rb(.13,H,.1,.02),dark,[x,m,z*1.01]);for(const x of[-X,X]){put(g,rb(.1,H,.13,.02),dark,[x*1.01,m,0]);for(const q of[-1,1])put(g,rb(.07,.11,1.6,.02),dark,[x*1.01,Y+H*.5,q*Z/2],[q*(x>0?1:1)*.95,0,0])}}
- else{put(g,rb(w,H,d,.03),plank('#dcc49c'),[0,m,0]);corner(plank('#c9a878'),.14);for(const z of[-Z,Z])for(const x of[-X/3,X/3])put(g,rb(.09,H,.05,.01),plank('#c9a878'),[x,m,z])}
+ if(k===0){const n=Math.round(H/.2),h=H/n,c=iro(s,['#b98352','#a87245','#c08c5a','#b07a4b']);for(let i=0;i<n;i++)put(g,rb(w+.05,h-.012,d+.05,.03),plank(c[i%4]),[0,Y+(i+.5)*h,0]);corner(dark,.17)}
+ else if(k===1){put(g,rb(w,H,d,.03),M(iro(s,['#fbf6ea'])[0],{roughness:.95}),[0,m,0]);const it=[];for(let i=0;i<Math.floor(H/.19);i++)for(const x of[-X,X])for(const z of[-Z,Z])it.push({p:[x,Y+.1+i*.19,z],s:i%2?[1.35,1,1]:[1,1,1.35],c:pal(['#b9c3c8','#a9b5bb','#c6cfd2'])});scatter(g,rb(.2,.17,.2,.025,1),inst,it);band(Y+.1,M('#9fb0b8'),.2,.04)}
+ else if(k===2){put(g,rb(w,H,d,.02),M('#d8c7b2',{roughness:1}),[0,m,0]);const it=[],c=iro(s,['#b0563c','#bd6547','#a04a34','#c67455']),n=Math.floor(H/.125);for(let r=0;r<n;r++)for(const[len,f]of[[w,(u,q)=>[[u,q,Z],0]],[w,(u,q)=>[[u,q,-Z],0]],[d,(u,q)=>[[X,q,u],PI/2]],[d,(u,q)=>[[-X,q,u],PI/2]]]){const N=Math.round(len/.27);for(let i=0;i<N;i++){const u=-len/2+(i+.5+(r%2?.25:-.25))*len/N;const[p,ry]=f(u,Y+.065+r*.125);it.push({p,r:[0,ry,0],c:pal(c)})}}scatter(g,new T.BoxGeometry(.245,.105,.07),inst,it);corner(stone,.16)}
+ else if(k===3){put(g,rb(w,H,d,.03),s.color2?M(iro(s,[''])[0],{roughness:.95}):cream,[0,m,0]);corner(dark);for(const y of[Y+.09,Y+H-.02])band(y,dark,.13);for(const z of[-Z,Z])for(const x of[-X/3,X/3])put(g,rb(.13,H,.1,.02),dark,[x,m,z*1.01]);for(const x of[-X,X]){put(g,rb(.1,H,.13,.02),dark,[x*1.01,m,0]);for(const q of[-1,1])put(g,rb(.07,.11,1.6,.02),dark,[x*1.01,Y+H*.5,q*Z/2],[q*(x>0?1:1)*.95,0,0])}}
+ else{put(g,rb(w,H,d,.03),plank(iro(s,['#dcc49c'])[0]),[0,m,0]);corner(plank('#c9a878'),.14);for(const z of[-Z,Z])for(const x of[-X/3,X/3])put(g,rb(.09,H,.05,.01),plank('#c9a878'),[x,m,z])}
  if(two)band(Y+H/2,k===1?M('#9fb0b8'):dark,.13,.07);if(k!==3)band(Y+H-.03,k===1?M('#9fb0b8'):dark,.11,.05)}
 
 function doors(g,s){const {w,d,H}=DIM[s.size],z=d/2+.02,k=s.win,two=s.size===2,fx=s.size===1?1.12:s.size===0?.85:.98,y1=Y+.86,y2=Y+H/2+.72,at=(x,y)=>{const o=G();o.position.set(x,y,z);g.add(o);return o},ups=two?[[-.92,y2],[0,y2],[.92,y2]]:[],side=[];
@@ -113,4 +115,6 @@ const tick=(t,calm)=>{if(!calm)move.forEach(f=>f(t));smokeM.forEach((m,i)=>{m.vi
 // 写真をとるときの、まんなかの高さと入れたい広さ
 // part＝とくに見せたい所（へや・にわ・まど）に寄る
 const frame=part=>{const D=DIM[now.size]||DIM[3],X=D.w/2;if(part==='extra'&&now.size<3)return now.size===2?(now.extra===0?{x:.1,y:1.75,r:1.55}:now.extra===1?{x:X+.2,y:2.5,r:2.35}:{x:X+.2,y:1.3,r:1.6}):{x:X+.4,y:now.size===0&&now.extra===0?1.65:1.05,r:now.size===0&&now.extra===0?1.65:1.35};if(part==='yard')return{x:0,y:.45,z:1.2,r:X+.2,p:.5};if(part==='win')return{x:0,y:Y+D.H/2,r:Math.max(X,D.H/2)+.1};const top=Y+D.H+(now.roof<0?.1:now.roof===2?1:1.7),x=now.extra>=0&&now.size<3&&!(now.size===2&&now.extra===0)?.45:0;return{x,y:top/2,r:Math.max(top/2+.25,D.w/2+(x?1:.45))}};
-return{set,tick,st,frame,half:()=>half}}};
+// おくじょう：立てる高さ、歩ける広さ、よける物 [x,z,半径]、いす。まだ無ければ null
+const top=()=>{if(now.roof!==2||now.size<0)return null;const{w,d,H}=DIM[now.size],p=-w*.2;return{y:Y+H+.2,w:w/2-.08,d:d/2-.02,ob:[[p,0,.45],[p-.45,.12,.3],[p+.45,.12,.3],[w*.38,d*.33,.33],[w*.38,-d*.05,.33],[w*.33,-d*.36,.42]],seat:[[p-.45,.12],[p+.45,.12]]}};
+return{set,tick,st,frame,top,half:()=>half}}};

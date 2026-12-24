@@ -1,10 +1,11 @@
-// 中1の英語・社会の出し方。記録は s.eng / s.soc に、1問ずつ core.js の復習の決まりで残す
+// 中1の5教科の出し方（漢字は別）。記録は s.eng / s.math / s.koku / s.sci / s.soc に、1問ずつ core.js の復習の決まりで残す
 // s.skip['u-'+単元]：1＝もうできる（出さない）、2＝先に出す
 const CHU1=(()=>{
-const C=globalThis.Core||require('../core.js'),E=globalThis.EIGO||require('./eigo.js'),K=globalThis.SHAKAI||require('./shakai.js');
+const C=globalThis.Core||require('../core.js'),E=globalThis.EIGO||require('./eigo.js'),K=globalThis.SHAKAI||require('./shakai.js'),S=globalThis.SUGAKU||require('./sugaku.js'),R=globalThis.RIKA||require('./rika.js'),J=globalThis.KOKUGO||require('./kokugo.js');
 // [分野, 名前, 1回に出す数, そのうち復習は何問まで]
-const GROUPS={eng:[['tango','単語',6,4],['bunpo','文法',4,3]],soc:[['chiri','地理',5,3],['rekishi','歴史',5,3]]};
-const UNITS={eng:[...E.tango,...E.bunpo],soc:[...K.chiri,...K.rekishi]},N=k=>GROUPS[k].reduce((a,g)=>a+g[2],0);
+const GROUPS={eng:[['tango','単語',6,4],['bunpo','文法',4,3]],soc:[['chiri','地理',5,3],['rekishi','歴史',5,3]],math:[['keisan','数と式',6,4],['zukei','関数・図形・データ',4,3]],sci:[['shizen','生物・大地',5,3],['butsuri','物質・光や力',5,3]],koku:[['kotoba','言葉と漢字',5,3],['bunpou','文法・古文・読解',5,3]]},
+NAME={koku:'国語',math:'数学',eng:'英語',sci:'理科',soc:'社会'};
+const UNITS={eng:[...E.tango,...E.bunpo],soc:[...K.chiri,...K.rekishi],math:[...S.keisan,...S.zukei],sci:[...R.shizen,...R.butsuri],koku:[...J.kotoba,...J.bunpou]},N=k=>GROUPS[k].reduce((a,g)=>a+g[2],0);
 const ITEM={};for(const k in UNITS)for(const u of UNITS[k])for(const i of u.items)ITEM[i.id]={...i,k,u};
 const st=(s,u)=>s.skip['u-'+u.id]|0,learned=(s,k,id)=>(s[k][id]?.ok||[]).length>=2,count=(s,k,u)=>u.items.filter(i=>learned(s,k,i.id)).length;
 // 押すたびに：まだ → 先に出す → もうできる → まだ
@@ -15,8 +16,10 @@ function pick(s,k,day){const o=s[k],out=[];for(const [g,,n,rev] of GROUPS[k]){le
   // 今日もう正解したものと、復習待ちのものは後回し
   for(const later of[false,true])for(const i of ids)if(!learned(s,k,i)&&(later||!o[i]?.due&&!o[i]?.ok.includes(day)))put(i);
   const old=i=>o[i]?.last||'';[...ids].sort((a,b)=>old(a)<old(b)?-1:old(a)>old(b)?1:0).forEach(put);
-  // 単語は、はじめは意味を選ぶ。1回できたら、つづりを組み立てる
-  out.push(...l.map(id=>({id,m:g==='tango'?(o[id]?.ok.length?'sp':'ja'):ITEM[id].en?'ord':'sel'})))}return out}
+  // 単語は、はじめは意味を選ぶ。1回できたら、つづりを組み立てる。おぼえたあとの復習は、聞いて意味を選ぶ。数学は、数字のもと（n）も決めておく
+  out.push(...l.map(id=>({id,m:g==='tango'?['ja','sp','li'][Math.min(2,o[id]?.ok.length||0)]:ITEM[id].en?'ord':'sel',...(ITEM[id].gen&&{n:1+Math.floor(Math.random()*1e9)})})))}return out}
+// 同じ n からは、いつも同じ数字が出る
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const answer=(s,k,id,r,day)=>C.mark(s[k][id]||(s[k][id]={ok:[],due:null,gap:0,miss:0}),r.ok,r.hint,day);
 const mix=(l,r)=>l.map(v=>[r(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
 // 文の最初の語は小文字にする（I と I'm のほか）。最初の語が分かってしまわないように
@@ -24,13 +27,15 @@ const words=en=>{const w=en.replace(/[.?!]$/,'').replace(/,/g,'').split(' ');if(
 // 時や please は、前に出しても正しい
 const alts=w=>{const j=w.join(' '),r=[j];for(const t of['today','at ten','here'])if(j.endsWith(' '+t)&&t!=='here')r.push(t+' '+j.slice(0,-t.length-1));if(w[0]==='please')r.push([...w.slice(1),'please'].join(' '));return r};
 // 画面に出す形。opts＝4つから選ぶ、tiles＝並べる
-function make({id,m},r=Math.random){const i=ITEM[id],tile=(a,j)=>{let t;do t=mix(a,r);while(t.join(j)===a.join(j));return t};
+function make({id,m,n=1},r=Math.random){const i=ITEM[id],tile=(a,j)=>{let t;do t=mix(a,r);while(t.join(j)===a.join(j));return t};
  if(m==='ja')return{ask:'意味は どれ？',q:i.en,en:1,opts:mix([i.ja,...mix(i.u.items.filter(x=>x.ja!==i.ja),r).slice(0,3).map(x=>x.ja)],r),a:i.ja,say:i.en,full:`${i.en}　${i.ja}`};
+ if(m==='li')return{ask:'聞いて 意味を 選ぼう',q:i.en,en:1,kiku:1,opts:mix([i.ja,...mix(i.u.items.filter(x=>x.ja!==i.ja),r).slice(0,3).map(x=>x.ja)],r),a:i.ja,say:i.en,full:`${i.en}　${i.ja}`};
  if(m==='sp')return{ask:'つづりを 組み立てよう',q:i.ja,tiles:tile([...i.en],''),j:'',ok:[i.en],a:i.en,say:i.en,full:`${i.en}　${i.ja}`};
  if(m==='ord'){const w=words(i.en);return{ask:'並べかえて 英文にしよう',q:i.ja,tiles:tile(w,' '),j:' ',end:i.en.slice(-1),ok:alts(w),a:w.join(' '),say:i.en,full:i.en,ja:i.ja,ex:i.ex}}
- if(i.k==='eng'){const f=i.q.replace('□',i.a);return{ask:'□に 入るのは どれ？',q:i.q,en:1,ja:i.ja,opts:mix([i.a,...i.ng],r),a:i.a,say:f.split(' — ')[0],full:f,ex:i.ex}}
+ if(i.k==='eng'){const f=i.q.replace('□',i.a);return{ask:'□に 入るのは どれ？',q:i.q,en:1,ja:i.ja,opts:mix([i.a,...i.ng],r),a:i.a,say:f,full:f,ex:i.ex}}
+ if(i.gen){const p=i.gen(rng(n));return{ask:'',q:p.q,opts:mix([p.a,...p.ng],r),a:p.a,full:p.a,ex:p.ex}}
  return{ask:'',q:i.q,opts:mix([i.a,...i.ng],r),a:i.a,full:i.a,ex:i.ex}}
-// ふりがな：漢字(かんじ)。前の漢字につながるときは ｜ で始まりを示す
-const ruby=t=>t.replace(/｜?([一-龠々ヶノ]+|[A-Z]+)\(([ぁ-んァ-ヶー]+)\)/g,'<ruby>$1<rt>$2</rt></ruby>');
-return{GROUPS,UNITS,ITEM,N,st,turn,learned,count,pick,answer,make,ruby}})();
+// ふりがなと、分数 [上/下]：漢字(かんじ)。前の漢字につながるときは ｜ で始まりを示す
+const ruby=t=>t.replace(/｜?([一-龠々ヶノ]+|[A-Z]+)\(([ぁ-んァ-ヶー]+)\)/g,'<ruby>$1<rt>$2</rt></ruby>').replace(/\[([^\/\]]+)\/([^\]]+)\]/g,'<span class="fr"><i>$1</i><i>$2</i></span>');
+return{NAME,GROUPS,UNITS,ITEM,N,st,turn,learned,count,pick,answer,make,ruby}})();
 if(typeof module!=='undefined')module.exports=CHU1;

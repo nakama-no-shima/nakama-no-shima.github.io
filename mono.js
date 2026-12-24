@@ -58,11 +58,11 @@ const left=m=>Object.keys(LIST).reduce((n,k)=>n+LIST[k].filter((x,i)=>!has(m,k,i
 // ── しょうたい：見た目だけを短い文字にする。べんきょうの記録は入れない ──
 const KEYS=[...FUKU,...HEYA.filter(k=>k!=='deco')],SEI=['g','b'],HK=['size','roof','wall','win','yard','x0','x1','x2'];
 const UK=HEYA.filter(k=>k!=='deco'),posA=p=>Object.entries(p||{}).map(([k,v])=>[POS.indexOf(k),...v]),posO=a=>Object.fromEntries((Array.isArray(a)?a:[]).filter(Array.isArray).map(([k,...v])=>[POS[k],v]));
-function invite(s,decor=[]){const e=s.ie,d=[1,Math.max(0,SEI.indexOf(s.sei)),KEYS.map(k=>s.mono.on[k]),s.mono.on.deco,HK.map(k=>e.pick[k]??-1),[e.old,e.isl,s.roof|0],s.nm||'',decor,posA(s.mono.on.pos),fixMi(s.mono.on.mi),s.mono.on.up?[UK.map(k=>s.mono.on.up[k]),s.mono.on.up.deco,posA(s.mono.on.up.pos)]:0,niwaS(s.mono.on.niwa)];
+function invite(s,decor=[]){const e=s.ie,d=[1,Math.max(0,SEI.indexOf(s.sei)),KEYS.map(k=>s.mono.on[k]),s.mono.on.deco,HK.map(k=>e.pick[k]??-1),[e.old,e.isl,s.roof|0,s.kabe|0],s.nm||'',decor,posA(s.mono.on.pos),fixMi(s.mono.on.mi),s.mono.on.up?[UK.map(k=>s.mono.on.up[k]),s.mono.on.up.deco,posA(s.mono.on.up.pos)]:0,niwaS(s.mono.on.niwa)];
  return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function visit(t){try{if(typeof t!=='string'||t.length>2400)return null;const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(!Array.isArray(d)||d[0]!==1||!SEI[d[1]]||![2,3,4,5,7].every(i=>Array.isArray(d[i])))return null;
  const on=fixOn({...Object.fromEntries(KEYS.map((k,i)=>[k,d[2][i]])),deco:d[3],pos:posO(d[8]),mi:d[9],up:Array.isArray(d[10])&&Array.isArray(d[10][0])?{...Object.fromEntries(UK.map((k,i)=>[k,d[10][0][i]])),deco:d[10][1],pos:posO(d[10][2])}:0,niwa:niwaO(d[11])},()=>true),pick={};HK.forEach((k,i)=>{if([0,1,2,3].includes(d[4][i]))pick[k]=d[4][i]});
- return{sei:SEI[d[1]],mono:{star:0,got:[],on},ie:{n:6,wait:false,pick,got:[],isl:Math.min(25,num(d[5][1])),old:Math.min(3,num(d[5][0]))},roof:Math.min(3,num(d[5][2])),nm:typeof d[6]==='string'?d[6]:'',decor:d[7].filter(x=>typeof x==='string'||Number.isInteger(x)).slice(0,60)}}catch{return null}}
+ return{sei:SEI[d[1]],mono:{star:0,got:[],on},ie:{n:6,wait:false,pick,got:[],isl:Math.min(25,num(d[5][1])),old:Math.min(3,num(d[5][0]))},roof:Math.min(3,num(d[5][2])),kabe:Math.min(7,num(d[5][3])),nm:typeof d[6]==='string'?d[6]:'',decor:d[7].filter(x=>typeof x==='string'||Number.isInteger(x)).slice(0,60)}}catch{return null}}
 // 友達の島の 行き先。新しい順に8つまで
 const fixTomo=l=>(Array.isArray(l)?l:[]).filter(x=>x&&typeof x.n==='string'&&visit(x.c)).slice(0,8).map(x=>({n:x.n.slice(0,24),c:x.c}));
 const addTomo=(l,n,c)=>fixTomo([{n,c},...l.filter(x=>x.n!==n&&x.c!==c)]);
