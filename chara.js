@@ -197,7 +197,7 @@ function make(rig,kind,on={}){const {fuku:TP=0,back=0,mi=[0,0,0,0]}=on,ST=mi[0],
   for(const s of[1,-1]){add(cord([V(s*.055,1.14,.195),V(s*.062,1.07,.205),V(s*.066,.985,.196)],.0075,12),'#ffffff',torso);add(ball(.013,s*.066,.972,.196,1,1.5,1),'#dfe3ea',torso)}
  }}
  const star=(R,d,x,y,z,rx,c,w)=>{const s=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5,q=i%2?R*.52:R;s[i?'lineTo':'moveTo'](Math.sin(a)*q,Math.cos(a)*q)}const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:R*.16,bevelThickness:d*.7,bevelSegments:3});g.rotateX(rx);g.translate(x,y,z);add(g,c,w)};
- // ── 形のちがう服：2 ゴスロリ、3 パンク、4 うさぎ、5 きょうりゅう、6 ゆかた ──
+ // ── 形のちがう服：2 ゴスロリ、3 パンク、4 うさぎ、5 きょうりゅう、6 ゆかた、7 みずぎ ──
  // 波うつフリル。prof は内から外へ
  const ruf=(prof,n,amp,c,{w=torso,edge,at=.8,sx=1,sz=1,f,seg=96}={})=>{const g=lathe(prof,1,1,seg),p=g.attributes.position,R=prof.length,K=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),k=(i%R)/(R-1),a=Math.atan2(z,x),q=1+amp*k*Math.sin(n*a);K.push([k,Math.sin(n*a)]);p.setXYZ(i,x*q*sx,p.getY(i),z*q*sz)}if(f)f(g);g.computeVertexNormals();const A=col(c),B=col(edge||c);add(g,(x,y,z,i)=>K[i][0]>at?B:A.clone().multiplyScalar(1-.16*ss(.2,-1,K[i][1])*K[i][0]),w)};
  const skW=(x,y)=>{const h=.62*ss(.78,.5,y);return[['hips',1-h],['upperlegl',h*ss(-.08,.08,x)],['upperlegr',h*ss(.08,-.08,x)]]};
@@ -272,7 +272,17 @@ function make(rig,kind,on={}){const {fuku:TP=0,back=0,mi=[0,0,0,0]}=on,ST=mi[0],
    body(st,1.05);if(girl){add(lathe(smooth([[.17,.84],[.2,.74],[.222,.62],[.236,.5],[.238,.44],[.225,.44]],26),1.05,.92,64),st,skW);add(cord([V(.02,.78,.2),V(.05,.62,.213),V(.085,.45,.215)],.007,10),c1,skW);[[-.35,.66],[.75,.55],[1.6,.68],[2.4,.54],[3.3,.64],[4.1,.52],[5.1,.66],[5.75,.5]].forEach(([a,y],i)=>{const r=.2+(.74-y)*.13;posy(V(Math.sin(a)*r*1.06,y,Math.cos(a)*r*.93),V(Math.sin(a),0,Math.cos(a)),.038,PC[i%4],skW)})}
    else add(lathe(smooth([[.17,.84],[.2,.75],[.222,.66],[.226,.63],[.2,.635]],14),1.05,.92,64),st,skW);
    for(const s of[-1,1])add(lock([V(s*.085,1.232,-.06),V(s*.105,1.215,.045),V(s*.06,1.125,.178),V(-s*.045,1.01,.187),V(-s*.105,.9,.168)],.034,.013,{out:V(0,1.05,-.05),base:1,taper:.98,n:18}),girl?'#ff9fb3':'#f7f2e6','chest');
-   add(lathe(smooth([[.186,.775],[.202,.79],[.2,.85],[.198,.92],[.184,.935]],14),1.05,.9,40),ob,torso);add(lathe([[.2,.84],[.212,.845],[.212,.862],[.2,.867]],1.05,.9,40),girl?'#ffe08a':'#5068b0',torso);if(girl&&!back){bow(V(0,.9,-.2),.24,ob,od,'chest',0,V(0,.15,-1));add(ball(.05,0,.9,-.27,1.1,.9,.7),'#ffe08a','chest')}}}
+   add(lathe(smooth([[.186,.775],[.202,.79],[.2,.85],[.198,.92],[.184,.935]],14),1.05,.9,40),ob,torso);add(lathe([[.2,.84],[.212,.845],[.212,.862],[.2,.867]],1.05,.9,40),girl?'#ffe08a':'#5068b0',torso);if(girl&&!back){bow(V(0,.9,-.2),.24,ob,od,'chest',0,V(0,.15,-1));add(ball(.05,0,.9,-.27,1.1,.9,.7),'#ffe08a','chest')}}
+  // みずぎ：半そでの上着と短パン。女の子は小さなフリル、足ははだし
+  if(TP===7){const m0=girl?'#ff8ea0':'#2f7fd0',m1=girl?'#e8677f':'#1f5ca6',ln=girl?'#fff6ee':'#ffffff',pt=girl?'#7ccfe0':'#23417e',pd=girl?'#54afc4':'#172d5c',up=flat(m0,m1,(x,y)=>.55*ss(.95,.72,y));
+   for(const s of S2){const z=gz(s),w=leg(s),b=s>0?'footl':'footr';bare(s);hand(s);add(ball(.08,LX(s),.052,z+.035,.86,.62,1.5,18),SK,b);add(ball(.066,LX(s),.095,z-.005,.95,1,.95,14),SK,b);for(let i=0;i<5;i++)add(ball(i?.017:.024,LX(s)+s*(i-1.6)*.026,.036,z+.148-Math.abs(i-1)*.009,1,.9,1.1,8),SK,b);
+    slv([[.056,.3],[.05,.48],[.045,.645]],SK,s);slv([[0,.05],[.094,.09],[.108,.16],[.104,.25],[.106,.335],[.09,.35],[.05,.34]],flat(m0,m1,(x,y)=>.5*ss(AY,AY-.13,y)),s);slv([[.105,.29],[.113,.295],[.113,.318],[.105,.323]],ln,s);
+    legs(s,[[.1,.462],[.142,.455],[.146,.47],[.134,.58],[.112,.7],[.07,.77]],flat(pt,pd,(x,y)=>.5*ss(.62,.45,y)));legs(s,[[.143,.478],[.151,.482],[.15,.503],[.142,.508]],ln,8);
+    if(!girl)add(cord([V(LX(s)+s*.128,.73,.02),V(LX(s)+s*.139,.6,.02),V(LX(s)+s*.147,.49,.02)],.011,10),ln,w)}
+   body(up,1.03);add(lathe(smooth([[.17,.86],[.2,.78],[.226,.71],[.23,.675],[.2,.68]],14),1.05,.88,48),up,torso);
+   add(lathe([[.074,1.205],[.094,1.21],[.09,1.24],[.076,1.24]],1,1,28),ln,'chest');add(cord([V(0,1.2,.1),V(0,1.12,.152),V(0,1.0,.166)],.008,10),ln,'chest');
+   if(girl){ruf(smooth([[.21,.75],[.24,.705],[.275,.65]],6),14,.06,m0,{w:skW,edge:ln,at:.84,sz:.92,seg:112});bow(V(0,1.0,.168),.055,ln,'#f3d9cf','chest');for(let i=0;i<14;i++){const a=i*2.4,y=.82+(i*.618%1)*.26,r=.183;if(Math.cos(a)>.86)continue;add(ball(.017,Math.sin(a)*r*1.08,y,Math.cos(a)*r*.9,1-.5*Math.abs(Math.sin(a)),1,1-.5*Math.abs(Math.cos(a)),8),ln,torso)}}
+   else for(const y of[.9,.955])add(lathe([[.186,y-.014],[.194,y-.011],[.194,y+.011],[.186,y+.014]],1.08,.9,40),ln,torso)}}
  // ── ぼうし・せなか ──
  {const tint=(a,b,f)=>{const p=col(a),q=col(b);return(x,y,z,i)=>p.clone().lerp(q,f(x,y,z,i))},
   // マント：首から背中へ。すそは風でゆれる

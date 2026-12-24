@@ -32,7 +32,7 @@ $('d_nm').onclick=()=>{if(mode==='home')nameIsle()};
 function title(){const l=who.list();$('lv').textContent=l.length>1&&!save.nm?l.find(x=>x.id===who.cur()).label:''}
 Scene.hook.walk=()=>{if(mode==='home'||mode==='tanken')say('')};
 // たんけん：下の画面を消して、島を広く見ながら歩く
-function tanken(){if(lock||mode!=='home')return;mode='tanken';document.body.classList.add('tan');Scene.explore(true);say(`じめんを おすと 歩くよ<br>なぞると まわりが 見えるよ${Core.look(save).size<0?'':'<br>家の ドアを おすと 入れるよ'}`)}
+function tanken(){if(lock||mode!=='home')return;mode='tanken';document.body.classList.add('tan');Scene.explore(true);say(save.mono.on.fuku===7?'海を おすと およげるよ<br>島を おすと もどれるよ':`じめんを おすと 歩くよ<br>なぞると まわりが 見えるよ${Core.look(save).size<0?'':'<br>家の ドアを おすと 入れるよ'}`)}
 $('tanbtn').onclick=tanken;$('tanend').onclick=()=>{if(mode==='tanken')home()};
 
 // ── 数を入れる：スマホと同じ並びのボタンか、スマホのキーボード（おうちの人の画面で選ぶ）──
@@ -254,7 +254,7 @@ function narabe({modo,title:ti,keys,k,head,pic,show,end,again,note,M=save.mono})
  draw()}
 function kyara(k='fuku'){if(!['home','kyara'].includes(mode))return;const enter=mode!=='kyara';mode='kyara';lock=true;title();$('panel').className='';if(enter){Scene.near(true);say('しごとを 1つ すると ほしが 1こ もらえるよ')}Scene.behind(k==='back');Scene.kao(k==='mi');if(k==='mi'){say('');return kaoE()}
  const keys=[...Mono.FUKU,'mi','sei'],head=q=>q==='sei'?'女の子・男の子':q==='mi'?'かみ・かお':Mono.HEAD[q],end=()=>{Scene.near(false);home('')};
- if(k!=='sei')return narabe({title:'きがえ',keys,k,head,pic:i=>i?PIC[save.sei+k+i]:k==='fuku'&&PIC[save.sei+0],show:on=>Scene.setHero(on,true),end,again:kyara,note:(q,i)=>q==='hat'&&i&&[4,5].includes(save.mono.on.fuku)?'きぐるみを ぬぐと かぶれるよ':''});
+ if(k!=='sei')return narabe({title:'きがえ',keys,k,head,pic:i=>i?PIC[save.sei+k+i]:k==='fuku'&&PIC[save.sei+0],show:on=>Scene.setHero(on,true),end,again:kyara,note:(q,i)=>q==='hat'&&i&&[4,5].includes(save.mono.on.fuku)?'きぐるみを ぬぐと かぶれるよ':q==='fuku'&&i===7?'たんけんで 海を おすと およげるよ':''});
  $('main').innerHTML=`<div class="top">${mo()}<h2>きがえ</h2>${hosi()}</div><div class="tabs s">${keys.map(q=>`<button id="t_${q}" aria-pressed="${q===k}">${head(q)}</button>`).join('')}</div><div class="pic">${['g','b'].map(q=>`<button id="s_${q}" aria-pressed="${q===save.sei}"><img alt="" src="${PIC[q+0]}">${SEI[q]}</button>`).join('')}</div>`;
  $('owari').onclick=end;for(const q of[...Mono.FUKU,'mi'])$('t_'+q).onclick=()=>kyara(q);
  for(const q of['g','b'])$('s_'+q).onclick=()=>{if(q===save.sei)return;save.sei=q;keep();Scene.setSei(q);Scene.setHero(save.mono.on,true);say(SEI[q]);kyara('sei')}}
@@ -295,6 +295,7 @@ const shas={};
 function kagu(k='bed'){const enter=mode!=='kagu';mode='kagu';if(enter)say('しごとを 1つ すると ほしが 1こ もらえるよ');
  if(!shas[k])shas[k]=k==='wall'||k==='floor'?Mono.LIST[k].map((x,i)=>Heya.swatch(k,i)):[k==='bed'||k==='desk'?Scene.shots(k,[0])[0]:'',...Scene.shots(k,Mono.LIST[k].map((x,i)=>i).filter(i=>i&&Mono.LIST[k][i][0]!=='なし'))];
  narabe({modo:'へやへ もどる',title:'家具',keys:['bed','desk','shelf','table','rug','deco','wall','floor'],k,M:heyaM(),head:q=>Mono.HEAD[q],pic:i=>shas[k][i],show:on=>Scene.setRoom(on,hirosa(),true),end:()=>naka(),again:kagu,note:(q,i,t)=>q==='deco'&&i&&!t&&!Mono.isOn(heyaM(),q,i)?Mono.LIST[q][i][0]+'を しまった':''})}
+Scene.hook.umi=()=>{if(mode==='home'||mode==='tanken')setTimeout(()=>say('「きがえ」で みずぎを きると<br>海で およげるよ'))};
 Scene.hook.door=()=>{if(mode==='tanken'){if(hirosa()<0)return say('家が できたら 入れるよ');mode='home';document.body.classList.remove('tan');tan=true;ie()}else if(mode==='home')ie();else if(mode==='visit')tomoNaka()};Scene.hook.out=deru;
 // ── 友達の島：見た目だけの「しょうたいリンク」で行き来する ──
 const HERE=/^https/.test(location.protocol)?location.origin+location.pathname:'https://nakama-no-shima.github.io/',esc=s=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);

@@ -22,12 +22,14 @@ const S={
  hoshi:(c,o,t)=>[1047,1319,1568,2093].forEach((f,i)=>bell(c,o,t+i*.08,f,.4,.2)),    // ほしを もらう
  kira:(c,o,t)=>[1568,2093,1760,2349,2637].forEach((f,i)=>tone(c,o,t+i*.055,f,.28,.17)), // きらきら
  fan:(c,o,t)=>[[523,0,.16],[659,.13,.16],[784,.26,.16],[1047,.39,.75],[784,.39,.7],[659,.39,.7]].forEach(([f,w,d])=>{tone(c,o,t+w,f,d,.17,{type:'triangle',a:.01});tone(c,o,t+w,f*2,d*.7,.05)}), // できあがり
+ chapu:(c,o,t,n=0)=>{noise(c,o,t,n%2?900:1150,.16,.22,.8);tone(c,o,t+.02,n%2?420:500,.09,.07,{to:260})},      // ぱしゃぱしゃ 泳ぐ
+ zabun:(c,o,t)=>{noise(c,o,t,520,.42,.55,.6);noise(c,o,t+.08,1500,.3,.22,.7);tone(c,o,t,260,.2,.2,{to:90})}, // ざぶん
  door:(c,o,t)=>{noise(c,o,t,900,.09,.3,2);tone(c,o,t+.03,240,.16,.2,{to:340,type:'triangle',a:.02});wood(c,o,t+.2,300,.26)},
  tap:(c,o,t)=>tone(c,o,t,880,.05,.26,{to:640,a:.002})};
 // ふきだしの言葉から、鳴らす音を決める。当てはまらなければ鳴らさない
 const RULE=[[/^(せいかい|正解|そう、)|かけたね！/,'maru'],[/^(おしい|いっしょに かぞえよう|こたえは こうだよ)/,'batu'],[/もらった！|もらったよ！/,'hoshi'],[/かんせい|できた！|ふえた！|できたよ$/,'fan'],[/なぞれたね|すてきな 名前/,'kira']];
 const of=t=>RULE.find(([r])=>r.test(t||''))?.[1]||'';
-const quiet=new Set(['pyon','ashi']);
+const quiet=new Set(['pyon','ashi','chapu']);
 function play(k,n,late=0){if(!on||!S[k])return;if(!quiet.has(k))last=now();else if(k==='pyon'){if(now()-hop<95)return;hop=now()}
  if(!ctx||(ctx.state!=='running'&&now()-woke>600)||root.document?.hidden)return;S[k](ctx,out,ctx.currentTime+.01+late,n)}
 // スマホは、画面をさわったあとでないと音を出せない

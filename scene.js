@@ -1,7 +1,7 @@
 // 3Dの舞台：キャラクター、仲間、カメラ、ならべる、はこぶ。画面の流れは ui.js
 const Scene=(()=>{
 const $=i=>document.getElementById(i),{mesh,rb,std}=World,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let wear={},busy=false,W,D,B,open=false,shot=null,kindNow='';let edit=false;const hook={grab(){},place(){},kai(){},walk(){},door(){},out(){}};
+let wear={},busy=false,W,D,B,open=false,shot=null,kindNow='';let edit=false;const hook={grab(){},place(){},kai(){},walk(){},door(){},out(){},umi(){}};
 const view=$('view'),re=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 let pr=Math.min(devicePixelRatio,2);re.setPixelRatio(pr);re.outputEncoding=T.sRGBEncoding;re.toneMapping=T.ACESFilmicToneMapping;re.toneMappingExposure=.8;re.shadowMap.enabled=true;re.shadowMap.type=T.PCFSoftShadowMap;view.prepend(re.domElement);
 const S=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.2,200);
@@ -87,7 +87,7 @@ const niwaru=on=>{down=null;N.choose();niwa=on?{x:0,z:0,d:null}:null;busy=on;if(
 cv.onpointerdown=e=>{if(niwa)return niDown(e);if(room&&edit){pick(e);down={ed:H.grab(ray)};cv.setPointerCapture(e.pointerId);hook.grab(down.ed);return}down={x:e.clientX,y:e.clientY,l:e.clientX,m:false};cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(niwa)return niMove(e);if(!down)return;if(room&&edit){if(down.ed){pick(e);H.drag(ray)}return}if(room){aimIn(e);return}if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)down.m=true;if(down.m)yawGoal-=(e.clientX-down.l)*.008;down.l=e.clientX};
 cv.onpointercancel=()=>{down=null;if(niwa){if(N.moved()&&niwa.d)hook.place(N.pos());niwa.d=null}};
-cv.onpointerup=e=>{if(niwa){const d=niwa.d;niwa.d=null;if(d?.id&&N.moved())hook.place(N.pos());return}if(room&&edit){if(down?.ed&&H.moved())hook.place(H.pos());down=null;return}if(oku){if(down&&!down.m)okuAim(e);down=null;return}if(room){if(down&&!down.m){pick(e);const r=H.touch(ray);if(r===null){const s=!climb&&!H.stairs(ray)&&H.seat(ray);s?suwaru(s):aimIn(e)}}down=null;return}if(down&&!down.m&&!slots.length&&!busy){const b=cv.getBoundingClientRect(),p=new T.Vector3();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(ray.ray.intersectPlane(flat,p)){p.y=0;limit(p);toDoor=Math.abs(p.x)<.75&&p.z<-1.2&&p.z>-5.4;if(toDoor){p.x=0;p.z=-1.1}else if(Math.abs(p.x)<hx()+.25&&p.z<-1.2&&p.z>-5.4)p.z=-1;me.goal=p;hook.walk()}}down=null};
+cv.onpointerup=e=>{if(niwa){const d=niwa.d;niwa.d=null;if(d?.id&&N.moved())hook.place(N.pos());return}if(room&&edit){if(down?.ed&&H.moved())hook.place(H.pos());down=null;return}if(oku){if(down&&!down.m)okuAim(e);down=null;return}if(room){if(down&&!down.m){pick(e);const r=H.touch(ray);if(r===null){const s=!climb&&!H.stairs(ray)&&H.seat(ray);s?suwaru(s):aimIn(e)}}down=null;return}if(down&&!down.m&&!slots.length&&!busy){const b=cv.getBoundingClientRect(),p=new T.Vector3();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(ray.ray.intersectPlane(flat,p)){p.y=0;const q=limit(p.clone()),soto=Math.hypot(q.x-p.x,q.z-p.z);if((soto>.35||umi&&!riku(p.x,p.z))&&mizugi()){if(!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-SUI),p))return down=null;toDoor=false;me.goal=umiGoal(p.x,p.z);me.goal.umi=true;umi=true;hook.walk();return down=null}if(soto>2.4&&!mizugi())hook.umi();p.copy(q);toDoor=Math.abs(p.x)<.75&&p.z<-1.2&&p.z>-5.4;if(toDoor){p.x=0;p.z=-1.1}else if(Math.abs(p.x)<hx()+.25&&p.z<-1.2&&p.z>-5.4)p.z=-1;me.goal=p;hook.walk()}}down=null};
 const pick=e=>{const b=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam)};
 // 部屋の中：さわった所・なぞった所へ歩く。家具にはぶつかる
 let toKai=false,climb=null;const ikuKai=()=>{if(climb)return;tatsu();const[x,z]=H.foot();toKai=true;toDoor=false;me.goal=new T.Vector3(x,0,z);hook.walk()};
@@ -136,21 +136,48 @@ function walk(o,g,v,dt){g=via(o,g);const dx=g.x-o.position.x,dz=g.z-o.position.z
  const stuck=Math.hypot(nx-o.position.x,nz-o.position.z)<s*.2;if(stuck){if(o===me)me.goal=null;return 0}
  o.position.x=nx;o.position.z=nz;turn(o,Math.atan2(dx,dz),dt*10);return 1}
 const turn=(o,a,k)=>{let r=a-o.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));o.rotation.y+=r*Math.min(1,k)};
+// ── およぐ ── 水着のときだけ海へ。umi＝りくの外にいる、oyo＝足のつかない所。海の面は -.3
+const SUI=-.3,oyogi={k:0,t:0,q:null,hero:null,n:0,on:false};let umi=false;
+const mizugi=()=>wear.fuku===7,soko=(x,z)=>x<-12?Math.max(World.h(x,z),World.hi(x-IX,z-IZ)):W.h(x,z);
+const riku=(x,z)=>{const p=limit(new T.Vector3(x,0,z));return Math.hypot(p.x-x,p.z-z)<.06};
+// 海の広さと、よける物 [x, z, 半径]（家、とうだい、船、つぎの島の家）
+const umiMade=(x,z)=>{const a=Math.hypot(x,z),d=Math.hypot(x-IX,z-IZ);if(a<=14.5||d<=9.5)return[x,z];return a-14.5<d-9.5?[x/a*14.5,z/a*14.5]:[IX+(x-IX)/d*9.5,IZ+(z-IZ)/d*9.5]};
+const yokeru=()=>{const l=[[0,-3.35,hx()+.45]];if(stage>=19)l.push([-4.9,-11.2,2.05]);if(D.all[6]?.visible)l.push([9.6,4.6,1.5]);for(const[n,x,z,r]of SOLID)if(stage>=n)l.push([IX+x,IZ+z,r]);return l};
+const umiGoal=(x,z)=>{const dx=x-me.position.x,dz=z-me.position.z,d=Math.hypot(dx,dz),k=d>11?11/d:1;[x,z]=umiMade(me.position.x+dx*k,me.position.z+dz*k);for(const[a,b,r]of yokeru()){const u=x-a,v=z-b,q=Math.hypot(u,v)||.01;if(q<r+.1){x=a+u/q*(r+.1);z=b+v/q*(r+.1)}}return new T.Vector3(x,0,z)};
+// まっすぐ進み、物に当たったら まわりをまわる
+function umiWalk(dt){const g=me.goal;if(!g)return 0;const x=me.position.x,z=me.position.z,dx=g.x-x,dz=g.z-z,d=Math.hypot(dx,dz);if(d<.08){me.goal=null;return 0}const s=Math.min(d,(oyogi.on?2.7:3)*dt);let nx=x+dx/d*s,nz=z+dz/d*s;
+ for(const[a,b,r]of yokeru()){const q=Math.hypot(nx-a,nz-b),q0=Math.hypot(x-a,z-b)||.01;if(q<r&&q<q0){const w=dx*(z-b)-dz*(x-a)>0?1:-1,u=(x-a)/q0,v=(z-b)/q0;nx=x+v*s*w;nz=z-u*s*w;const e=Math.hypot(nx-a,nz-b)||.01,R=Math.max(q0,Math.min(r,q0+s*.5));nx=a+(nx-a)/e*R;nz=b+(nz-b)/e*R;break}}
+ me.position.x=nx;me.position.z=nz;turn(me,Math.atan2(nx-x,nz-z),dt*7);return 1}
+// 水の輪
+const wa=Array.from({length:7},()=>{const m=new T.Mesh(new T.RingGeometry(.86,1,40),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=SUI+.012;m.visible=false;m.t=-9;S.add(m);return m});let waN=0,waT=0;
+const wave=(k=1)=>{const m=wa[waN++%7],a=me.rotation.y,f=oyogi.k*.55;m.t=now;m.k=k;m.position.x=me.position.x+Math.sin(a)*f;m.position.z=me.position.z+Math.cos(a)*f};
+const waTick=()=>wa.forEach(m=>{const k=(now-m.t)/1.5;m.visible=k>=0&&k<1;if(m.visible){m.scale.setScalar(.25+k*1.15*m.k);m.material.opacity=.5*(1-k)*(1-k)}});
+// 高さとかたむき。k＝0は立ちおよぎ、1はクロール
+function umiTick(dt,mv){const O=oyogi,b=soko(me.position.x,me.position.z),deep=b<-.86,want=deep&&mv?1:0;O.k+=(want-O.k)*Math.min(1,dt*4.5);const fl=-1.02+.67*O.k+(calm?0:Math.sin(now*2.1)*.025),y=deep?fl:Math.max(b,fl);me.position.y+=(y-me.position.y)*Math.min(1,dt*9);me.rotation.x=O.k*1.4;
+ if(deep!==O.on){O.on=deep;if(deep){Oto.play('zabun');wave(1.6);waT=now}}if(b<SUI-.05&&!calm&&now-waT>(mv?.42:1.5)){waT=now;wave(mv?.8:1);if(mv)Oto.play('chapu',O.n++)}if(mv)O.t+=dt*(calm?2:6.2)}
+const HONE=[...ASHI,'head'];
+function umiPose(){const O=oyogi;if(!hero)return;const on=umi&&O.on;if(!on){if(O.q&&O.hero===hero)HONE.forEach((n,i)=>O.q[i]&&hone(n).quaternion.copy(O.q[i]));O.q=null;return}if(O.hero!==hero||!O.q){O.hero=hero;O.q=HONE.map(n=>hone(n)?.quaternion.clone())}
+ const k=O.k,m=(a,b)=>a+(b-a)*k,h=hone('head');h.quaternion.copy(O.q[8]).multiply(Q1.setFromAxisAngle(A3.set(1,0,0),-1.2*k));
+ for(const[s,x,f]of[['l',1,0],['r',-1,Math.PI]]){const a=O.t+f,i=now*2.6+f,kk=now*3.4+f,u=[x*m(1,.85),m(-.25+.18*Math.sin(i),Math.cos(a)),m(.45+.35*Math.cos(i),Math.sin(a))];muke('upperarm'+s,'lowerarm'+s,u);muke('lowerarm'+s,'hand'+s,[u[0]*m(1,.75),u[1]+m(.1,0),u[2]+m(.25,.18)]);
+  const e=Math.sin(O.t*1.9+f);muke('upperleg'+s,'lowerleg'+s,[x*.12,-1,m(.25+.3*Math.sin(kk),.3*e)]);muke('lowerleg'+s,'foot'+s,[x*.06,-1,m(-.35+.2*Math.sin(kk),.34*e-.22)])}}
+const umiOff=()=>{umi=false;oyogi.on=false;oyogi.k=0;me.rotation.x=0;umiPose()};
 const look=new T.Vector3(0,.8,0),v3=new T.Vector3(),tg=new T.Vector3();let dist=19,slow=0,cnt=0;
 function tick(){requestAnimationFrame(tick);const raw=clock.getDelta(),dt=Math.min(raw,.05),t=now=clock.elapsedTime,joy=t<party&&!calm;
  cnt++;if(cnt>40&&raw<.3){slow=slow*.96+raw*.04;if(slow>.03&&pr>1&&cnt%60===0){pr=Math.max(1,pr-.35);re.setPixelRatio(pr);size()}}
  if(room)return tickIn(dt,t,joy);
- const mv=oku?okuTick(dt):me.goal&&walk(me,me.goal,3,dt);if(toDoor&&!mv){toDoor=false;if(Math.hypot(me.position.x,me.position.z+1.1)<.4)setTimeout(hook.door)}pal2?.mx.update(dt);if(pal2){guest.position.y=oku?oku.y:ground(guest.position.x,guest.position.z);turn(guest,shot?yaw:Math.atan2(me.position.x-guest.position.x,me.position.z-guest.position.z),dt*3)}
- if(!oku){if(!mv)turn(me,yaw+off,dt*5);push(me.position);me.position.y=ground(me.position.x,me.position.z)}dress();anim(joy&&!suwa?'Jump_Full_Short':mv?'Running_A':'Idle_A');hero?.mx.update(dt);if(oku)pose();breeze(t,dt,mv);
- pals.forEach((p,i)=>{let g=p.goal;if(!g){const r=.8+.38*Math.sqrt(i),a=i*2.4;g=v3.set(me.position.x+Math.cos(a)*r*1.15,0,me.position.z+.3+Math.sin(a)*r);limit(g)}
+ if(umi&&(oku||shot||!me.goal?.umi&&riku(me.position.x,me.position.z)&&soko(me.position.x,me.position.z)>-.25)){umiOff();if(shot&&!riku(me.position.x,me.position.z))me.position.set(0,0,1.5)}if(umi&&!mizugi()){umiOff();me.goal=null;me.position.set(0,0,1.5)}
+ const mv=oku?okuTick(dt):umi?umiWalk(dt):me.goal&&walk(me,me.goal,3,dt);if(toDoor&&!mv){toDoor=false;if(Math.hypot(me.position.x,me.position.z+1.1)<.4)setTimeout(hook.door)}pal2?.mx.update(dt);if(pal2){guest.position.y=oku?oku.y:ground(guest.position.x,guest.position.z);turn(guest,shot?yaw:Math.atan2(me.position.x-guest.position.x,me.position.z-guest.position.z),dt*3)}
+ if(!oku){if(!mv)turn(me,yaw+off,dt*5);if(umi)umiTick(dt,mv);else{push(me.position);const y=ground(me.position.x,me.position.z);me.position.y=Math.abs(y-me.position.y)>.3?me.position.y+(y-me.position.y)*Math.min(1,dt*10):y}}waTick();dress();anim(umi&&oyogi.on?'Idle_A':joy&&!suwa?'Jump_Full_Short':mv?'Running_A':'Idle_A');hero?.mx.update(dt);if(oku)pose();umiPose();breeze(t,dt,mv);
+ // 泳いでいる間は、浜に ならんで待つ
+ pals.forEach((p,i)=>{let g=p.goal;if(!g&&umi){const a=Math.atan2(me.position.z,me.position.x)+(i%6-2.5)*.105,r=6.8-(i/6|0)*.75;g=v3.set(Math.cos(a)*r,0,Math.sin(a)*r)}else if(!g){const r=.8+.38*Math.sqrt(i),a=i*2.4;g=v3.set(me.position.x+Math.cos(a)*r*1.15,0,me.position.z+.3+Math.sin(a)*r);limit(g)}
   const m=walk(p,g,shot?5.2:p.goal?3.5:2.8,dt);if(!m)turn(p,yaw,dt*5);const w=m&&!calm?Math.sin(t*15+p.ph):0,j=joy?Math.abs(Math.sin(t*8+p.ph)):0,hp=joy?Math.floor((t*8+p.ph)/Math.PI):null;if(hp!==null&&p.hp!=null&&hp!==p.hp&&i%3===0)Oto.play('pyon');p.hp=hp;p.position.y=ground(p.position.x,p.position.z)+j*.45;p.b.position.y=Math.abs(w)*.04;p.b.rotation.z=w*.1;p.f1.position.z=.03+w*.07;p['f-1'].position.z=.03-w*.07;
   const up=j>.05||p.log.visible;p.a1.rotation.z=up?2.6:.6;p['a-1'].rotation.z=up?-2.6:-.6;p.a1.position.y=p['a-1'].position.y=up?.27:.19;const br=calm?0:Math.sin(t*2.6+p.ph)*.022;p.b.scale.set(1-br*.5,1+br-(j>0&&j<.2?.08:0),1-br*.5)});
  [...W.house.st,...B.st].forEach(p=>{if(p.visible&&p.t!=null){const k=Math.min(1,(t-p.t)/.8);p.scale.setScalar(calm?1:Math.max(.01,1+2.4*(k-1)**3+1.4*(k-1)**2))}});
  sparks.forEach((m,i)=>{const k=(t-pt)/1.1;m.visible=k>=0&&k<1&&!calm;if(m.visible){const a=i*2.4,r=.35+k*1;m.position.set(me.position.x+Math.cos(a+k*2)*r,.3+(i%6)*.22+k*.9,me.position.z+Math.sin(a+k*2)*r);m.scale.setScalar(1.6*(1-k));m.rotation.y=t*6}});
  moveTick(t);niTick(dt);W.tick(t,calm);D.tick(t,calm);D.hide(slots.length>0);B.tick(t,calm);
  const out=Math.min(1,Math.max(0,(-me.position.x-4.5)/3)),mix=(a,b)=>a+(b-a)*out,sx=shot?shot.at[0]*.85:me.position.x*out;W.sun.target.position.x+=(sx-W.sun.target.position.x)*Math.min(1,dt*3);W.sun.position.x=W.sun.target.position.x-8;
- const nr=slots.length>0,rows=slots.length?Math.max(...slots.map(s=>s[2]))+1:0,f=Math.tan(17*Math.PI/180),hw=nr?(kindNow==='row'?3.2:2.95):exp?2.5:3.5;dist+=((shot?Math.max(shot.d,shot.w/(f*cam.aspect)):Math.max(nr?(rows>2?12.6:11):exp?10:13,hw/(f*cam.aspect)))-dist)*Math.min(1,dt*3);yaw+=(yawGoal-yaw)*Math.min(1,dt*7);
- if(shot)tg.set(...shot.at);else tg.set(nr?0:me.position.x*(exp?1:mix(.35,1)),nr?.5:1.25,nr?1.75:exp?me.position.z:mix(-1,0)+me.position.z*mix(.25,1));look.lerp(tg,Math.min(1,dt*3));const pi=nr?.8:shot?shot.p:.34;tick.p=(tick.p??.34)+(pi-(tick.p??.34))*Math.min(1,dt*3);
+ const nr=slots.length>0,ex=exp||umi,rows=slots.length?Math.max(...slots.map(s=>s[2]))+1:0,f=Math.tan(17*Math.PI/180),hw=nr?(kindNow==='row'?3.2:2.95):ex?2.5:3.5;dist+=((shot?Math.max(shot.d,shot.w/(f*cam.aspect)):Math.max(nr?(rows>2?12.6:11):ex?10:13,hw/(f*cam.aspect)))-dist)*Math.min(1,dt*3);yaw+=(yawGoal-yaw)*Math.min(1,dt*7);
+ if(shot)tg.set(...shot.at);else tg.set(nr?0:umi?me.position.x+Math.sin(me.rotation.y)*.6*oyogi.k:me.position.x*(ex?1:mix(.35,1)),nr?.5:umi?.55:1.25,nr?1.75:umi?me.position.z+Math.cos(me.rotation.y)*.6*oyogi.k:ex?me.position.z:mix(-1,0)+me.position.z*mix(.25,1));look.lerp(tg,Math.min(1,dt*3));const pi=nr?.8:shot?shot.p:umi?.5:.34;tick.p=(tick.p??.34)+(pi-(tick.p??.34))*Math.min(1,dt*3);
  cam.position.set(look.x+Math.sin(yaw)*Math.cos(tick.p)*dist,look.y+Math.sin(tick.p)*dist,look.z+Math.cos(yaw)*Math.cos(tick.p)*dist);cam.lookAt(look);
  [...$('nums').children].forEach((e,i)=>{if(slots[i]){v3.set(slots[i][0],kindNow==='row'?.15:.75,slots[i][1]-(kindNow==='friend'||kindNow==='nut'||kindNow==='log'?.2:0)).project(cam);e.style.left=(v3.x+1)*50+'%';e.style.top=(1-v3.y)*50+'%'}});
  re.render(S,cam)}
@@ -175,7 +202,7 @@ function photos(list,back,part){const cv=document.createElement('canvas'),x=cv.g
 const setRoom=(on,z,fresh)=>{tatsu();H.set(on,z,fresh,now,kaiNow)};
 // 階を かえる。上がった所・下りる所から出てくる
 const goKai=(k,on,z)=>{kaiNow=k;setRoom(on,z);const[x,fz]=H.foot(),d=H.dim()[1];if(k)noboru(H.top(),[x,0,fz+.35],.7);else noboru(H.top(),[x,0,fz],1);if(pal2)guest.position.set(.95,0,d-.75)};
-const goIn=(on,z,k=0)=>{if(oku)okuOff();Oto.play('door');kaiNow=k;climb=null;toKai=false;setRoom(on,z);room=true;clear();toDoor=false;me.goal=null;const d=H.dim()[1];H.scene.add(me);me.position.set(0,0,d-.6);me.rotation.y=Math.PI;if(pal2){H.scene.add(guest);guest.position.set(.95,0,d-.75);guest.rotation.y=-.5}look.set(0,1.02,-.25)};
+const goIn=(on,z,k=0)=>{if(umi)umiOff();if(oku)okuOff();Oto.play('door');kaiNow=k;climb=null;toKai=false;setRoom(on,z);room=true;clear();toDoor=false;me.goal=null;const d=H.dim()[1];H.scene.add(me);me.position.set(0,0,d-.6);me.rotation.y=Math.PI;if(pal2){H.scene.add(guest);guest.position.set(.95,0,d-.75);guest.rotation.y=-.5}look.set(0,1.02,-.25)};
 // 家具のならべかえ：その間、自分は見えなくする。終わったら入口に立つ
 const arrange=on=>{tatsu();climb=null;toKai=false;edit=on;down=null;me.visible=!on;me.goal=null;H.choose('');if(!on)me.position.set(0,0,H.dim()[1]-.6)};
 const goOut=()=>{okuOff();Oto.play('door');tatsu();room=false;toDoor=toKai=false;climb=null;S.add(me);S.add(guest);me.goal=null;me.position.set(0,0,-.9);if(pal2)guest.position.set(1.35,0,.2);yaw=yawGoal=0;look.set(0,1.25,-1)};
