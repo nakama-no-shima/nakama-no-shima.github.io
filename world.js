@@ -60,7 +60,7 @@ function make(S,re,G){
   const o=new T.Mesh(g,m);o.receiveShadow=true;o.position.set(ox,0,oz);S.add(o)};land(edge,h,12.5,0,0,'.85');land(()=>5,hi,7.5,...ISLE,'.0');
 
  // 海
- {const m=new T.ShaderMaterial({transparent:true,uniforms:{uT:time},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ {const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:time},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
   fragmentShader:`varying vec3 w;uniform float uT;${NOISE}
   float edge(float a){return 8.4+.45*sin(3.*a+.6)+.3*sin(5.*a+2.)+.15*sin(9.*a);}
   float vor(vec2 p){vec2 i=floor(p);float d=1.,e=1.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 g=i+vec2(x,y);vec2 o=g+.5+.42*sin(uT*.8+6.28*vec2(hs(g),hs(g+9.)));float l=length(p-o);if(l<d){e=d;d=l;}else e=min(e,l);}return e-d;}

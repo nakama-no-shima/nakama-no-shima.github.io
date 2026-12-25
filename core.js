@@ -118,6 +118,8 @@ function finishJob(s,job,day){const t=roll(s,day);t.done[job]=true;s.mono.star++
 const SITES=[['花畑',5],['はし',5],['ツリーハウス',5],['とうだい',5],['つぎの島',5]];
 function site(s){let n=s.ie.isl;if(s.ie.n<IE.order.length)return{name:'家',at:s.ie.n,need:IE.order.length};if(TK)return{name:'',at:0,need:0};for(const [name,need] of SITES){if(n<need)return{name,at:n,need};n-=need}return{name:'',at:0,need:0}}
 // ── 住人 ── 水素と酸素は はじめから。あとの子は、家が できていくと 住みつく。家の形だけで決まるので、記録は増えない
+// きのこの仲間の数：はじめは2人。工事が1つ進むたびに1人ふえて、12人まで（友達の島は 家と工事の数から）
+const nakama=s=>Math.min(12,2+(s.steps??Object.keys(s.ie.pick).length+s.ie.isl));
 const juu=s=>{const l=look(s);return['H','O',...(l.size>=0?['He']:[]),...(l.wall>=0?['Au']:[]),...(l.extra>=0?['Fe']:[])]};
 // きょうの おねがい：1日1つ。まだ やっていない しごとを だれかが たのむ。{k:だれ, j:しごと, ok:できた}
 function nega(s,day){const t=roll(s,day),J=jobs(s),n=t.nega;if(n&&(n.ok||J.includes(n.j)&&!t.done[n.j]))return n;const l=J.filter(j=>!t.done[j]),K=juu(s),d=s.days.length;return t.nega=l.length?{k:n?.k||K[d%K.length],j:l[(d+1)%l.length],ok:false}:null}
@@ -133,6 +135,6 @@ const T={1:'いんいちが いち,いんにが に,いんさんが さん,い�
 8:'はちいちが はち,はちに じゅうろく,はちさん にじゅうし,はちし さんじゅうに,はちご しじゅう,はちろく しじゅうはち,はちしち ごじゅうろく,はっぱ ろくじゅうし,はっく しちじゅうに',
 9:'くいちが く,くに じゅうはち,くさん にじゅうしち,くし さんじゅうろく,くご しじゅうご,くろく ごじゅうし,くしち ろくじゅうさん,くは しちじゅうに,くく はちじゅういち'};
 const READ={};for(const a in T){READ[a]={};T[a].split(',').forEach((t,i)=>READ[a][i+1]=t)}
-const api={juu,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
+const api={nakama,juu,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
 if(typeof module!=='undefined')module.exports=api;else root.Core=api;
 })(typeof window!=='undefined'?window:globalThis);

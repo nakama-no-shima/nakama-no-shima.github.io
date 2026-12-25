@@ -276,11 +276,12 @@ const DONE=['花が さいたよ！','花が ふえたよ！','また 花が ふ
 // ── おわったら：木をはこぶ、工事、ごほうび。記録は先に残す ──
 // スマホに「この記録を消さないで」と頼む（容量が足りないときに、消されにくくなる）
 const mamoru=()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch{}};
-async function finish(id){mamoru();kb.blur();lock=true;mode='build';$('panel').className='';const first=!Core.roll(save,job.day).done[id],yk=Core.kanau(save,id,job.day),r=Core.finishJob(save,id,job.day),fresh=dans().filter(a=>!job.before.includes(a));
+async function finish(id){mamoru();kb.blur();lock=true;mode='build';$('panel').className='';const first=!Core.roll(save,job.day).done[id],yk=Core.kanau(save,id,job.day),r=Core.finishJob(save,id,job.day),fresh=dans().filter(a=>!job.before.includes(a)),nk=Core.nakama(save),fue=r.built&&nk>Core.nakama({...save,steps:save.steps-1});
  if(id==='kuku')save.today.q=null;if(id==='kanji')save.today.k=null;if(id==='calc')save.today.c=null;if(Core.QK[id])save.today[Core.QK[id]]=null;keep();okuru();
  $('main').innerHTML='<h2>よく がんばったね！</h2>';
  if(first){say('なかまが 木を はこぶよ');await Scene.carry(r.built?()=>{Scene.setBuild(save.ie.isl+3,true);title();say(r.pick?'ざいりょうが そろった！':r.isl?DONE[save.ie.isl-1]:'きょうも ありがとう！')}:()=>say('木が あつまった！'),r.isl?save.ie.isl+3:0)}
  else{say('もっと できたね！');Scene.clear();Scene.cheer(1.4);await Scene.wait(1700)}
+ if(fue){Scene.setNakama(nk,true);Scene.cheer(1.6);say(`きのこの なかまが 1人 ふえたよ！<br>いま ${nk}人`);await Scene.wait(2800)}
  for(const a of fresh){Scene.setDecor(dans());Scene.cheer(1.4);say(`${E7||Z7?'おぼえた ことが ふえた！':S4?'計算の わざが ふえた！':Core.danDone(save,a)?a+'のだん ぜんぶ おぼえた！':'九九が ふえた！'} ${DECOR[a]}が できたよ`);await Scene.wait(2800)}
  if(r.gift){Scene.cheer(1.4);say(`「${Core.giftName(r.gift)}」を もらった！ もようがえで つかえるよ`);await Scene.wait(3000)}
  // つづけて同じのだけ しないように、つぎにする しごとを名前で知らせる
@@ -361,7 +362,7 @@ function tsuzuki(){if(mode!=='home')return;mode='tomo';lock=true;title();$('pane
  $('owari').onclick=()=>home('');$('hikitsugi').onclick=async()=>{let t;try{t=await Core.pack(save)}catch{return say('このスマホでは 控えを 作れませんでした')}const h=$('hk');if(!h)return;h.hidden=false;h.value=t;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{h.focus({preventScroll:true});h.select();h.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch{}}say(ok?'コピーしました。メモや LINEに はって とっておいてください':'下の 文字を 長おしして コピーしてください')}}
 let saki=null;
 function iku(c){const v=Mono.visit(c);if(!v)return false;memo(false,true);hush();Scene.clear();Scene.near(false);mode='visit';lock=true;v.nm=Core.nameFix(v.nm)||'ともだちの島';saki=v;if(save.g){save.tomo=Mono.addTomo(save.tomo,v.nm,c);keep()}title();$('nm').textContent=v.nm;$('lv').textContent='';$('panel').className='';
- if(!save.sei)Scene.setSei(v.sei==='g'?'b':'g');Scene.setGuest({sei:v.sei,on:v.mono.on});Scene.setHouse(Core.look(v));Scene.setBuild(v.ie.isl+3);Scene.setDecor(v.decor.map(Number));Scene.setNiwa(v.mono.on.niwa);Scene.setJuu(Core.juu(v));Scene.negau('');Scene.home();Scene.cheer(1.4);tomoSoto(true);return true}
+ if(!save.sei)Scene.setSei(v.sei==='g'?'b':'g');Scene.setGuest({sei:v.sei,on:v.mono.on});Scene.setHouse(Core.look(v));Scene.setBuild(v.ie.isl+3);Scene.setDecor(v.decor.map(Number));Scene.setNiwa(v.mono.on.niwa);Scene.setJuu(Core.juu(v));Scene.setNakama(Core.nakama(v));Scene.negau('');Scene.home();Scene.cheer(1.4);tomoSoto(true);return true}
 function tomoSoto(first){if(!first)Scene.goOut();const ok=Core.look(saki).size>=0;$('main').innerHTML=`<h2>${esc(saki.nm)}に きたよ！</h2><div class="row two">${mo('じぶんの島へ','v_end')}${ok?'<button id="v_in">家に 入る</button>':''}</div>`;say('じめんを タップすると 歩くよ');if(ok)$('v_in').onclick=tomoNaka;$('v_end').onclick=()=>{saki=null;Scene.setGuest(null);brand();apply();Scene.home();home('おかえり！')}}
 function tomoNaka(uchi){const z=Core.look(saki).size;if(z<0)return;if(uchi!==true){kai=0;Scene.goIn(saki.mono.on,z)}$('main').innerHTML=`<h2>${esc(saki.nm)}の 家の 中</h2><div class="row">${mo('外へ 出る','v_out')}</div><div class="row">${z===2?`<button id="v_kai">${kai?'1かいへ 下りる':'2かいへ 上がる'}</button>`:''}${okuAru(saki)?'<button id="v_oku">屋上へ 上がる</button>':''}</div>`;say('');if($('v_oku'))$('v_oku').onclick=okujo;if($('v_kai'))$('v_kai').onclick=()=>Scene.kaidan();$('v_out').onclick=()=>tomoSoto()}
 // リンクを開いて来たとき
@@ -372,7 +373,7 @@ const tomeru=()=>{if(!history.state?.g)history.pushState({g:1},'')};
 document.addEventListener('click',tomeru);
 addEventListener('popstate',()=>{if(history.state?.g||Mono.codeOf(location.hash))return;const b=mode==='tanken'?$('tanend'):mode==='oya'?$('o_close'):document.querySelector('#main .mo');if(b){tomeru();b.click()}else if(mode==='home')say('もう1回 もどると ゲームを とじるよ')});
 // ── おうちの人の画面 ──
-const apply=()=>{if(!SEI[save.sei])save.sei='';Scene.setSei(save.sei);Scene.setHero(save.mono.on);setIe();Scene.setBuild(save.ie.isl+3);Scene.setDecor(dans());Scene.setNiwa(save.mono.on.niwa);Scene.setJuu(Core.juu(save))};
+const apply=()=>{if(!SEI[save.sei])save.sei='';Scene.setSei(save.sei);Scene.setHero(save.mono.on);setIe();Scene.setBuild(save.ie.isl+3);Scene.setDecor(dans());Scene.setNiwa(save.mono.on.niwa);Scene.setJuu(Core.juu(save));Scene.setNakama(Core.nakama(save))};
 // g＝{save,k,r} なら合言葉で戻した島、'mae'＝1つ前の島
 const swap=(s,g)=>{const old=JSON.stringify(save),id=who.cur();okuru();use(s);who.setPrev(old);g==='mae'?net.back(id):net.change(id,g?.k?g:null);keep();okuru();apply()};
 // 控えの文字か、合言葉を読む。読めない＝null、つながらない＝false
