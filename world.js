@@ -13,6 +13,12 @@ const NOISE=`float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.;a*=.5;}return s;}
 `;
+// 海の色と 波の線。海の面と、水の中の生き物（umi.js）の両方で使う
+const UMI=NOISE+`
+  float edge(float a){float t=clamp(cos(a-.7)+.25,0.,1.);return 6.5*t*t*(3.-2.*t)+8.4+.45*sin(3.*a+.6)+.3*sin(5.*a+2.)+.15*sin(9.*a);}
+  float vor(vec2 p){vec2 i=floor(p);float d=1.,e=1.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 g=i+vec2(x,y);vec2 o=g+.5+.42*sin(uT*.8+6.28*vec2(hs(g),hs(g+9.)));float l=length(p-o);if(l<d){e=d;d=l;}else e=min(e,l);}return e-d;}
+  vec3 umiSoko(float k,float n){vec3 c=mix(vec3(.36,.83,.80),vec3(.07,.50,.68),smoothstep(.2,6.,k+n));c=mix(c,vec3(.05,.36,.58),smoothstep(6.,30.,k));return c;}
+  vec3 umiIro(vec2 q,out float k,out float n){k=min(length(q)-edge(atan(q.y,q.x)),length(q-vec2(-17.6,.85))-5.);n=fbm(q*.5+uT*.05);vec3 c=umiSoko(k,n);float v=1.-smoothstep(.0,.09,vor(q*.75+n*.7));c+=v*.22*(1.-smoothstep(3.,26.,k));return c;}`;
 const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.8,...o});
 const mesh=(p,g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
 const rb=(w,hh,d,r=.03,seg=2)=>{const s=new T.Shape(),a=w/2-r,b=hh/2-r;s.moveTo(-a,-b);s.lineTo(a,-b);s.lineTo(a,b);s.lineTo(-a,b);
@@ -64,11 +70,8 @@ function make(S,re,G){
 
  // 海
  {const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:time},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-  fragmentShader:`varying vec3 w;uniform float uT;${NOISE}
-  float edge(float a){float t=clamp(cos(a-.7)+.25,0.,1.);return 6.5*t*t*(3.-2.*t)+8.4+.45*sin(3.*a+.6)+.3*sin(5.*a+2.)+.15*sin(9.*a);}
-  float vor(vec2 p){vec2 i=floor(p);float d=1.,e=1.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 g=i+vec2(x,y);vec2 o=g+.5+.42*sin(uT*.8+6.28*vec2(hs(g),hs(g+9.)));float l=length(p-o);if(l<d){e=d;d=l;}else e=min(e,l);}return e-d;}
-  void main(){float k=min(length(w.xz)-edge(atan(w.z,w.x)),length(w.xz-vec2(-17.6,.85))-5.);float n=fbm(w.xz*.5+uT*.05);vec3 c=mix(vec3(.36,.83,.80),vec3(.07,.50,.68),smoothstep(.2,6.,k+n));c=mix(c,vec3(.05,.36,.58),smoothstep(6.,30.,k));
-  float v=1.-smoothstep(.0,.09,vor(w.xz*.75+n*.7));c+=v*.22*(1.-smoothstep(3.,26.,k));
+  fragmentShader:`varying vec3 w;uniform float uT;${UMI}
+  void main(){float k,n;vec3 c=umiIro(w.xz,k,n);
   float wv=.5+.5*sin(k*3.4-uT*1.3+n*5.);float fo=smoothstep(.72,.95,wv)*(1.-smoothstep(.4,2.2,k))*smoothstep(.35,.6,fbm(w.xz*2.2+uT*.1)+.12);fo=max(fo,1.-smoothstep(-.02,.2,k-.12+(n-.5)*.35));
   vec3 e=normalize(cameraPosition-w);vec3 nn=normalize(vec3((ns(w.xz*2.+uT*.7)-.5)*.3,1.,(ns(w.zx*2.-uT*.6)-.5)*.3));float sp=pow(max(dot(reflect(-normalize(vec3(-.5,.62,.45)),nn),e),0.),90.);float fr=pow(1.-max(dot(nn,e),0.),4.);
   c=mix(c,vec3(.75,.90,.97),fr*.6)+sp*.8;c=mix(c,vec3(1.),fo*.9);c=mix(c,vec3(.72,.87,.93),smoothstep(28.,85.,length(w.xz)));gl_FragColor=vec4(c,mix(.78,1.,max(fo,smoothstep(.2,3.,k))));}`});
@@ -123,4 +126,4 @@ const bake=(g,ok=()=>true)=>{g.updateMatrixWorld(true);const inv=g.matrixWorld.c
  (function look(o){for(const c of o.children){if(c.userData.move){if(c.isGroup&&g!==c)bake(c,ok);continue}if(c.isMesh&&!c.isInstancedMesh&&!c.renderOrder&&ok(c.material)){const k=c.material.uuid+c.castShadow;lots.has(k)||lots.set(k,[]);lots.get(k).push(c)}look(c)}})(g);
  for(const l of lots.values()){if(l.length<2)continue;const P=[],N=[],U=[];for(const m of l){const q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();q.applyMatrix4(inv.clone().multiply(m.matrixWorld));const a=q.attributes,n=a.position.count;for(const v of a.position.array)P.push(v);for(const v of a.normal.array)N.push(v);if(a.uv)for(const v of a.uv.array)U.push(v);else for(let i=0;i<n*2;i++)U.push(0);m.parent.remove(m)}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('normal',new T.Float32BufferAttribute(N,3));q.setAttribute('uv',new T.Float32BufferAttribute(U,2));mesh(g,q,l[0].material).castShadow=l[0].castShadow}};
-return{make,bake,mesh,rb,std,scatter,edge,edge0,hiroi,HIRO,h,hi,ISLE}})();
+return{make,bake,mesh,rb,std,scatter,edge,edge0,hiroi,HIRO,UMI,h,hi,ISLE}})();
