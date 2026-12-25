@@ -1,8 +1,8 @@
 // 使う人の一覧と、1人ずつの記録の置き場所。人を選ぶのは設定の中だけで、ふだんは前と同じ人で始まる
 (root=>{
 const C=root.Core||require('./core.js'),TK=root.TAIKEN,
-// 体験版は、同じ場所に置いても本編の記録とまざらないように、別の名前で残す
-IDX=TK?'taiken.v1':'shima.v2',OLD=TK?[]:['shima.v1.shou2','shima.v1.shou4'];
+// 体験版とおためし版は、同じ場所に置いても本編の記録とまざらないように、別の名前で残す
+TS=root.TAMESI,IDX=TS?'tamesi.v1':TK?'taiken.v1':'shima.v2',OLD=TK||TS?[]:['shima.v1.shou2','shima.v1.shou4'];
 // raw＝localStorage の形をしたもの。使えないときは、開いているあいだだけ覚える
 function make(raw){const mem={};let ok=true,ix=null;
  const get=k=>{try{const v=raw.getItem(k);return v??mem[k]??null}catch{ok=false;return mem[k]??null}};

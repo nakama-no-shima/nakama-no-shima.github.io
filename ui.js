@@ -1,7 +1,7 @@
 // 画面の流れ：しごとを選ぶ → 九九／漢字／おはなし → 仲間が木をはこぶ → 工事
 {
 // TK＝体験版。家は1段階、友達の島は無し、つづきの案内がつく
-const TK=globalThis.TAIKEN,$=i=>document.getElementById(i),today=()=>Core.dayKey(new Date());
+const TK=globalThis.TAIKEN,$=i=>document.getElementById(i),TS=globalThis.TAMESI,today=()=>Core.dayKey(new Date(Date.now()+(TS?.hi||0)*864e5));
 let pool,S4,ST4,E7,Z7,kanjiN,KANJI,STROKES,DATA,save,mode='load',lock=false,run=0,job=null;
 
 // ── 記録 ──
@@ -12,7 +12,7 @@ const net=Net.make({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStora
 const sinsen=()=>who.stale()&&(location.reload(),true);
 addEventListener('storage',()=>{if(!document.hidden)sinsen()});for(const e of['pageshow','focus'])addEventListener(e,sinsen);
 // 使う人やレベルが変わったら、問題を入れかえる
-const brand=()=>{const n=save.nm||'なかまの島';$('nm').textContent=n;document.title=$('hometitle').content=TK&&!save.nm?n+' 体験版':n};
+const brand=()=>{const n=save.nm||'なかまの島';$('nm').textContent=n;document.title=$('hometitle').content=TS?n+' おためし版':TK&&!save.nm?n+' 体験版':n};
 // 音の入・切（ホームの右上）
 const otoBtn=()=>{const off=save.oto==='off';Oto.set(!off);$('otobtn').className=off?'off':'';$('otobtn').setAttribute('aria-pressed',!off)};
 const use=s=>{save=s;brand();otoBtn();const g=s.sub.kanji||2;S4=s.sub.calc!==2;ST4=s.sub.story!==2;E7=s.sub.calc===7;Z7=s.sub.story===7;kanjiN=GRADES[g].kanji;KANJI=KANJIS[g];pool=Object.keys(KANJIS).filter(n=>n<=g).flatMap(n=>KANJIS[n]);DATA=Object.fromEntries(pool.map(k=>[k[0],k]));fude()};
@@ -35,7 +35,7 @@ const SEI={g:'女の子',b:'男の子'};
 const hosi=()=>`<span class="hosi">★ ${save.mono.star}</span>`;
 $('otobtn').onclick=()=>{save.oto=save.oto==='off'?'':'off';keep();otoBtn();say(save.oto?'音を けしたよ':'音が 出るよ')};
 $('d_nm').onclick=()=>{if(mode==='home')nameIsle()};
-function title(){const l=who.list();$('lv').textContent=TK?'体験版':l.length>1&&!save.nm?l.find(x=>x.id===who.cur()).label:''}
+function title(){const l=who.list();$('lv').textContent=TS?'おためし版':TK?'体験版':l.length>1&&!save.nm?l.find(x=>x.id===who.cur()).label:''}
 Scene.hook.walk=()=>{if(mode==='home'||mode==='tanken')say('')};
 // たんけん：下の画面を消して、島を広く見ながら歩く
 function tanken(){if(lock||mode!=='home')return;mode='tanken';document.body.classList.add('tan');Scene.explore(true);say(save.mono.on.fuku===7?'海を おすと およげるよ<br>島を おすと もどれるよ':`じめんを おすと 歩くよ<br>なぞると まわりが 見えるよ${Core.look(save).size<0?'':'<br>'+(L=>L[Math.floor(Math.random()*L.length)])(['家の ドアを おすと 入れるよ',...Scene.suberu()?['すべり台を おすと すべれるよ']:[],...okuAru(save)?['外の かいだんを おすと 屋上だよ']:[]])}`)}
@@ -394,5 +394,7 @@ Oya.hold($('oyabtn'),()=>mode==='home'||(mode!=='load'&&!lock&&say('さきに �
 // 開いたまま次の日になったら、しごとを新しくする
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();okuru()}else if(sinsen())return;else if(mode==='home'&&save.today.day!==today())home()});
 
+// おためし版（tameshi.js）にだけ、早送りに使う物をわたす
+TS?.({get save(){return save},get mode(){return mode},set mode(v){mode=v},set lock(v){lock=v},today,keep,apply,title,kita,home,finish,say,mo,job:()=>{job={day:today(),before:dans()}},tomeru:()=>{hush();memo(false,true);Scene.clear()}});
 Scene.load(p=>$('bar').style.width=p*100+'%').then(()=>{apply();Scene.start();const c=link();if(!c||!iku(c))home();$('load').hidden=true;okuru()}).catch(e=>{console.error(e);$('load').textContent='よみこめませんでした。ページを ひらきなおしてね。'});
 }

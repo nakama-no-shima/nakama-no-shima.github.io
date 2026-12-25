@@ -1,0 +1,29 @@
+// おためし版のときだけ読む。大人が動きを確かめるための早送り。本編と体験版には入れない（組み立て.py の「ためし」で使う）
+// 記録は who.js が別の名前（tamesi.v1）で残し、ネットの預かり所には送らない（net.js）
+(root=>{
+const HI='tamesi.v1.hi',ls=root.localStorage;
+const T=root.TAMESI=u=>{const $=i=>document.getElementById(i),st=document.createElement('style');
+ st.textContent='#tmbtn{position:absolute;left:14px;top:82px;min-height:42px;padding:0 14px;border-radius:16px;background:var(--n);color:#fff;font-size:14px;box-shadow:0 3px 12px #2b3f7826}#tmbtn[hidden],.tan #tmbtn{display:none}#tml{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#tml button{min-height:52px;padding:6px 4px;font-size:15px;line-height:1.35}@media(max-height:480px){#tmbtn{top:78px}}';document.head.append(st);
+ const b=document.createElement('button');b.id='tmbtn';b.hidden=true;$('view').append(b);
+ const LES=['kuku','calc','kanji','story','eng','math','koku','sci','soc'],day=u.today;
+ const miru=()=>{const m=u.mode;b.hidden=!(m==='home'||LES.includes(m));b.textContent=m==='home'?'はやおくり':'この しごとを とばす'};
+ new MutationObserver(miru).observe($('main'),{childList:true});new MutationObserver(miru).observe($('panel'),{attributes:true});
+ const nokori=()=>{const t=Core.roll(u.save,day());return Core.jobs(u.save).filter(j=>!t.done[j])},owari=s=>!Core.nextSlot(s)&&!Core.site(s).name;
+ // 3つ終わるまで、画面を動かさずに終わらせる。工事が1つ進む
+ const susumu=()=>{for(let r;!(r=Core.finishJob(u.save,nokori()[0],day())).built;);};
+ const kaeru=async mae=>{u.keep();u.apply();u.title();if(mae){u.lock=true;u.mode='build';await u.kita(mae)}u.home('')};
+ const DO={
+  tm1:['しごとを<br>1つ おわらせる',()=>u.finish(nokori()[0])],
+  tm2:['工事を<br>1つ すすめる',()=>{const d=Core.roll(u.save,day()).done;for(let n=Core.jobs(u.save).filter(j=>d[j]).length;n<2;n++)Core.finishJob(u.save,nokori()[0],day());return u.finish(nokori()[0])}],
+  tm3:['工事を すぐ<br>5つ すすめる',()=>{const mae=Core.juu(u.save);for(let i=0;i<5&&!u.save.ie.wait;i++)susumu();return kaeru(mae)}],
+  tm4:['島を ぜんぶ<br>かんせい させる',()=>{const s=u.save;while(!owari(s)){if(s.ie.wait)Core.choose(s,Math.floor(Math.random()*3));else susumu()}return kaeru()}],
+  tm5:['ほしを<br>50こ ふやす',()=>{u.save.mono.star+=50;u.keep();u.home('ほしを 50こ ふやしたよ')}],
+  tm6:['つぎの日に<br>する',()=>{T.hi++;try{ls.setItem(HI,T.hi)}catch{}u.home(`${T.hi}日 すすめたよ。<br>まちがえた 問題が また 出るよ`)}],
+  tm7:['はじめから<br>やりなおす',()=>{if(!confirm('おためし版の島を、はじめからにします。本編の島は変わりません。'))return;for(const k of Object.keys(ls))if(k.startsWith('tamesi.v1'))ls.removeItem(k);location.reload()}]};
+ b.onclick=()=>{if(LES.includes(u.mode)){const id=u.mode;u.tomeru();return u.finish(id)}if(u.mode!=='home')return;
+  u.mode='tamesu';u.lock=true;u.title();$('panel').className='';$('main').innerHTML=`<div class="top">${u.mo()}<h2>はやおくり</h2></div><div id="tml">${Object.entries(DO).map(([k,[t]])=>`<button id="${k}">${t}</button>`).join('')}</div>`;
+  u.say('本編の 島は かわらないよ');$('owari').onclick=()=>u.home('');
+  for(const k in DO)$(k).onclick=()=>{if(u.mode==='tamesu'){u.job();DO[k][1]()}}};
+ miru()};
+T.hi=0;try{T.hi=+ls.getItem(HI)||0}catch{}
+})(globalThis);

@@ -1,8 +1,8 @@
 // 記録をネットの預かり所にも残す。合言葉は、この端末と、控えた人だけが知っている（預かり所には、元にもどせない印だけ残る）
 (root=>{
 const C=root.Core||require('./core.js'),KANA='あいおかきけさすせたてとなにのはふへほみむめやゆよらりるわ',H=root.location?.hostname;
-// 体験版では残さない。手元で試すときは、手元の預かり所へ送る
-const URL_=root.TAIKEN||!H?'':H==='127.0.0.1'?'http://127.0.0.1:8799/':'https://azukari.nakama-no-shima.workers.dev/';
+// 体験版とおためし版では残さない。手元で試すときは、手元の預かり所へ送る
+const URL_=root.TAIKEN||root.TAMESI||!H?'':H==='127.0.0.1'?'http://127.0.0.1:8799/':'https://azukari.nakama-no-shima.workers.dev/';
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n)),hex=()=>[...rnd(8)].map(b=>b.toString(16).padStart(2,'0')).join('');
 const aikotoba=()=>{let t='';while(t.length<12)for(const b of rnd(24))if(b<232&&t.length<12)t+=KANA[b%29];return t};
 const show=k=>k.replace(/(.{4})(?=.)/g,'$1・');
