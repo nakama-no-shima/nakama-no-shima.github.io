@@ -38,7 +38,7 @@ $('d_nm').onclick=()=>{if(mode==='home')nameIsle()};
 function title(){const l=who.list();$('lv').textContent=TK?'体験版':l.length>1&&!save.nm?l.find(x=>x.id===who.cur()).label:''}
 Scene.hook.walk=()=>{if(mode==='home'||mode==='tanken')say('')};
 // たんけん：下の画面を消して、島を広く見ながら歩く
-function tanken(){if(lock||mode!=='home')return;mode='tanken';document.body.classList.add('tan');Scene.explore(true);say(save.mono.on.fuku===7?'海を おすと およげるよ<br>島を おすと もどれるよ':`じめんを おすと 歩くよ<br>なぞると まわりが 見えるよ${Core.look(save).size<0?'':'<br>家の ドアを おすと 入れるよ'}`)}
+function tanken(){if(lock||mode!=='home')return;mode='tanken';document.body.classList.add('tan');Scene.explore(true);say(save.mono.on.fuku===7?'海を おすと およげるよ<br>島を おすと もどれるよ':`じめんを おすと 歩くよ<br>なぞると まわりが 見えるよ${Core.look(save).size<0?'':'<br>'+(L=>L[Math.floor(Math.random()*L.length)])(['家の ドアを おすと 入れるよ',...Scene.suberu()?['すべり台を おすと すべれるよ']:[],...okuAru(save)?['外の かいだんを おすと 屋上だよ']:[]])}`)}
 // 目線の切りかえ：島・家の中・屋上・友達の島で、キャラの目から見る
 // ── 住人と話す ── [名前, ことば…]。まちがったことは書かない。順番に出す
 const JUU={H:['すいそ','ぼくは すいそ。げんその 1番だよ！','げんその 中で いちばん かるいんだ。ふわふわ〜','さんそと くっつくと、水に なるんだよ。','たいようは、ほとんど ぼくの なかまで できてるんだって。'],
@@ -310,16 +310,19 @@ const hirosa=()=>Core.look(save).size;
 // いま いる階（1＝2階）。ほしと持ち物は1つで、つける所だけ階ごと
 let kai=0;const heya=()=>kai?save.mono.on.up:save.mono.on,heyaM=()=>kai?{get star(){return save.mono.star},set star(v){save.mono.star=v},got:save.mono.got,on:save.mono.on.up}:save.mono;
 Scene.hook.kai=()=>{kai=1-kai;const v=mode==='visit',on=(v?saki:save).mono.on;Scene.goKai(kai,kai?on.up:on,2);v?tomoNaka(true):naka(kai?'2かいだよ。家具を おいてみよう':'')};
-function ie(){if(mode!=='home')return;if(hirosa()<0)return say('家が できたら 入れるよ。しごとを 3つ しよう');lock=true;kai=0;Scene.goIn(save.mono.on,hirosa());naka((L=>L[Math.floor(Math.random()*L.length)])(['ベッドや いすを おしてみてね',(meOn?'なぞると まわりが 見えるよ':'ゆかを なぞると 歩くよ'),'明かりや テレビも さわってみてね',...hirosa()===2?Array(3).fill('かいだんを おすと 2かいに 上がれるよ'):[],...okuAru(save)?Array(3).fill('「屋上へ 上がる」を おすと 屋上に 出られるよ'):[]]))}
+function ie(){if(mode!=='home')return;if(hirosa()<0)return say('家が できたら 入れるよ。しごとを 3つ しよう');lock=true;kai=0;Scene.goIn(save.mono.on,hirosa());naka((L=>L[Math.floor(Math.random()*L.length)])(['ベッドや いすを おしてみてね',(meOn?'なぞると まわりが 見えるよ':'ゆかを なぞると 歩くよ'),'明かりや テレビも さわってみてね',...hirosa()===2?Array(3).fill('かいだんを おすと 2かいに 上がれるよ'):[],...okuAru(save)?Array(3).fill('「屋上へ 上がる」を おすと 外の かいだんで 上がれるよ'):[]]))}
 // 髪型・髪・目・肌の色。ただで いつでも変えられる
 function kaoE(j=0,back=false){const on=save.mono.on,S=save.sei;Scene.behind(back);
  $('main').innerHTML=`<div class="top">${mo('きがえへ')}<h2>かみ・かお</h2>${j<2?`<button id="ura">${back?'まえ':'うしろ'}</button>`:''}</div><div class="tabs w">${Mono.MIH.map((h,i)=>`<button id="m_${i}" aria-pressed="${i===j}">${h}</button>`).join('')}</div>`+(j?`<div class="iro">${Mono.miList(j,S).map(i=>{const c=Mono.miCol(j,i,S);return`<button id="p${i}" aria-label="${Mono.miName(j,i,S)}" aria-pressed="${on.mi[j]===i}" style="background:${j===2?`radial-gradient(circle at 36% 30%,#fff 0 11%,transparent 12%),radial-gradient(circle,${c[1]} 0 24%,transparent 25%),linear-gradient(${c[1]},${c[2]} 35%,${c[3]} 66%,${c[4]})`:j===1?`linear-gradient(135deg,${c[2]},${c[1]} 45%,${c[3]})`:c[1]}"></button>`}).join('')}</div>`:`<div class="pic kg">${Mono.miList(0,S).map(i=>`<button id="p${i}" aria-pressed="${on.mi[0]===i}"><img alt="" src="${PIC[S+'k'+i]}">${Mono.miName(0,i,S)}</button>`).join('')}</div>`);
  for(const i of[0,1,2,3])$('m_'+i).onclick=()=>kaoE(i);if($('ura'))$('ura').onclick=()=>kaoE(j,!back);$('owari').onclick=()=>kyara();
  for(const i of Mono.miList(j,S))$('p'+i).onclick=()=>{if(on.mi[j]===i)return;on.mi=on.mi.map((v,q)=>q===j?i:v);keep();Scene.setHero(on,j===0);say(Mono.miName(j,i,S));kaoE(j,back)}}
 // おくじょう：屋根が「おくじょう」の家だけ。友達の家でも上がれる
+Scene.hook.tsuku=()=>say('屋上だよ。いすにも すわれるよ。<br>「外へ 出る」で かいだんを 下りるよ');
+// 外の階段をおしたとき、屋上から階段で下りたとき
+Scene.hook.oku=()=>{if(mode==='tanken'){mode='home';document.body.classList.remove('tan');tan=true}if(mode==='home'){lock=true;okujo()}else if(mode==='visit')okujo()};Scene.hook.oriru=()=>deru();
 const okuAru=s=>{const l=Core.look(s);return l.size>=0&&l.roof===2};
-function okujo(){const v=mode==='visit',s=v?saki:save;if(!Scene.okuUp())return;if(!v){mode='oku';title()}$('panel').className='';$('main').innerHTML=`${v?`<h2>${esc(saki.nm)}の 屋上</h2>`:''}<div class="row two">${mo('外へ 出る','u_out')}<button id="u_in">家の 中へ</button></div>`;say('屋上だよ。なぞると まわりが 見えるよ。いすにも すわれるよ');
- $('u_in').onclick=()=>{const z=Core.look(s).size;kai=z===2?1:0;Scene.goIn(kai?s.mono.on.up:s.mono.on,z,kai);if(v)tomoNaka(true);else naka('')};$('u_out').onclick=deru}
+function okujo(){const v=mode==='visit',s=v?saki:save;if(!Scene.okuUp())return;if(!v){mode='oku';title()}$('panel').className='';$('main').innerHTML=`${v?`<h2>${esc(saki.nm)}の 屋上</h2>`:''}<div class="row two">${mo('外へ 出る','u_out')}<button id="u_in">家の 中へ</button></div>`;say('かいだんを 上がるよ');
+ $('u_in').onclick=()=>{const z=Core.look(s).size;kai=z===2?1:0;Scene.goIn(kai?s.mono.on.up:s.mono.on,z,kai);if(v)tomoNaka(true);else naka('')};$('u_out').onclick=()=>{if(!Scene.okuDown())deru()}}
 function naka(msg=''){mode='ie';title();$('panel').className='';$('main').innerHTML=`<div class="row heya">${mo('外へ 出る','h_out')}<button id="h_kiga">きがえ</button><button id="h_kagu">家具</button><button id="h_nara">ならべかえ</button>${hirosa()===2||okuAru(save)?'</div><div class="row">':''}${hirosa()===2?`<button id="h_kai">${kai?'1かいへ 下りる':'2かいへ 上がる'}</button>`:''}${okuAru(save)?'<button id="h_oku">屋上へ 上がる</button>':''}</div>`;say(msg);if($('h_kai'))$('h_kai').onclick=()=>Scene.kaidan();if($('h_oku'))$('h_oku').onclick=okujo;$('h_nara').onclick=()=>naraberu();$('h_kiga').onclick=()=>kyara();$('h_kagu').onclick=()=>kagu();$('h_out').onclick=deru}
 const deru=()=>{if(mode==='ie'||mode==='oku'){const t=tan;Scene.goOut();home('');if(t)tanken()}else if(mode==='visit')tomoSoto()};
 // 家具の ならべかえ：指で動かす、まわす。1つずつ戻せる
