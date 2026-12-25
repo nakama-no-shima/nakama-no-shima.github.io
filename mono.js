@@ -34,12 +34,12 @@ const fixMi=a=>MI.map((l,j)=>Array.isArray(a)&&Number.isInteger(a[j])&&l[a[j]]?a
 // 2階の部屋（2かいだての家だけ）。持ち物は1階といっしょに使い、置き方は べつべつに残る
 const zeroUp=()=>({wall:0,floor:0,rug:0,bed:0,desk:3,shelf:0,table:0,deco:[],pos:{}});
 // 島の物の場所：t木 b しげみ r岩 h花 dかざり（船はのぞく） g花だん。{番号:[x cm, z cm, 向き0〜7]}。動かしていない物は書かない
-const NIWA=[['t',0,7],['b',0,8],['r',0,5],['h',0,42],['d',1,10],['g',0,5]].flatMap(([k,a,b])=>Array.from({length:b-a},(_,i)=>k+(a+i))).filter(k=>k!=='d6');
-const fixNiwa=o=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k of NIWA){const v=o[k];if(Array.isArray(v)&&v.length===3&&v.every(Number.isInteger)&&Math.abs(v[0])<=900&&Math.abs(v[1])<=900&&v[2]>=0&&v[2]<8)r[k]=[...v]}return r};
+const NIWA=[['t',0,7],['b',0,8],['r',0,5],['h',0,42],['d',1,10],['g',0,5]].flatMap(([k,a,b])=>Array.from({length:b-a},(_,i)=>k+(a+i))).filter(k=>k!=='d6').concat([['t',7,13],['b',8,12],['r',5,7],['h',42,58]].flatMap(([k,a,b])=>Array.from({length:b-a},(_,i)=>k+(a+i))));
+const fixNiwa=o=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k of NIWA){const v=o[k];if(Array.isArray(v)&&v.length===3&&v.every(Number.isInteger)&&v[0]>=-900&&v[1]>=-900&&v[0]<=1600&&v[1]<=1600&&v[2]>=0&&v[2]<8)r[k]=[...v]}return r};
 // 1つを6文字に：番号と向き・x・z
 const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',duo=n=>B64[n>>6]+B64[n&63],nuo=(s,i)=>B64.indexOf(s[i])*64+B64.indexOf(s[i+1]);
 const niwaS=o=>Object.entries(fixNiwa(o)).map(([k,[x,z,r]])=>duo(NIWA.indexOf(k)*8+r)+duo(x+900)+duo(z+900)).join('');
-const niwaO=s=>{const r={};if(typeof s==='string')for(let i=0;i+5<s.length&&i<600;i+=6){const n=nuo(s,i);r[NIWA[n>>3]]=[nuo(s,i+2)-900,nuo(s,i+4)-900,n&7]}return fixNiwa(r)};
+const niwaO=s=>{const r={};if(typeof s==='string')for(let i=0;i+5<s.length&&i<900;i+=6){const n=nuo(s,i);r[NIWA[n>>3]]=[nuo(s,i+2)-900,nuo(s,i+4)-900,n&7]}return fixNiwa(r)};
 const zero=()=>({up:zeroUp(),niwa:{},mi:[0,0,0,0],...Object.fromEntries(Object.keys(LIST).map(k=>[k,k==='deco'?[]:0])),pos:{}});
 const newMono=()=>({star:0,got:[],on:zero()});
 // 前の版で手に入れた服（工事1〜3回）と、それまでのしごとの分のほしを引きつぐ

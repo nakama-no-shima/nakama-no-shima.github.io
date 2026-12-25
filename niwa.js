@@ -10,11 +10,11 @@ const solo=(id,g,o={})=>{const r0=g.rotation.y,dy=g.position.y-h(g.position.x,g.
 const many=(id,L,on=()=>true)=>{const x0=L.reduce((n,q)=>n+q.p[0],0)/L.length,z0=L.reduce((n,q)=>n+q.p[1],0)/L.length,at=(q,x,z,r)=>{const a=q.p[0]-x0,b=q.p[1]-z0,c=Math.cos(r),s=Math.sin(r);return[x+a*c+b*s,z+b*c-a*s]};
  add(id,{x0,z0,on,pts:(x,z,r)=>L.map(q=>at(q,x,z,r)),put(x,z,r){for(const q of L){const[u,v]=at(q,x,z,r);O.position.set(u,h(u,v)+(q.p[2]||0),v);O.rotation.set(0,q.a+r,0);O.scale.setScalar(q.s);O.updateMatrix();for(const m of q.ms){m.setMatrixAt(q.i,O.matrix);m.instanceMatrix.needsUpdate=true}}}})};
 W.trees.forEach((g,i)=>solo('t'+i,g));
-{const c={b:0,r:0,h:0};for(const[k,l]of[['b',W.sets.slice(0,2)],['r',W.sets.slice(2,4)],['h',W.sets.slice(4,6)]])for(const{ms,items}of l)items.forEach((q,i)=>many(k+c[k]++,[{ms,i,p:q.p,a:q.a||0,s:q.s||1}]))}
+{const c={b:0,r:0,h:0};for(const[k,l]of[['b',[0,1,11,12]],['r',[2,3,13,14]],['h',[4,5,15,16]]].map(([k,l])=>[k,l.map(i=>W.sets[i])]))for(const{ms,items}of l)items.forEach((q,i)=>many(k+c[k]++,[{ms,i,p:q.p,a:q.a||0,s:q.s||1}]))}
 for(const a in D.all)if(a!=='6')solo('d'+a,D.all[a],{big:a==='1'||a==='4'});
 D.beds.forEach((b,i)=>b.items.length&&many('g'+i,b.items,()=>b.g.visible));
 // ── おける所 ── 家・広場・橋・ツリーハウスの場所と、海はあけておく。背の高い物は 広場の手前もだめ
-const good=(x,z,R)=>Math.hypot(x,z)<edge(Math.atan2(z,x))-.85&&!(Math.abs(x)<2.75+R*.6&&z>-5.1-R*.3&&z<-1.15+R*.3)&&Math.hypot(x*.86,z-1.9)>2.95+R*.4&&!(Math.abs(x)<.8+R*.5&&z>-2.6&&z<1)&&Math.hypot(x-4.6,z+1.75)>.95+R*.3&&!(x<-5.4&&Math.abs(z-.85)<.5+R*.3);
+const good=(x,z,R)=>Math.hypot(x,z)<edge(Math.atan2(z,x))-.85&&!(Math.abs(x)<2.75+R*.6&&z>-5.1-R*.3&&z<-1.15+R*.3)&&Math.hypot(x*.86,z-1.9)>2.95+R*.4&&!(Math.abs(x)<.8+R*.5&&z>-2.6&&z<1)&&Math.hypot(x-4.6,z+1.75)>.95+R*.3&&Math.hypot(x-World.HIRO[0],z-World.HIRO[1])>1.5+R*.4&&!(x<-5.4&&Math.abs(z-.85)<.5+R*.3);
 const ok=(q,x,z,r)=>q.pts&&q.k==='g'?q.pts(x,z,r).every(([a,b])=>good(a,b,0)):good(x,z,q.R)&&!(q.big&&z>2.5&&x>-3.4&&x<4.6);
 const ring=mesh(S,new T.TorusGeometry(1,.05,8,48),new T.MeshBasicMaterial({color:'#ffd21f',depthTest:false,transparent:true,opacity:.9,toneMapped:false}));ring.rotation.x=PI/2;ring.castShadow=false;ring.visible=false;ring.renderOrder=9;
 let cur={},sel=null,gap=[0,0],moved=false;
