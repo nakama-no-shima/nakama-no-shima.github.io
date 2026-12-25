@@ -1,7 +1,7 @@
 // おうちの人の画面。ui.js から Oya.open(c) で開く。c は記録の出し入れ役
 const Oya=(()=>{
 const TK=globalThis.TAIKEN,el=document.getElementById('oya'),$=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"]/g,x=>'&#'+x.charCodeAt(0)+';');
-let S4,LV,KANJI,c,pen='known',sure=0,out=0,note={},code='',got=null;
+let S4,LV,KANJI,c,pen='known',sure=0,out=0,yame=0,tame='',note={},code='',got=null;
 const day=()=>Core.dayKey(new Date()),md=k=>k.split('-').slice(1).map(Number).join('/'),n0=v=>Number(v)||0;
 const kState=(s,k)=>s.kset[k]==='known'?'known':Core.knows(s,k)?'done':s.kset[k]||(s.kanji[k]?'now':'');
 const MARK={known:'済',first:'先',done:'◎',now:'練'},NAME={known:'もうできる',first:'先に出す',done:'おぼえた',now:'練習中','':'まだ'};
@@ -12,6 +12,10 @@ const msg=k=>`<p class="msg" role="status">${note[k]||''}</p>`;
 const sum=s=>`やった日 ${s.days.length}日、工事 ${n0(s.steps)}回、おはなし 段階${n0(s.lv)}`;
 function cal(s){const t=day(),dow=new Date().getDay(),from=Core.addDays(t,-21-dow),done=new Set(s.days);
  return'<div class="cal" role="img" aria-label="さいきん4週間で '+Array.from({length:28},(_,i)=>Core.addDays(from,i)).filter(d=>done.has(d)).length+'日 やりました">'+[...'日月火水木金土'].map(d=>`<b>${d}</b>`).join('')+Array.from({length:28},(_,i)=>{const d=Core.addDays(from,i);return`<span class="${done.has(d)?'on':''} ${d===t?'now':''} ${d>t?'off':''}">${i&&!d.endsWith('-01')?+d.slice(8):md(d)}</span>`}).join('')+'</div>'}
+// 合言葉：ネットに残した記録を戻すための、ひらがな12文字
+const jikan=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+function netBox(){if(!c.net.on)return'';const i=c.net.info(c.who.cur());if(i?.off)return`<section><h3>合言葉</h3><p>今は、ネットに残していません。記録は、このスマホの中だけにあります。</p><button id="o_nhajime">ネットに残す</button>${msg('net')}</section>`;
+ return`<section><h3>合言葉</h3><p>島と記録は、自動でネットにも残ります。消えたときやスマホを替えたときは、この合言葉で戻せます。</p>${i?.at?`${i.kae?'<p class="msg">ほかのスマホで同じ島の続きを遊んだため、このスマホの合言葉は新しくなりました。前の合言葉は、ほかのスマホの島のものです。</p>':''}<p class="ai" id="o_ai">${Net.show(i.k)}</p><p><b>${i.mita?'':'まだ控えていません。'}</b>最後に残した時：${jikan(i.at)}</p><div class="pens">${navigator.share?'<button id="o_nokuru">LINEなどに送る</button>':''}<button id="o_ncopy">コピーする</button>${i.mita?'':'<button id="o_nmita">写真や紙に残した</button>'}</div>`:'<p><b>まだネットに残せていません。</b>ネットにつながると、ここに合言葉が出ます。</p><button id="o_nima">今すぐ残す</button>'}${msg('net')}<p class="s">合言葉を知っている人は、この島の記録を開けます。人には見せないでください。なくすと、ネットからは戻せません。<br>よび名、島の名前、友達の島は送りません。</p><button id="o_nyame" ${yame?'class="red"':''}>${yame?'ネットの記録を消して、やめる':'ネットに残すのをやめる'}</button></section>`}
 // 九九のほかの計算：種類ごとの進みぐあい
 const calcBox=s=>`<section><h3>計算</h3><p>もうできる種類を押すと、出題しなくなります。もう一度押すと戻ります。</p>${CALC.GROUPS[s.sub.calc].map(([g,n])=>`<p><b>${n}</b></p><div class="dan two">${CALC.LIST.filter(i=>CALC.TYPES[i].g===g).map(i=>`<button id="o_c${i}" aria-pressed="${!!s.skip[i]}">${CALC.TYPES[i].name}<small>${s.skip[i]?'もうできる':CALC.learned(s,i)?'おぼえた':s.calc[i]?'練習中':'まだ'}</small></button>`).join('')}</div>`).join('')}<p class="s">毎日、3つの分野から2問ずつ出ます。ちがう日に2回できると、次の種類に進みます。</p></section>`;
 // 使う人と、教科ごとのレベル
@@ -29,8 +33,9 @@ const KG=[['きゃ・しょ など',k=>k.length>1],['が・ぱ など',k=>k.leng
 function draw(){const s=c.save();S4=s.sub.calc!==2;const E7=s.sub.calc===7,Z7=s.sub.story===7,Q5=Object.keys(CHU1.NAME).filter(k=>Core.jobs(s).includes(k)),w5=Q5.map(k=>[k,weakU(s,k)]).filter(w=>w[1]);LV=GRADES[s.sub.story].lv||[];KANJI=KANJIS[s.sub.kanji];const wk=S4?[]:Core.weak(s.kuku,k=>s.skip[k[0]]),wc=S4?Core.weak(s.calc,k=>s.skip[k]||CALC.TYPES[k]?.lv!==s.sub.calc):[],own=new Set(Object.keys(KANJIS).filter(g=>g<=s.sub.kanji).flatMap(g=>KANJIS[g].map(k=>k[0]))),wj=Core.weak(s.kanji,k=>s.kset[k]==='known'||!own.has(k)),st=KANJI.map(k=>kState(s,k[0])),cnt=v=>st.filter(x=>x===v).length,L=s.log.slice(-10),h=f=>L.filter(f).length;
  const top=el.scrollTop,id=document.activeElement?.id,paste=$('o_in')?.value||'';
  el.innerHTML=`<div class="in"><header><h2>おうちの人の画面</h2><button id="o_close">閉じる</button></header>${c.canSave()?'':'<p class="msg">この画面では記録が残りません。設定も、閉じると消えます。</p>'}
-<section><h3>記録の控え</h3><p>${TK?'本編を始めるとき、この文字を貼ると、島と記録をそのまま引きつげます。':'島と記録は、このスマホの中だけにあります。ときどき控えを取り、LINEやメモに残しておくと、消えたときや別のスマホに移すときに戻せます。'}</p>${TK?'':`<p><b>${s.hikae?`前の控え：${md(s.hikae)}`:'控えは まだありません。'}</b>${Core.hikaeDue(s)?' そろそろ取っておくと安心です。':''}</p>`}
-<div class="pens">${navigator.share?'<button id="o_okuru">LINEなどに送る</button>':''}<button id="o_copy">コピーする</button></div><textarea id="o_out" aria-label="記録の控え" readonly rows="3" ${code?'':'hidden'}>${code}</textarea>${msg('out')}${BASHO}<div${TK?' hidden':''}><label for="o_in">控えから戻す（ここに貼り付け）</label><textarea id="o_in" rows="3"></textarea><button id="o_load">${got?'この記録に入れかえる':'控えを確かめる'}</button>${msg('in')}</div></section>
+${netBox()}
+<section><h3>${c.net.on?'控えと、島を戻す所':'記録の控え'}</h3><p>${TK?'本編を始めるとき、この文字を貼ると、島と記録をそのまま引きつげます。':c.net.on&&!c.net.info(c.who.cur())?.off?'合言葉のほかに、記録そのものを文字にして残すこともできます。島の名前と友達の島も入ります。':'島と記録は、このスマホの中だけにあります。ときどき控えを取り、LINEやメモに残しておくと、消えたときや別のスマホに移すときに戻せます。'}</p>${TK?'':`<p><b>${s.hikae?`前の控え：${md(s.hikae)}`:'控えは まだありません。'}</b>${Core.hikaeDue(s)&&!(c.net.on&&!c.net.info(c.who.cur())?.off)?' そろそろ取っておくと安心です。':''}</p>`}
+<div class="pens">${navigator.share?'<button id="o_okuru">LINEなどに送る</button>':''}<button id="o_copy">コピーする</button></div><textarea id="o_out" aria-label="記録の控え" readonly rows="3" ${code?'':'hidden'}>${code}</textarea>${msg('out')}${BASHO}<div${TK?' hidden':''}><label for="o_in">${c.net.on?'合言葉か控えから戻す（ここに入れる）':'控えから戻す（ここに貼り付け）'}</label><textarea id="o_in" rows="3"></textarea><button id="o_load">${got?'この記録に入れかえる':c.net.on?'確かめる':'控えを確かめる'}</button>${msg('in')}</div></section>
 ${whoBox(s)}
 <section><h3>数字の入れ方</h3><p>計算の答えを入れるとき、アプリの数字ボタンと、スマホのキーボードのどちらを使うか選べます。</p><div class="pens"><button id="o_pad" aria-pressed="${s.pad!=='os'}">数字ボタン</button><button id="o_os" aria-pressed="${s.pad==='os'}">キーボード</button></div></section>
 <section><h3>これまで</h3><p>${sum(s)}</p>${cal(s)}<p class="s">色のついた日が、1つ以上やった日です。</p></section>
@@ -42,7 +47,7 @@ ${Z7?'':`<section><h3>おはなし問題</h3><div class="lv">${LV.map((t,i)=>`<b
  $('o_in').value=paste;el.scrollTop=top;if(id&&$(id))$(id).focus({preventScroll:true});
  const set=f=>()=>{f(c.save());Core.repick(c.save());c.keep();draw()};
  $('o_close').onclick=close;$('o_pad').onclick=set(s=>s.pad='');$('o_os').onclick=set(s=>s.pad='os');
- const fresh=()=>{sure=out=0;note={};code='';got=null;$('o_in').value=''};
+ const fresh=()=>{sure=out=yame=0;note={};code='';got=null;$('o_in').value=''};
  for(const p of c.who.list())if($('o_p'+p.id))$('o_p'+p.id).onclick=()=>{fresh();c.pick(p.id);if(!c.save().g)return close();draw()};
  for(const k of Core.SUB)for(const g in GRADES)if(GRADES[g].sub[k])$('o_g'+k+g).onclick=()=>{fresh();c.sub(k,+g);draw()};
  $('o_name').oninput=e=>c.who.rename(e.target.value);$('o_name').onchange=draw;
@@ -60,13 +65,23 @@ ${Z7?'':`<section><h3>おはなし問題</h3><div class="lv">${LV.map((t,i)=>`<b
  const tsukuru=async()=>{try{code=await Core.pack({...c.save(),hikae:day()});return true}catch{note={out:'このスマホでは控えを作れませんでした。OSを新しくすると作れます。'};draw();return false}},toreta=t=>{c.save().hikae=day();c.keep();note={out:t};draw()};
  if($('o_okuru'))$('o_okuru').onclick=async()=>{if(!await tsukuru())return;try{await navigator.share({text:`なかまの島の控え ${md(day())}\n${code}`});toreta('送りました。消さずに残しておいてください。')}catch(e){note={out:e?.name==='AbortError'?'送るのを やめました。':'送れませんでした。「コピーする」を使ってください。'};draw()}};
  $('o_copy').onclick=async()=>{if(!await tsukuru())return;note={};draw();const t=$('o_out');let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch{t.focus({preventScroll:true});t.select();t.setSelectionRange(0,code.length);try{ok=document.execCommand('copy')}catch{}}if(ok)return toreta('コピーしました。LINEやメモに貼って取っておいてください。');note={out:'自動でコピーできませんでした。上の文字を長押しして、全部コピーしてください。'};draw()};
+ const kopi=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0';el.append(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}};
+ const nid=c.who.cur(),ni=()=>c.net.info(nid),bun=()=>`なかまの島の合言葉 ${md(day())}\n${Net.show(ni().k)}\n島を戻すときに使います。人には見せないでください。`,nmita=t=>{c.net.mita(nid);note={net:t};draw()},on=(i,f)=>{if($(i))$(i).onclick=f};
+ on('o_nokuru',async()=>{try{await navigator.share({text:bun()});nmita('送りました。消さずに残しておいてください。')}catch(e){note={net:e?.name==='AbortError'?'送るのを やめました。':'送れませんでした。「コピーする」を使ってください。'};draw()}});
+ on('o_ncopy',async()=>{if(await kopi(bun()))return nmita('コピーしました。LINEやメモに貼って取っておいてください。');note={net:'自動でコピーできませんでした。画面の写真（スクショ）を残してください。'};draw()});
+ on('o_nmita',()=>nmita('なくさないように、残しておいてください。'));
+ const ima=async()=>{note={net:'送っています…'};draw();await c.okuru();if(el.hidden||c.who.cur()!==nid)return;note={net:ni()?.at?'ネットに残しました。':'つながりませんでした。あとで自動でもう一度送ります。'};draw()};
+ // まだ残せていなければ、開いたときに1回だけ送ってみる
+ const imaK=()=>nid+'.'+(ni()?.k||'');if(c.net.on&&c.canSave()&&s.g&&!ni()?.off&&!ni()?.at&&tame!==imaK()){tame=imaK();c.okuru()?.then(()=>{tame=imaK();if(!el.hidden&&c.who.cur()===nid&&ni()?.at)draw()})}
+ on('o_nima',ima);on('o_nhajime',()=>{c.net.start(nid);return ima()});
+ on('o_nyame',async()=>{if(!yame){yame=1;note={net:'ネットに残した分を消します。このスマホの記録は、そのまま残ります。'};return draw()}yame=0;const ok=await c.net.stop(nid);if(el.hidden||c.who.cur()!==nid)return;note={net:ok?'ネットの記録を消しました。':'つながらないので、まだ消せていません。あとでもう一度押してください。'};draw()});
  $('o_in').oninput=()=>{if(got){got=null;note={};draw()}};
- $('o_load').onclick=async()=>{if(got){const g=got;got=null;code='';$('o_in').value='';c.replace(g);note={in:'入れかえました。'};return draw()}
-  const g=await Core.unpack($('o_in').value);if(!g)note={in:'読み取れませんでした。文字が全部入っているか確かめてください。今の記録はそのままです。'};else{got=g;note={in:`今の記録：${sum(c.save())}<br>控えの記録：${sum(g)}`}}draw()};
+ $('o_load').onclick=async()=>{if(got){const g=got;got=null;code='';$('o_in').value='';c.replace(g.save,g);note={in:'入れかえました。'+(c.save().nm?'':'島の名前は、島の画面の左上を押して付け直してください。')};return draw()}
+  const v=$('o_in').value;$('o_load').disabled=true;const g=await c.yomu(v);if(el.hidden||$('o_in').value!==v)return el.hidden||draw();if(!g)note={in:c.DAME(g)+'今の記録はそのままです。'};else{got=g;note={in:`今の記録：${sum(c.save())}<br>戻す記録：${sum(g.save)}`}}draw()};
  $('o_reset').onclick=()=>{note={};if(sure<2){sure++;note={reset:sure===1?`消える記録：${sum(c.save())}`:'これが最後の確認です。'};return draw()}sure=0;code='';got=null;c.replace(Core.newSave(c.save().g));note={reset:'最初の状態に戻しました。'};draw()};
  if($('o_no'))$('o_no').onclick=()=>{sure=0;note={};draw()};
  if($('o_prev'))$('o_prev').onclick=()=>{sure=0;code='';c.prev();note={prev:'1つ前の記録と入れかえました。もう一度押すと、元に戻ります。'};draw()}}
-function open(ctx){c=ctx;sure=out=0;note={};code='';got=null;pen='known';el.innerHTML='';el.hidden=false;draw();el.scrollTop=0;$('o_close').focus()}
+function open(ctx){c=ctx;sure=out=yame=0;tame='';note={};code='';got=null;pen='known';el.innerHTML='';el.hidden=false;draw();el.scrollTop=0;$('o_close').focus()}
 function close(){el.hidden=true;el.innerHTML='';c.close()}
 el.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 // 3秒の長押しで開く印

@@ -5,7 +5,9 @@ const TK=globalThis.TAIKEN,$=i=>document.getElementById(i),today=()=>Core.dayKey
 let pool,S4,ST4,E7,Z7,kanjiN,KANJI,STROKES,DATA,save,mode='load',lock=false,run=0,job=null;
 
 // ── 記録 ──
-const who=Who.make({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)}),keep=()=>{if(!who.write(save))location.reload()};
+const who=Who.make({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)}),keep=()=>{if(!who.write(save))location.reload();else ato1()};
+// ネットにも残す：しごとの終わり、画面を離れるとき、ほかは1分たってから。古い画面からは送らない
+const net=Net.make({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)}),okuru=()=>{clearTimeout(netT);netT=0;if(net.on&&who.ok()&&save?.g&&!who.stale())return net.push(who.cur(),save)},ato1=()=>{if(net.on&&!netT)netT=setTimeout(okuru,60000)};let netT=0;addEventListener('online',()=>okuru());
 // 同じ島を2つの画面で開いていて、ほかで進んでいたら、新しい記録で開き直す
 const sinsen=()=>who.stale()&&(location.reload(),true);
 addEventListener('storage',()=>{if(!document.hidden)sinsen()});for(const e of['pageshow','focus'])addEventListener(e,sinsen);
@@ -77,7 +79,7 @@ function home(msg){tan=false;document.body.classList.remove('tan');Scene.explore
 <div class="apps">${cards.join('')}</div>
 <div class="dock">${app('d_ie','heya','家の 中')}${app('d_kyara',save.sei+0,'きがえ')}${app('d_moyo','deco','もようがえ')}${TK?app('d_tomo','story','つづき'):app('d_tomo','tomo','ともだち')}</div>`;
  $('d_hosi').onclick=koukan;$('d_moyo').onclick=()=>moyo();$('d_kyara').onclick=()=>kyara();$('d_ie').onclick=ie;$('d_tomo').onclick=TK?tsuzuki:tomo;
- for(const j of jobs)if(Core.QK[j])$('j_'+j).onclick=()=>quiz(j);if(!E7)$('j_'+first).onclick=S4?calc4:kuku;$('j_kanji').onclick=()=>jiSel()?moji():kanji();if(!Z7)$('j_'+last).onclick=ST4?story4:story;const hk=!TK&&Core.hikaeDue(save);$('oyabtn').classList.toggle('hikae',hk);say(msg===undefined?hk?'おうちの人に「ひかえを とってね」と<br>つたえてね':'じめんを タップすると 歩くよ':msg)}
+ for(const j of jobs)if(Core.QK[j])$('j_'+j).onclick=()=>quiz(j);if(!E7)$('j_'+first).onclick=S4?calc4:kuku;$('j_kanji').onclick=()=>jiSel()?moji():kanji();if(!Z7)$('j_'+last).onclick=ST4?story4:story;const ni=net.info(who.cur()),nk=net.on&&!ni?.off,hk=!TK&&(nk?!!ni?.at&&!ni.mita&&save.days.length>1:Core.hikaeDue(save));$('oyabtn').classList.toggle('hikae',hk);say(msg===undefined?hk?`おうちの人に「${nk?'あいことばを のこしてね':'ひかえを とってね'}」と<br>つたえてね`:'じめんを タップすると 歩くよ':msg)}
 // ── 家を選ぶ・もようがえ ──
 const IE=Core.IE,tsugi=()=>{const k=Core.nextSlot(save);return k&&IE.head[k]},FIRST='さいしょ',nameOf=(k,i)=>i===3?FIRST:IE.name[Core.slotKey(save,k)][i],setIe=f=>Scene.setHouse(Core.look(save),f);
 const pics=(k,ids,lock)=>{const l=Core.look(save),ok=ids.filter(i=>!lock(i)),ph=Scene.photos(ok.map(i=>({...l,[k]:i})),l,k);return`<div class="pic">${ids.map(i=>lock(i)?'<button disabled><i>？</i>ひみつ</button>':`<button id="p${i}" aria-pressed="false"><img alt="" src="${ph[ok.indexOf(i)]}">${nameOf(k,i)}</button>`).join('')}</div>`};
@@ -101,11 +103,11 @@ function moyo(k){if(!k&&mode!=='home')return;if(TK)return niwaru();const l=Core.
  if(c){markC();c[0].forEach((n,i)=>$('c'+i).onclick=()=>{save[c[2]]=i;keep();setIe(k);markC();say(`${c[3]}の 色：${n}`)})}
  for(const b of document.querySelectorAll('.pic button[id]'))b.onclick=()=>{const i=+b.id[1];if(!Core.change(save,k,i))return;keep();setIe(k);mark(i);if(k==='wall')$('c0').firstChild.style.background=moto();say(nameOf(k,i));if(k==='size')setTimeout(()=>{if(mode==='moyo'&&$('t_size')?.getAttribute('aria-pressed')==='true'&&!!$('t_extra')!==(Core.look(save).size<3&&save.ie.n>5))moyo('size')},900)}}
 // はじめて開いたときだけ：学年、つぎに男の子・女の子を選ぶ
-function chooseGrade(){if(TK){Core.setGrade(save,2);use(save);keep();return home()}mode='sei';title();Scene.pair();const l=Object.keys(GRADES).filter(g=>GRADES[g].sub.calc);$('main').innerHTML=`<h2>なん年生？</h2><div class="row two lvs">${l.map(g=>`<button id="g_${g}">${GRADES[g].name}</button>`).join('')}</div><p class="sub">あとから おうちの人が かえられるよ。</p><button id="modosu">前の島が ある人は こちら（控えから 戻す）</button>`;say('');$('modosu').onclick=modosu;for(const g of l)$('g_'+g).onclick=()=>{Core.setGrade(save,+g);use(save);keep();home()}}
+function chooseGrade(){if(TK){Core.setGrade(save,2);use(save);keep();return home()}mode='sei';title();Scene.pair();const l=Object.keys(GRADES).filter(g=>GRADES[g].sub.calc);$('main').innerHTML=`<h2>なん年生？</h2><div class="row two lvs">${l.map(g=>`<button id="g_${g}">${GRADES[g].name}</button>`).join('')}</div><p class="sub">あとから おうちの人が かえられるよ。</p><button id="modosu">前の島が ある人は こちら（合言葉・控え）</button>${net.on?'<p class="sub">おうちの人へ：記録は、名前を抜いてネットにも残ります。やめるときは「おうちの人の画面」で。</p>':''}`;say('');$('modosu').onclick=modosu;for(const g of l)$('g_'+g).onclick=()=>{Core.setGrade(save,+g);use(save);keep();home()}}
 // 記録が消えたとき・新しいスマホやアイコンで始めるとき：はじめの画面から控えを戻す
-function modosu(){let got=null;title();$('main').innerHTML=`<div class="top">${mo('もどる')}<h2>控えから 戻す</h2></div><p class="sub">おうちの人へ：LINEやメモに残した控えを、全部コピーして貼ってください。</p><textarea id="hkin" rows="4" aria-label="控え"></textarea><p class="sub" id="hkmsg" role="status"></p><button id="hkgo">確かめる</button>`;
+function modosu(){let got=null;title();$('main').innerHTML=`<div class="top">${mo('もどる')}<h2>前の島に 戻す</h2></div><p class="sub">おうちの人へ：${net.on?'ひらがな12文字の合言葉か、':''}LINEやメモに残した控えを入れてください。</p><textarea id="hkin" rows="4" aria-label="${net.on?'合言葉か控え':'控え'}"></textarea><p class="sub" id="hkmsg" role="status"></p><button id="hkgo">確かめる</button>`;
  $('owari').onclick=chooseGrade;$('hkin').oninput=()=>{got=null;$('hkmsg').textContent='';$('hkgo').textContent='確かめる'};
- $('hkgo').onclick=async()=>{if(got){swap(got);if(save.sei){Scene.setGuest(null);Scene.near(false);Scene.setSei(save.sei);Scene.setHero(save.mono.on,true)}scrollTo(0,0);return home('おかえり！')}const g=await Core.unpack($('hkin').value);if(!$('hkgo'))return;if(!g)return $('hkmsg').textContent='読み取れませんでした。文字が全部入っているか確かめてください。';got=g;$('hkmsg').textContent=`「${g.nm||'なかまの島'}」、やった日 ${g.days.length}日の記録です。`;$('hkgo').textContent='この島に 戻す'}}
+ $('hkgo').onclick=async()=>{if(got){swap(got.save,got);if(save.sei){Scene.setGuest(null);Scene.near(false);Scene.setSei(save.sei);Scene.setHero(save.mono.on,true)}scrollTo(0,0);return save.nm||!save.sei?home('おかえり！'):nameIsle(true)}const v=$('hkin').value;$('hkgo').disabled=true;const g=await yomitoru(v);if(!$('hkgo'))return;$('hkgo').disabled=false;if(v!==$('hkin').value)return;if(!g)return $('hkmsg').textContent=DAME(g);got=g;$('hkmsg').textContent=`「${g.save.nm||'なかまの島'}」、やった日 ${g.save.days.length}日の記録です。`;$('hkgo').textContent='この島に 戻す'}}
 function chooseSei(){mode='sei';title();Scene.pair();$('main').innerHTML='<h2>どっちで あそぶ？</h2><div class="pic">'+['g','b'].map(k=>`<button id="s_${k}"><img alt="" src="${PIC[k+0]}">${SEI[k]}</button>`).join('')+'</div><p class="sub">あとから「きがえ」で かえられるよ。</p>';say('');for(const k of['g','b'])$('s_'+k).onclick=()=>{save.sei=k;keep();Scene.setGuest(null);Scene.near(false);Scene.setSei(k);Scene.setHero(save.mono.on,true);nameIsle(true)}}
 // 島の名前：打つと、案がボタンになる。押したら決まり
 function nameIsle(first){mode='sei';lock=true;$('panel').className='';title();$('main').innerHTML=`<div class="top">${first?'':mo('島へ','ato')}<h2>島の 名前を つけよう</h2>${first?'<button id="ato">あとで</button>':''}</div><input id="nmin" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="島の名前" placeholder="ここに 名前を 入れてね"><div class="row two" id="nmgo"></div><p class="sub">自分の 名前でも、すきな ことばでも いいよ。${save.nm?'':'<br>'}あとから 左上の 名前を おすと かえられるよ。</p>`;say('');
@@ -267,7 +269,7 @@ const DONE=['花が さいたよ！','花が ふえたよ！','また 花が ふ
 // スマホに「この記録を消さないで」と頼む（容量が足りないときに、消されにくくなる）
 const mamoru=()=>{try{navigator.storage?.persist?.().catch(()=>{})}catch{}};
 async function finish(id){mamoru();kb.blur();lock=true;mode='build';$('panel').className='';const first=!Core.roll(save,job.day).done[id],r=Core.finishJob(save,id,job.day),fresh=dans().filter(a=>!job.before.includes(a));
- if(id==='kuku')save.today.q=null;if(id==='kanji')save.today.k=null;if(id==='calc')save.today.c=null;if(Core.QK[id])save.today[Core.QK[id]]=null;keep();
+ if(id==='kuku')save.today.q=null;if(id==='kanji')save.today.k=null;if(id==='calc')save.today.c=null;if(Core.QK[id])save.today[Core.QK[id]]=null;keep();okuru();
  $('main').innerHTML='<h2>よく がんばったね！</h2>';
  if(first){say('なかまが 木を はこぶよ');await Scene.carry(r.built?()=>{Scene.setBuild(save.ie.isl+3,true);title();say(r.pick?'ざいりょうが そろった！':r.isl?DONE[save.ie.isl-1]:'きょうも ありがとう！')}:()=>say('木が あつまった！'),r.isl?save.ie.isl+3:0)}
  else{say('もっと できたね！');Scene.clear();Scene.cheer(1.4);await Scene.wait(1700)}
@@ -360,12 +362,15 @@ document.addEventListener('click',tomeru);
 addEventListener('popstate',()=>{if(history.state?.g||Mono.codeOf(location.hash))return;const b=mode==='tanken'?$('tanend'):mode==='oya'?$('o_close'):document.querySelector('#main .mo');if(b){tomeru();b.click()}else if(mode==='home')say('もう1回 もどると ゲームを とじるよ')});
 // ── おうちの人の画面 ──
 const apply=()=>{if(!SEI[save.sei])save.sei='';Scene.setSei(save.sei);Scene.setHero(save.mono.on);setIe();Scene.setBuild(save.ie.isl+3);Scene.setDecor(dans());Scene.setNiwa(save.mono.on.niwa)};
-const swap=s=>{const old=JSON.stringify(save);use(s);who.setPrev(old);keep();apply()};
+// g＝{save,k,r} なら合言葉で戻した島、'mae'＝1つ前の島
+const swap=(s,g)=>{const old=JSON.stringify(save),id=who.cur();okuru();use(s);who.setPrev(old);g==='mae'?net.back(id):net.change(id,g?.k?g:null);keep();okuru();apply()};
+// 控えの文字か、合言葉を読む。読めない＝null、つながらない＝false
+const yomitoru=async t=>{const s=await Core.unpack(t);return s?{save:s}:net.on?net.pull(t):null},DAME=g=>g===false?'ネットに つながりませんでした。電波のよい所で、もう一度ためしてください。':net.on?'見つかりませんでした。文字がちがっていないか、全部入っているか確かめてください。':'読み取れませんでした。文字が全部入っているか確かめてください。';
 const enter=s=>{use(s);apply()};
 Oya.hold($('oyabtn'),()=>mode==='home'||(mode!=='load'&&!lock&&say('さきに しごとを おわらせてね'),false),()=>{mode='oya';hush();
- Oya.open({save:()=>save,keep,canSave:who.ok,hasPrev:()=>!!who.prev(),who,pick:id=>enter(who.pick(id)),add:()=>enter(who.add()),drop:()=>enter(who.drop()),sub:(k,g)=>{Core.setSub(save,k,g);keep();enter(save)},replace:swap,prev:()=>{const r=Core.parseSave(who.prev());if(!r.bad)swap(r.save)},close:()=>{apply();home('')}})},()=>say('おうちの人が 3びょう おすと ひらくよ'));
+ Oya.open({save:()=>save,keep,canSave:who.ok,hasPrev:()=>!!who.prev(),who,net,okuru,yomu:yomitoru,DAME,pick:id=>{okuru();enter(who.pick(id))},add:()=>{okuru();enter(who.add())},drop:()=>{okuru();enter(who.drop())},sub:(k,g)=>{Core.setSub(save,k,g);keep();enter(save)},replace:swap,prev:()=>{const r=Core.parseSave(who.prev());if(!r.bad)swap(r.save,'mae')},close:()=>{apply();home('')}})},()=>say('おうちの人が 3びょう おすと ひらくよ'));
 // 開いたまま次の日になったら、しごとを新しくする
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();else if(sinsen())return;else if(mode==='home'&&save.today.day!==today())home()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();okuru()}else if(sinsen())return;else if(mode==='home'&&save.today.day!==today())home()});
 
-Scene.load(p=>$('bar').style.width=p*100+'%').then(()=>{apply();Scene.start();const c=link();if(!c||!iku(c))home();$('load').hidden=true}).catch(e=>{console.error(e);$('load').textContent='よみこめませんでした。ページを ひらきなおしてね。'});
+Scene.load(p=>$('bar').style.width=p*100+'%').then(()=>{apply();Scene.start();const c=link();if(!c||!iku(c))home();$('load').hidden=true;okuru()}).catch(e=>{console.error(e);$('load').textContent='よみこめませんでした。ページを ひらきなおしてね。'});
 }
