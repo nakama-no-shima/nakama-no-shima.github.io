@@ -219,11 +219,14 @@ const [IX,IZ]=World.ISLE,A=new T.Vector3(-6.72,0,IZ),Z=new T.Vector3(-14.15,0,IZ
 // つぎの島の家とテーブル [何回目から, x, z, 半径]。中に入らないよう外へ押し出す
 let stage=0;const SOLID=[[25,-.9,-1.9,1],[26,-2.65,-.1,.85],[26,.55,-1.55,.8],[27,.1,1.7,1.45]];
 const push=p=>{if(zone(p.x)===2)for(const[n,x,z,r]of SOLID){if(stage<n)continue;const a=p.x-IX-x,b=p.z-IZ-z,d=Math.hypot(a,b)||.01;if(d<r){p.x=IX+x+a/d*r;p.z=IZ+z+b/d*r}}return p};
-const limit=p=>{const z=zone(p.x);if(z===0){p.clampLength(0,7+World.hiroi(Math.atan2(p.z,p.x)));const u=p.x-World.HIRO[0],v=p.z-World.HIRO[1],d=Math.hypot(u,v)||.01;if(d<.85){p.x+=u/d*(.85-d);p.z+=v/d*(.85-d)}}else if(z===1)p.z=IZ;else{const x=p.x-IX,y=p.z-IZ,d=Math.hypot(x,y);if(d>3.7){p.x=IX+x/d*3.7;p.z=IZ+y/d*3.7}if(stage>24)p.z=Math.max(p.z,IZ-.5);push(p)}return p};
+// みんなの広場のテーブルと切りかぶ：HR より中へは入らず、まわりを まわる
+const HR=1.4;
+const limit=p=>{const z=zone(p.x);if(z===0){p.clampLength(0,7+World.hiroi(Math.atan2(p.z,p.x)));const u=p.x-World.HIRO[0],v=p.z-World.HIRO[1],d=Math.hypot(u,v)||.01;if(d<HR){p.x+=u/d*(HR-d);p.z+=v/d*(HR-d)}}else if(z===1)p.z=IZ;else{const x=p.x-IX,y=p.z-IZ,d=Math.hypot(x,y);if(d>3.7){p.x=IX+x/d*3.7;p.z=IZ+y/d*3.7}if(stage>24)p.z=Math.max(p.z,IZ-.5);push(p)}return p};
 const via=(o,g)=>{const a=zone(o.position.x),b=zone(g.x),far=q=>Math.hypot(o.position.x-q.x,o.position.z-q.z)>.25;if(a===b)return g;if(a===0)return far(A)?A:Z;if(a===2)return far(Z)?Z:A;return b===2?Z:A};
 const ground=(x,z)=>{if(x>-7.1)return W.h(x,z);const b=x>-13.7&&Math.abs(z-IZ)<.6&&open?B.deck(x):-9;return Math.max(b,x<-12?World.hi(x-IX,z-IZ):W.h(x,z))};
 const hx=()=>W.house.half();
 function walk(o,g,v,dt){g=via(o,g);const dx=g.x-o.position.x,dz=g.z-o.position.z,d=Math.hypot(dx,dz);if(d<.06)return 0;const s=Math.min(d,v*dt);let nx=o.position.x+dx/d*s,nz=o.position.z+dz/d*s;
+ {const[a,b]=World.HIRO,x=o.position.x,z=o.position.z,q=Math.hypot(nx-a,nz-b),q0=Math.hypot(x-a,z-b)||.01;if(q<HR&&q<q0){const w=dx*(z-b)-dz*(x-a)>0?1:-1,u=(x-a)/q0,v=(z-b)/q0;nx=x+v*s*w;nz=z-u*s*w;const e=Math.hypot(nx-a,nz-b)||.01,R=Math.max(q0,Math.min(HR,q0+s*.5));nx=a+(nx-a)/e*R;nz=b+(nz-b)/e*R}}
  const X=hx();if(Math.abs(nx)<X&&nz<-1.55&&nz>-5.1){if(Math.abs(o.position.x)<X)nz=Math.max(nz,-1.55);else nx=X*Math.sign(o.position.x)}
  const stuck=Math.hypot(nx-o.position.x,nz-o.position.z)<s*.2;if(stuck){if(o===me)me.goal=null;return 0}
  o.position.x=nx;o.position.z=nz;turn(o,Math.atan2(dx,dz),dt*10);return 1}

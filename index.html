@@ -56,7 +56,7 @@ h2{margin:2px 0 0;font-size:20px;font-weight:800}.sub{margin:10px 0 0;font-size:
 .wd{position:relative;display:flex;align-items:center;gap:14px;min-height:108px;padding:12px 18px;border-radius:24px;background:var(--b) center/cover;overflow:hidden}
 .wd::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#dbe8fae6 0 30%,#dbe8fac4 68%,#dbe8fa40)}.wd>*{position:relative}
 .wd .t{font-size:16px}.wd .big{font-size:46px;line-height:1;white-space:nowrap}.wd .big small{font-size:24px}.wd .big.fin{font-size:27px;line-height:1.35}.wd>div:last-child{flex:1}.wd p{margin:0;font-size:15px;font-weight:800;line-height:1.5}
-.pip{display:flex;gap:6px;margin-top:7px}.pip i{width:20px;height:20px;border-radius:6px;background:#ffffffd0;border:2px solid var(--n)}.pip .on{background:var(--n)}
+.pip{display:flex;gap:clamp(3px,1.5vw,6px);margin-top:7px;padding-right:80px}.pip i{flex:0 1 20px;min-width:0;aspect-ratio:1;box-sizing:border-box;border-radius:6px;background:#ffffffd0;border:2px solid var(--n)}.pip .on{background:var(--n)}
 .apps,.dock{display:grid;grid-template-columns:repeat(3,1fr)}.apps{gap:10px;margin:14px 0 12px}.dock{padding:10px 6px 8px;border-radius:26px;background:var(--g)}
 .app{position:relative;min-height:0;padding:0;background:none;font-size:15px;line-height:1.3;display:grid;justify-items:center;gap:6px}.app b{display:block;position:relative;width:84px;height:84px;border-radius:26px;background:center/cover;box-shadow:0 5px 14px #2b3f7826,inset 0 0 0 2.5px #ffffff8c}.app small{display:block;font-size:13px;font-weight:500;color:var(--m)}
 .app.done b::after{content:"✓";position:absolute;right:-7px;top:-7px;width:30px;height:30px;border-radius:50%;background:var(--n);color:#fff;font-size:17px;line-height:30px;border:3px solid #fff;box-sizing:content-box}
@@ -131,6 +131,9 @@ rt{font-size:10px;font-weight:500}
 .lvs button[id^=m]{min-height:84px;font-size:19px}.lvs button[aria-pressed=true]{border-color:var(--n)}
 #fude.w{width:min(88vw,62vh,520px);aspect-ratio:2}.moji{margin:2px 0 6px;text-align:center;font-size:52px;line-height:1.2;font-weight:800}#bun .e{font-size:30px;margin-right:10px}.ezu{height:1.5em;width:auto;vertical-align:-.35em}#bun.ka{font-size:25px;letter-spacing:1px}
 @media(max-height:720px){#fude.w{width:min(88vw,58vh)}}
+@media(max-width:340px){.wd .hosi{bottom:3px;min-height:27px;font-size:14px}}
+/* 横向きのスマホ：たんけんは 右上に ならべる */
+@media(max-height:480px){#tanbtn{top:14px;right:72px;min-height:46px}}
 </style></head><body>
 <div id="view"><h1><button id="d_nm" aria-label="島の名前を かえる"><span id="nm">なかまの島</span><svg viewBox="0 0 32 32"><path d="M7 25l1-6L21 6l5 5L13 24zM18 9l5 5"/></svg></button><small id="lv"></small></h1><button id="oyabtn" aria-label="おうちの人の画面。3秒長押しで開く"><svg viewBox="0 0 32 32"><circle cx="12" cy="12" r="3.5"/><circle cx="21" cy="14" r="2.5"/><path d="M6 25c0-8 12-8 12 0M19 20c4-1 7 1 7 5"/></svg></button><button id="otobtn" aria-label="効果音"><svg viewBox="0 0 32 32"><path d="M6 13v6h4l6 5V8l-6 5z"/><path class="wa" d="M20 12c2 2 2 6 0 8M23.5 9c4 4 4 10 0 14"/><path class="ba" d="M21 13l6 6M27 13l-6 6"/></svg></button><button id="tanbtn"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><path d="M20.5 11.5l-3 6-6 3 3-6z"/></svg>たんけん</button><button id="tanend" class="mo"><svg viewBox="0 0 32 32"><path d="M19 8l-8 8 8 8"/></svg>たんけんを おわる</button><button id="mebtn" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M3 16q13-17 26 0q-13 17-26 0z"/><circle cx="16" cy="16" r="4.5"/></svg><span id="metx">キャラの目</span></button><div id="zoom"><button id="zin" aria-label="近くで 見る"><svg viewBox="0 0 32 32"><path d="M16 7v18M7 16h18"/></svg></button><button id="zout" aria-label="引いて 見る"><svg viewBox="0 0 32 32"><path d="M7 16h18"/></svg></button></div><button id="seki" hidden></button><div id="stick" aria-label="歩く"><i></i></div><div id="nums"></div><div id="memo" hidden><svg id="mpad" role="img" aria-label="しきを 書く メモ"><g id="mink"></g></svg><b>メモ　しきを 書いてみよう</b><button id="mdel">1つ もどす</button></div><div id="say" role="status" hidden></div><div id="load">島を よみこみ中<i><b id="bar"></b></i></div></div>
 <div id="oya" role="dialog" aria-label="おうちの人の画面" hidden></div>
@@ -188,7 +191,7 @@ rt{font-size:10px;font-weight:500}
 <script src="oto.js?v=2dcc02af"></script>
 <script src="juunin.js?v=884cbe20"></script>
 <script src="umi.js?v=60b34163"></script>
-<script src="scene.js?v=7f3a81eb"></script>
+<script src="scene.js?v=ecdd41f8"></script>
 <script src="oya.js?v=41406290"></script>
 <script src="ui.js?v=af91f9b4"></script>
 </body></html>
