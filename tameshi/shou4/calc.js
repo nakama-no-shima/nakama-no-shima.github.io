@@ -30,8 +30,8 @@ const G={
  ['1を こえる 分数の たし算',r=>{const d=I(r,4,9),a=I(r,2,d-1),b=I(r,d+1-a,d-1);return{q:`[${a}/${d}] ＋ [${b}/${d}] ＝ 1と [□/${d}]`,a:a+b-d,h:[`まず 上だけ たそう。${a} ＋ ${b} ＝ ${a+b}`,`[${a+b}/${d}]の 中に、1（[${d}/${d}]）が 1つ あるよ`,`${a+b} − ${d} は？`]}}],
  ['帯分数の たし算',r=>{const d=I(r,4,9),x=I(r,1,4),y=I(r,1,4),a=I(r,1,d-2),b=I(r,1,d-1-a);return{q:`${x}と [${a}/${d}] ＋ ${y}と [${b}/${d}] ＝ ${x+y}と [□/${d}]`,a:a+b,h:[`整数と 分数に 分けて 考えよう`,`整数は ${x} ＋ ${y} ＝ ${x+y}`,`分数の 上は ${a} ＋ ${b}`]}}],
  ['くり下がる 帯分数の ひき算',r=>{const d=I(r,4,9),y=I(r,1,3),x=y+I(r,2,4),b=I(r,2,d-1),a=I(r,1,b-1);return{q:`${x}と [${a}/${d}] − ${y}と [${b}/${d}] ＝ ${x-y-1}と [□/${d}]`,a:a+d-b,h:[`[${a}/${d}]から [${b}/${d}]は ひけないね`,`${x}から 1を かりて、${x-1}と [${a+d}/${d}]に しよう`,`${a+d} − ${b} は？`]}}]]};
-// レベルごとの分野と、その名前。番号は分野の名前＋順番
-const K={I,pick,dec},ALL={1:(globalThis.CALC1||require('../shou1/calc.js'))(K),3:(globalThis.CALC3||require('../shou3/calc.js'))(K),4:G,5:(globalThis.CALC5||require('../shou5/calc.js'))(K),6:(globalThis.CALC6||require('../shou6/calc.js'))(K)},GROUPS={1:[['tashi','たし算'],['hiki','ひき算'],['kazu','数・時計']],5:[['shoA','小数のかけ算・わり算'],['bunA','倍数・約数・分数'],['kuraA','割合・速さ・図形']],6:[['bunB','分数のかけ算・わり算'],['hiB','比・文字・比例'],['zuB','円・体積・場合の数']],3:[['kake','九九・かけ算'],['wari','わり算'],['tasu','たし算・ひき算（大きい数・小数・分数）']],4:[['kuku','九九・かけ算・わり算'],['shosu','小数'],['bunsu','分数']]};
+// レベルごとの分野と、その名前。3つ目は1日の問題の数（なければ2）。小2は、九九のあとに出す分だけ。番号は分野の名前＋順番
+const K={I,pick,dec},ALL={1:(globalThis.CALC1||require('../shou1/calc.js'))(K),2:(globalThis.CALC2||require('../shou2/calc.js'))(K),3:(globalThis.CALC3||require('../shou3/calc.js'))(K),4:G,5:(globalThis.CALC5||require('../shou5/calc.js'))(K),6:(globalThis.CALC6||require('../shou6/calc.js'))(K)},GROUPS={2:[['kasa','かさ・長さ']],1:[['tashi','たし算'],['hiki','ひき算'],['kazu','数・時計']],5:[['shoA','小数のかけ算・わり算'],['bunA','倍数・約数・分数'],['kuraA','割合・速さ・図形']],6:[['bunB','分数のかけ算・わり算'],['hiB','比・文字・比例'],['zuB','円・体積・場合の数']],3:[['kake','九九・かけ算'],['wari','わり算'],['tasu','たし算・ひき算（大きい数・小数・分数）'],['omo','重さ・道のり',1]],4:[['kuku','九九・かけ算・わり算'],['shosu','小数'],['bunsu','分数']]};
 const TYPES={},LIST=[];for(const lv in ALL)for(const g in ALL[lv])ALL[lv][g].forEach(([name,make],i)=>{const id=g+i;TYPES[id]={id,g,lv:+lv,name,make};LIST.push(id)});
 const listOf=lv=>LIST.filter(i=>TYPES[i].lv===lv);
 const make=(id,r=Math.random)=>{const p=TYPES[id].make(r);return{...p,a:String(p.a),id}};
@@ -39,12 +39,12 @@ const learned=(s,id)=>!!s.skip[id]||(s.calc[id]?.ok||[]).length>=2;
 // 1日6問：3つの分野から2問ずつ。復習の種類が先、そのあと今の種類
 // 島のかざり：できた段の分と、計算2種類につき1つ。学年を変えても減らない
 const decor=s=>{const O=Core.ORDER,A=O.filter(a=>Core.danDone(s,a));return[...A,...O.filter(a=>!A.includes(a)).slice(0,(LIST.filter(i=>learned(s,i)).length>>1)+Math.floor([s.eng,s.soc].flatMap(o=>Object.values(o||{})).filter(f=>f.ok.length>1).length/15))]};
-function pickCalc(s,day,r=Math.random){const out=[];for(const [g] of GROUPS[s.sub.calc]){const ids=LIST.filter(i=>TYPES[i].g===g),l=[],use=i=>!s.skip[i]&&ids.includes(i),due=Core.dueList(s.calc,day,use);
-  l.push(...due.slice(0,2));const now=ids.find(i=>!learned(s,i)&&!(s.calc[i]?.due>day))||ids.find(i=>!learned(s,i));if(l.length<2&&now&&!l.includes(now))l.push(now);
-  const wk=Core.weakOne(s.calc,day,use)[0];if(l.length<2&&wk)l.push(wk);
+function pickCalc(s,day,r=Math.random){const out=[];for(const [g,,N=2] of GROUPS[s.sub.calc]){const ids=LIST.filter(i=>TYPES[i].g===g),l=[],use=i=>!s.skip[i]&&ids.includes(i),due=Core.dueList(s.calc,day,use);
+  l.push(...due.slice(0,N));const now=ids.find(i=>!learned(s,i)&&!(s.calc[i]?.due>day))||ids.find(i=>!learned(s,i));if(l.length<N&&now&&!l.includes(now))l.push(now);
+  const wk=Core.weakOne(s.calc,day,use)[0];if(l.length<N&&wk)l.push(wk);
   const old=ids.filter(i=>learned(s,i)&&!s.skip[i]);
   // 2問めは、おぼえた種類の復習（九九はずっと出す）。なければ同じ種類をもう1問
-  while(l.length<2)l.push((g==='kuku'||g==='kake')&&!l.includes(g+'0')&&!s.skip[g+'0']?g+'0':old.length?pick(r,old):now||pick(r,ids));
+  while(l.length<N)l.push((g==='kuku'||g==='kake')&&!l.includes(g+'0')&&!s.skip[g+'0']?g+'0':old.length?pick(r,old):now||pick(r,ids));
   const seen=[];for(const i of l){let p,n=0;do p=make(i,r);while(seen.includes(p.q)&&n++<20);seen.push(p.q);out.push(p)}}return out}
 // 「0.80」「.8」「08」なども同じ答えとして見る
 const same=(t,a)=>/^\d*\.?\d*$/.test(t)&&/\d/.test(t)&&Math.abs(Number(t)-Number(a))<1e-9;

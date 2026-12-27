@@ -84,8 +84,10 @@ function pickKanji(s,day,all,pool=all){const st=k=>s.kset[k],A=all.filter(k=>st(
 function answerKanji(s,k,{ok,hint},day){const f=s.kanji[k]||(s.kanji[k]={ok:[],due:null,gap:0,miss:0});mark(f,ok,hint,day)}
 const answerCalc=(s,id,{ok,hint},day)=>mark(s.calc[id]||(s.calc[id]={ok:[],due:null,gap:0,miss:0}),ok,hint,day);
 // ── おはなし：復習の日はそれを1問、なければ今の段階の続き ──
-function pickStory(s,day){const r=Object.entries(s.again).filter(([,f])=>f.due<=day).sort((x,y)=>(x[1].gap>0)-(y[1].gap>0)||(x[1].due<y[1].due?-1:1))[0];return r?r[0]:`${s.lv}-${(s.at[s.lv]|0)%G(s,'story').story}`}
-function answerStory(s,id,{miss,hint},day){const lv=+id[0];if(id===`${lv}-${(s.at[lv]|0)%G(s,'story').story}`)s.at[lv]=(s.at[lv]|0)+1;s.story++;s.log=[...s.log,[day,lv,hint,miss?1:0]].slice(-30);
+// 出す順：はじめからある問題2つに、あとで足した問題を1つ混ぜる
+const jun=s=>{const{story:N,moto=N}=G(s,'story'),B=Math.min(N,moto),o=[];let x=B;for(let i=0;i<B;i++){o.push(i);if(i%2&&x<N)o.push(x++)}while(x<N)o.push(x++);return o},ima=(s,lv)=>{const o=jun(s);return`${lv}-${o[(s.at[lv]|0)%o.length]}`};
+function pickStory(s,day){const r=Object.entries(s.again).filter(([,f])=>f.due<=day).sort((x,y)=>(x[1].gap>0)-(y[1].gap>0)||(x[1].due<y[1].due?-1:1))[0];return r?r[0]:ima(s,s.lv)}
+function answerStory(s,id,{miss,hint},day){const lv=+id[0];if(id===ima(s,lv))s.at[lv]=(s.at[lv]|0)+1;s.story++;s.log=[...s.log,[day,lv,hint,miss?1:0]].slice(-30);
  const f=s.again[id];// 答えまで見たとき（ヒント4）も、まだ合格にしない
  if(miss||hint>=4)s.again[id]={due:addDays(day,GAP[0]),gap:0};else if(f&&f.due<=day){f.gap++;if(f.gap<GAP.length)f.due=addDays(day,GAP[f.gap]);else delete s.again[id]}
  if(lv!==s.lv)return;s.up=!miss&&!hint?s.up+1:0;s.down=hint>=4?s.down+1:0;
@@ -94,7 +96,7 @@ function answerStory(s,id,{miss,hint},day){const lv=+id[0];if(id===`${lv}-${(s.a
 const PART=()=>({lv:1,up:0,down:0,at:{},again:{},log:[]});
 function setSub(s,k,g){const o=s.sub[k],t=s.today;if(o===g||!SUB.includes(k)||!GR[g]?.sub[k])return;
  if(k==='story'){const d=t.done.story||t.done.soc||t.done.sci;delete t.done.story;delete t.done.soc;delete t.done.sci;t.s=t.r=null;if(d)t.done[g===7?'soc':'story']=true;if(o)s.past[o]=Object.fromEntries(Object.keys(PART()).map(n=>[n,s[n]]));Object.assign(s,PART(),s.past[g]);delete s.past[g]}
- s.sub[k]=g;if(k==='kanji'){t.k=t.j=null;if(t.done.koku){delete t.done.koku;t.done.kanji=true}}
+ s.sub[k]=g;if(k==='kanji'){if(o>=1)s.kmae=o;t.k=t.j=null;if(t.done.koku){delete t.done.koku;t.done.kanji=true}}
  if(k==='calc'){t.q=t.c=t.e=t.m=null;const d=t.done.kuku||t.done.calc||t.done.eng||t.done.math;delete t.done.kuku;delete t.done.calc;delete t.done.eng;delete t.done.math;if(d)t.done[jobs(s)[0]]=true}}
 // はじめに学年を選んだとき：3つとも同じ所から始める
 const setGrade=(s,g)=>{if(!GR[g]?.sub.calc)return;SUB.forEach(k=>setSub(s,k,g));s.g=g};

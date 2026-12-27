@@ -35,6 +35,6 @@ function make(raw,url=URL_,send=(...a)=>root.fetch(...a)){
   // やめる：預かり所の分を消せたときだけ、やめたことにする
   async stop(id){const i=info(id);if(busy)await busy;try{const n=info(id);if(n?.k&&(await call({op:'del',k:n.k,d:n.d})).s!==200)return false}catch{return false}set(key(id),{off:1});return true},
   start:id=>set(key(id),null)}}
-const api={make,aikotoba,find,show};
+const api={url:URL_,make,aikotoba,find,show};
 if(typeof module!=='undefined')module.exports=api;else root.Net=api;
 })(typeof window!=='undefined'?window:globalThis);

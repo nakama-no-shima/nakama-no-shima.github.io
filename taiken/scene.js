@@ -71,6 +71,9 @@ const nutG=()=>{const m=new T.Group(),v=a=>a.map(p=>new T.Vector2(...p));mesh(m,
 const logG=()=>{const m=new T.Group();mesh(m,new T.CylinderGeometry(.15,.155,1.15,20),W.mats.Bark_NormalTree);[.578,-.578].forEach(y=>mesh(m,new T.CylinderGeometry(.135,.135,.012,20),std('#e2b880'),0,y,0));m.rotation.z=Math.PI/2;return m};
 // おはなしに出てくる物。形は1回だけ作って使い回す
 const made={},MAKE={
+ // 水：1つで1dL（または1L）。テープ：1つで1cm（または1m）。横にならべると つながって見える
+ mizu:g=>{mesh(g,new T.CylinderGeometry(.13,.105,.21,24),std('#3fa7ea',{roughness:.2}),0,.115,0);mesh(g,new T.CylinderGeometry(.15,.12,.32,24,1,true),new T.MeshStandardMaterial({color:'#eaf7ff',transparent:true,opacity:.42,side:T.DoubleSide,roughness:.1}),0,.165,0);const r=mesh(g,new T.TorusGeometry(.15,.011,8,28),std('#ffffff',{roughness:.2}),0,.325,0);r.rotation.x=Math.PI/2},
+ tape:g=>{mesh(g,new T.BoxGeometry(.49,.05,.2),std('#f0728f',{roughness:.6}),0,.05,0);mesh(g,new T.BoxGeometry(.02,.056,.2),std('#ffffff',{roughness:.6}),.235,.05,0)},
  nut:g=>g.add(nutG()),log:g=>{const l=logG(),w=new T.Group();w.add(l);w.rotation.y=Math.PI/2;w.position.y=.1;l.scale.set(.6,.24,.6);g.add(w)},
  berry:g=>{const v=[[0,0],[.07,.03],[.15,.15],[.18,.27],[.13,.35],[0,.37]].map(p=>new T.Vector2(...p));mesh(g,new T.LatheGeometry(v,24),std('#d8303a',{roughness:.3}));for(let i=0;i<5;i++){const l=mesh(g,new T.ConeGeometry(.05,.16,6),std('#4f9a3a'),Math.cos(i*1.257)*.08,.37,Math.sin(i*1.257)*.08);l.rotation.set(Math.sin(i*1.257)*1.35,0,-Math.cos(i*1.257)*1.35)}},
  fish:g=>{const b=mesh(g,new T.SphereGeometry(.17,20,14),std('#3f8fd0',{roughness:.3}),.03,.13,0);b.scale.set(1.25,.62,.8);const t=mesh(g,new T.ConeGeometry(.12,.17,4),std('#2b6fa8'),-.22,.13,0);t.rotation.z=-Math.PI/2;t.scale.z=1.1;t.scale.x=.5;for(const s of[-1,1])mesh(g,new T.SphereGeometry(.028,10,8),std('#1d1a1a',{roughness:.1}),.15,.19,s*.07)},
