@@ -11,12 +11,14 @@ const T=root.TAMESI=u=>{const $=i=>document.getElementById(i),st=document.create
  const nokori=()=>{const t=Core.roll(u.save,day());return Core.jobs(u.save).filter(j=>!t.done[j])},owari=s=>!Core.nextSlot(s)&&!Core.site(s).name;
  // 3つ終わるまで、画面を動かさずに終わらせる。工事が1つ進む
  const susumu=()=>{for(let r;!(r=Core.finishJob(u.save,nokori()[0],day())).built;);};
+ // 工事の3つの中から、おまかせで1つ
+ const erabu=()=>{const l=Core.erabi(u.save);return!!u.save.mura?.wait&&!!Core.koji(u.save,l[Math.floor(Math.random()*l.length)])};
  const kaeru=async mae=>{u.keep();u.apply();u.title();if(mae){u.lock=true;u.mode='build';await u.kita(mae)}u.home('')};
  const DO={
   tm1:['しごとを<br>1つ おわらせる',()=>u.finish(nokori()[0])],
   tm2:['工事を<br>1つ すすめる',()=>{const d=Core.roll(u.save,day()).done;for(let n=Core.jobs(u.save).filter(j=>d[j]).length;n<2;n++)Core.finishJob(u.save,nokori()[0],day());return u.finish(nokori()[0])}],
-  tm3:['工事を すぐ<br>5つ すすめる',()=>{const mae=Core.juu(u.save);for(let i=0;i<5&&!u.save.ie.wait;i++)susumu();return kaeru(mae)}],
-  tm4:['島を ぜんぶ<br>かんせい させる',()=>{const s=u.save;while(!owari(s)){if(s.ie.wait)Core.choose(s,Math.floor(Math.random()*3));else susumu()}return kaeru()}],
+  tm3:['工事を すぐ<br>5つ すすめる',()=>{const mae=Core.juu(u.save);for(let i=0;i<5&&!u.save.ie.wait;i++){susumu();erabu()}return kaeru(mae)}],
+  tm4:['島を ぜんぶ<br>かんせい させる',()=>{const s=u.save;while(!owari(s)){if(s.ie.wait)Core.choose(s,Math.floor(Math.random()*3));else if(!erabu())susumu()}return kaeru()}],
   tm5:['ほしを<br>50こ ふやす',()=>{u.save.mono.star+=50;u.keep();u.home('ほしを 50こ ふやしたよ')}],
   tm6:['つぎの日に<br>する',()=>{T.hi++;try{ls.setItem(HI,T.hi)}catch{}u.home(`${T.hi}日 すすめたよ。<br>まちがえた 問題が また 出るよ`)}],
   tm8:['つぎの だんかいを<br>ためす',async()=>{const s=u.save,l=Core.SUB.filter(k=>Dan.tugi(s,k)!=null).sort((a,b)=>s.sub[a]-s.sub[b]);if(l[0])await u.toiDan({k:l[0],g:Dan.tugi(s,l[0]),d:1});u.home('')}],

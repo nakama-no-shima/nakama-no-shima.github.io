@@ -62,7 +62,7 @@ const DECO=[0,(w,d)=>[-w+.42,d-.4,.4],(w,d)=>[w-.42,.35,-.75],(w,d)=>[w-1.85,-d+
 // ぶつかる大きさ [横の半分, たての半分]（向きをかえる前）
 const BOX={bed:()=>[.74,1.1],desk:()=>[.8,.42],shelf:()=>[.62,.26],table:i=>i===1?[.68,.62]:i===2?[.98,.75]:[.8,.8],deco:i=>[0,[.28,.28],[.3,.3],[.2,.2],0,0,[.32,.32],[.26,.22],[.58,.24]][i]};
 // すわる所・ねる所 [x, 高さ, z, 向き, しゅるい]（家具のまんなかから）。i＝いす, k＝こたつ, n＝ねる
-const SEAT={bed:i=>[[0,.6,0,0,'n',['#8fc3a0',pk,'#5167b8'][i]]],desk:i=>[[[-.12,.535,.5],[0,.5,.52],[-.1,.525,.56]][i].concat(PI,'i')],table:i=>i===1?[1,-1].map(s=>[s*.9,.47,.1,-s*PI/2,'i']):i===2?[1,-1].map(s=>[s*.39,.565,-.22,0,'i']):[1,-1].map(s=>[s*1.05,.125,.1,-s*PI/2,'k'])};
+const SEAT={yo:l=>l||[],bed:i=>[[0,.6,0,0,'n',['#8fc3a0',pk,'#5167b8'][i]]],desk:i=>[[[-.12,.535,.5],[0,.5,.52],[-.1,.525,.56]][i].concat(PI,'i')],table:i=>i===1?[1,-1].map(s=>[s*.9,.47,.1,-s*PI/2,'i']):i===2?[1,-1].map(s=>[s*.39,.565,-.22,0,'i']):[1,-1].map(s=>[s*1.05,.125,.1,-s*PI/2,'k'])};
 // 動かすときの大きさ [左, 右, 奥, 手前]（いすや ざぶとんも入れる）。壁に めりこまないように使う
 const FULL=(a,i)=>{if(a==='rug')return i===1?[-1.3,1.3,-1.3,1.3]:[-1.2,1.2,-1.2,1.2];if(a==='desk')return[-.8,.8,-.4,.88];if(a==='table'&&i===1)return[-1.13,1.13,-.64,.64];if(a==='table'&&i===3)return[-1.28,1.28,-.8,.8];const[p,q]=BOX[a](i);return[-p,p,-q,q]};
 const ext=([a,b,c,d],r)=>{const X=[],Z=[],C=Math.cos(r),N=Math.sin(r);for(const x of[a,b])for(const z of[c,d]){X.push(x*C+z*N);Z.push(z*C-x*N)}return[Math.min(...X),Math.max(...X),Math.min(...Z),Math.max(...Z)]};
@@ -70,7 +70,7 @@ const cl=(v,a,b)=>a>b?(a+b)/2:Math.min(b,Math.max(a,v));
 // 2かいだての階段：奥のかべの SX の所。1階は KY の高さまで上がって かべの中へ、2階は床から下りる
 const SX=-.15,KY=.75,KZ=1.05;
 function make(S){const R=new T.Scene();R.environment=S.environment;R.background=new T.Color('#cfe0f6');
- const sun=new T.DirectionalLight('#fff0d8',1.75);sun.position.set(-3.2,7,5.5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:18});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=4;R.add(sun,new T.HemisphereLight('#fff6ea','#c9a37c',.42));
+ const sun=new T.DirectionalLight('#fff0d8',1.75);sun.position.set(-3.2,7,5.5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:18});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=4;const hemi=new T.HemisphereLight('#fff6ea','#c9a37c',.42);R.add(sun,hemi);
  const lamp=new T.PointLight('#ffc070',0,5,1.6);R.add(lamp);
  const box=new T.Group(),all=new T.Group();R.add(box,all);let temae=null,maeOn=false,W=2.6,D=2.3,fl=0,two=false,kai=null,solid=[],key='',things={},cur={pos:{}},sel='',gap=null,moved=false;
  // いま置く場所 [x, z, 向き, 高さ]。動かしてあれば、部屋の大きさに合わせて内側へ寄せる
@@ -108,7 +108,14 @@ function make(S){const R=new T.Scene();R.environment=S.environment;R.background=
   if(!fl){nk(rb(1.14,2.12,.07,.03),t,0,1.05,D-.04);nk(rb(.94,1.98,.1,.03),m(wd),0,1,D-.05);for(const y of[.55,1.42])nk(rb(.62,.62,.03,.02),m(y>1?'#cfeaff':wl),0,y,D-.1);nk(sp(.045,16),m(gd),.36,.98,D-.13)}
   if(fl)return;
   const mt=put(box,rb(1.05,.03,.5,.012),m('#e58f7a',{roughness:1}),0,.016,D-.27);mt.castShadow=false;put(box,ex(heart(.18),.006,.004),m('#fff3e4'),0,.034,D-.26,[-PI/2,0,0]).castShadow=false}
- function set(on,size,fresh,t,f=0){const[w,d]=DIM[size]||DIM[3],k=[size+(f?'u':''),on.wall,on.floor].join();cur=on;if(k!==key){const re=!key||+key.split(',')[0]!==size+(f?'u':'');two=size===2;fl=f;W=w;D=d;key=k;shell(on);if(re){for(const q in things){drop(things[q]);all.remove(things[q])}things={}}}
+ // ── よその家（きのこの家・住人の家）── 中身は uchi.js。自分の部屋の 家具・かべを片づけて、そこに組み立てる
+ let yo=null;const akari=()=>{sun.intensity=yo?yo.hikari[0]:1.75;hemi.intensity=yo?yo.hikari[1]:.42;R.background.set(yo?yo.bg:'#cfe0f6');R.environment=yo?.kurai?null:S.environment};
+ const kesu=()=>{for(const q in things){drop(things[q]);all.remove(things[q])}things={};drop(box);box.clear();solid=[];key='';kai=null;sel='';plate.visible=false};
+ const yoso=k=>{kesu();yo=Uchi.KIND[k];two=false;fl=0;W=yo.W;D=yo.D;cur={pos:{}};lamp.intensity=0;temae=new T.Group();temae.visible=maeOn;box.add(temae);akari();
+  yo.make({box,temae,W,D,oku(g,x,z,r=0,b,L,ato,o={}){g.position.set(x,0,z);g.rotation.y=r;Object.assign(g.userData,{a:'yo',i:L,on:true,t:null,tick:o.tick});all.add(g);if(!o.tick&&!o.sw)World.bake(g);things['y'+all.children.length]=g;const C=Math.cos(r),N=Math.sin(r),ume=(u,v,p,q)=>{const e=ext([-p,p,-q,q],r);solid.push([x+u*C+v*N,z+v*C-u*N,e[1],e[3]])};if(b)ume(0,0,...b);for(const q of ato||[])ume(...q);
+   if(o.sw){const t=o.tomo;g.userData.sw=v=>{o.sw(v);if(t){lamp.color.set(t[3]);lamp.position.set(...t);lamp.intensity=v?.9:0}};g.userData.sw(true)}}});
+  if(yo.juu)solid.push([yo.juu[0],yo.juu[1],.2,.2]);return yo};
+ function set(on,size,fresh,t,f=0){if(yo){kesu();yo=null;lamp.color.set('#ffc070');akari()}const[w,d]=DIM[size]||DIM[3],k=[size+(f?'u':''),on.wall,on.floor].join();cur=on;if(k!==key){const re=!key||+key.split(',')[0]!==size+(f?'u':'');two=size===2;fl=f;W=w;D=d;key=k;shell(on);if(re){for(const q in things){drop(things[q]);all.remove(things[q])}things={}}}
   const want={};for(const q of['rug','bed','desk','shelf','table'])if((q==='bed'||q==='desk')?on[q]<3:on[q])want[q+on[q]]=[q,on[q]];for(const i of on.deco)want['deco'+i]=['deco',i];
   for(const q in things)if(!want[q]){drop(things[q]);all.remove(things[q]);delete things[q]}
   for(const q in want)if(!things[q]){const[a,i]=want[q],g=item(a,i,{w:W-.05});g.userData.a=a;g.userData.i=i;g.userData.t=fresh?t:null;g.userData.on=true;all.add(g);things[q]=g;g.userData.sw?.(true)}
@@ -131,8 +138,8 @@ function make(S){const R=new T.Scene();R.environment=S.environment;R.background=
   let x=g.position.x,z=g.position.z;for(let n=0;n<80;n++){const dx=cl(to[0]-x,-.05,.05),dz=cl(to[1]-z,-.05,.05),q=[[dx,dz],[dx,0],[0,dz]].find(([u,v])=>Math.abs(u)+Math.abs(v)>.004&&free(a,i,[x+u,z+v,r]));if(!q)break;x+=q[0];z+=q[1]}
   if(Math.hypot(x-g.position.x,z-g.position.z)>.01)keepAt(g,x,z,turnOf(g))};
  const spin=()=>{const g=things[sel];if(!g||pic(sel))return false;const{a,i}=g.userData,t=turnOf(g),n=t<0?Math.round(g.rotation.y/(PI/4)):t;for(let k=1;k<8;k++){const r=((n+k)%8+8)%8,s=fit(a,i,g.position.x,g.position.z,r*PI/4);if(free(a,i,s)){keepAt(g,s[0],s[1],r);return true}}return false};
- const lit=()=>{const l=things.deco3;if(l)lamp.position.set(l.position.x,1.5,l.position.z+.25);lamp.intensity=l&&l.userData.glow?1.1:0};
- const hit=(x,z,r=.24)=>Math.abs(x)>W-.3||z<-D+.3||z>D-.2||solid.some(([a,b,p,q])=>Math.abs(x-a)<p+r&&Math.abs(z-b)<q+r);
+ const lit=()=>{if(yo)return;const l=things.deco3;if(l)lamp.position.set(l.position.x,1.5,l.position.z+.25);lamp.intensity=l&&l.userData.glow?1.1:0};
+ const hit=(x,z,r=.24)=>Math.abs(x)>W-.3||z<-D+.3||z>D-.2||yo?.maru&&Math.hypot(x,z)>D-.3||solid.some(([a,b,p,q])=>Math.abs(x-a)<p+r&&Math.abs(z-b)<q+r);
  // さわった家具：明かりやテレビは つけたり消したり
  const touch=ray=>{const h=ray.intersectObjects(all.children,true)[0];if(!h)return null;let g=h.object;while(g.parent!==all)g=g.parent;const u=g.userData;if(!u.sw)return null;u.on=!u.on;u.sw(u.on);lit();return u.on};
  const tick=(t,calm)=>{for(const q in things){const u=things[q].userData;if(u.t!=null){const k=Math.min(1,(t-u.t)/.6);things[q].scale.setScalar(calm?1:Math.max(.01,1+2.4*(k-1)**3+1.4*(k-1)**2));if(k===1)u.t=null}if(!calm)u.tick?.(t);if(q===sel&&u.t==null)things[q].scale.setScalar(calm?1:1+.025*Math.sin(t*6))}};
@@ -145,5 +152,5 @@ function make(S){const R=new T.Scene();R.environment=S.environment;R.background=
  const seat=ray=>{const h=ray.intersectObjects(all.children,true)[0];let g=h?.object;while(g&&g.parent!==all)g=g.parent;const L=g&&seki(g);return L&&L.length?L.sort((a,b)=>Math.hypot(a.x-h.point.x,a.z-h.point.z)-Math.hypot(b.x-h.point.x,b.z-h.point.z))[0]:null};
  // 1つの家具の、すわる所・ねる所
  const seki=g=>{const r=g.rotation.y,C=Math.cos(r),N=Math.sin(r);return(SEAT[g.userData.a]?.(g.userData.i)||[]).map(([x,y,z,a,k,c])=>({c,x:g.position.x+x*C+z*N,y,z:g.position.z+z*C-x*N,r:r+a,k}))};
- return{sekis:()=>all.children.filter(g=>g.visible).flatMap(seki),mae:on=>{maeOn=on;if(temae)temae.visible=on},kai:()=>!!kai,route,seat,stairs:ray=>!!kai&&ray.intersectObjects(kai.children,true).length>0,foot:()=>[SX,-D+(fl?.45:KZ+.32)],top:()=>[SX,fl?-.5:KY,-D-(fl?.45:.05)],choose:q=>{const g=things[sel];if(g)g.scale.setScalar(1);return choose(q)},grab,drag,spin,moved:()=>moved,pos:()=>cur.pos,canSpin:()=>!!sel&&!pic(sel),scene:R,set,hit,touch,tick,dim:()=>[W,D]}}
+ return{yoso,sekis:()=>all.children.filter(g=>g.visible).flatMap(seki),mae:on=>{maeOn=on;if(temae)temae.visible=on},kai:()=>!!kai,route,seat,stairs:ray=>!!kai&&ray.intersectObjects(kai.children,true).length>0,foot:()=>[SX,-D+(fl?.45:KZ+.32)],top:()=>[SX,fl?-.5:KY,-D-(fl?.45:.05)],choose:q=>{const g=things[sel];if(g)g.scale.setScalar(1);return choose(q)},grab,drag,spin,moved:()=>moved,pos:()=>cur.pos,canSpin:()=>!!sel&&!pic(sel),scene:R,set,hit,touch,tick,dim:()=>[W,D]}}
 return{make,item,swatch}})();
