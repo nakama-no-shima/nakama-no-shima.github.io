@@ -143,8 +143,11 @@ const hiraku=m=>{if(m.sima<4&&aki(m)<0)return++m.sima;return 0};
 // 記録を読む。v:2 より前の島は、つぎのように引きつぐ：
 //  はじめに勝手に建っていた きのこの家（l の1番目）は なくす。選んで建てた家は のこす（自分の島から順に。入りきらない分は つぎの島から先へ）
 //  つぎの島に できていた きのこの家（工事22・23回目）は、つぎの島の 入れる家にする。家具も そろえておく。はしを作り始めていたら、はしは できあがり
+// 住人への プレゼント [名前, ほし]。okuri.js と同じ順
+const OKURI={H:[['ぼうえんきょう',2],['ロケット',3],['たいようの かざり',1]],O:[['うきわと ボール',1],['しんじゅの 貝',3],['ふねの かじ',2]],He:[['ふうせんの 犬',2],['ききゅうの オルゴール',3],['たこ',1]],C:[['木の 汽車',1],['木馬',3],['はと時計',2]],Au:[['金の トロフィー',2],['金の 鳥かご',3],['王さまの 絵',1]],Na:[['3だんの ケーキ',3],['パンの かご',1],['フライパンの 時計',2]],Ag:[['小さな ふん水',3],['うさぎの うえ木',2],['ちょうの かざり',1]],Fe:[['ロボットの 犬',3],['赤い 車',2],['しんごうき',1]],K:[['にわとりと ひよこ',3],['スイカ',1],['みつばちの 時計',2]],Ne:[['ギター',2],['ゲームき',3],['流れ星の 明かり',1]],Si:[['ふくろうの おきもの',2],['すな時計',1],['水しょうの 時計',3]]};
+const uri=x=>kie(x)?KAGU:OKURI[x]||[];
 function fixMura(o,s){const m=newMura(),mae=o?.v!==2,L=Array.isArray(o?.l)?o.l:[],n=s.ie.isl;m.wait=o?.wait===true;
- if(!mae){L.slice(0,MURA).forEach((x,i)=>{if((kie(x)||JUU.includes(x))&&!m.l.includes(x))m.l[i]=x});m.sima=num(o.sima,1,4);for(const x of m.l)if(kie(x))m.kg[x]=[...new Set(Array.isArray(o.kg?.[x])?o.kg[x]:[])].filter(i=>KAGU[i])}
+ if(!mae){L.slice(0,MURA).forEach((x,i)=>{if((kie(x)||JUU.includes(x))&&!m.l.includes(x))m.l[i]=x});m.sima=num(o.sima,1,4);for(const x of m.l)if(x){const g=[...new Set(Array.isArray(o.kg?.[x])?o.kg[x]:[])].filter(i=>uri(x)[i]);if(kie(x)||g.length)m.kg[x]=g}}
  else{let k=0;const kk=()=>{const x='k'+k++;m.kg[x]=KAGU.map((_,i)=>i);return x},K=Math.min(6,MURA-new Set(L.filter(x=>JUU.includes(x))).size),D=Math.min(K,n>22?3:n>21?1:0);for(let i=0;i<D;i++)m.l[3+i]=kk();if(n>5)m.sima=2;
   for(const x of L[0]==='k'?L.slice(1):L){const i=m.l.indexOf('');if(i>=0&&(x==='k'?k<K:JUU.includes(x)&&!m.l.includes(x)))m.l[i]=x==='k'?kk():x}}
  m.l.forEach((x,i)=>{if(x)m.sima=Math.max(m.sima,simaOf(i))});while(hiraku(m));
@@ -160,7 +163,7 @@ function koji(s,q,rnd=Math.random){const m=s.mura;if(!m?.wait||!erabi(s).include
 // ── ほしで買う きのこの家 ── 1けん目は5こ、あとは10こ。同じ しゅるいは1つまで。中の家具は、家ごとに買う
 const kieNe=s=>s.mura.l.some(kie)?10:5;
 function kieKau(s,t){const m=s.mura,x='k'+t,c=m&&kieNe(s);if(!m||!s.ie.n||!KIE[t]||m.l.includes(x)||nokoru(s).k<1||s.mono.star<c)return null;const i=aki(m);s.mono.star-=c;m.l[i]=x;m.kg[x]=[];return{who:x,i,hiraku:hiraku(m)}}
-function kaguKau(s,x,i){const g=s.mura?.kg[x],c=KAGU[i]?.[1];if(!g||!c||g.includes(i)||s.mono.star<c)return false;s.mono.star-=c;g.push(i);return true}
+function kaguKau(s,x,i){const m=s.mura;if(!x||!m?.l.includes(x))return false;const g=m.kg[x]||[],c=uri(x)[i]?.[1];if(!c||g.includes(i)||s.mono.star<c)return false;s.mono.star-=c;m.kg[x]=[...g,i];return true}
 // ── 住人 ── 水素と酸素は はじめから。あとの子は、住人の家を建てると 住みつく（mura.iru）。juuIe＝前の版の決まり（自分の家の形から）。体験版と、前の版の記録に使う
 // きのこの仲間の数：はじめは2人。工事が1つ進むたびに1人ふえて、12人まで（友達の島は 家と工事の数から）
 // 2026-12-25 までに遊んでいた島は、はじめから12人いた。その子たちは へらさない
@@ -180,6 +183,6 @@ const T={1:'いんいちが いち,いんにが に,いんさんが さん,い�
 8:'はちいちが はち,はちに じゅうろく,はちさん にじゅうし,はちし さんじゅうに,はちご しじゅう,はちろく しじゅうはち,はちしち ごじゅうろく,はっぱ ろくじゅうし,はっく しちじゅうに',
 9:'くいちが く,くに じゅうはち,くさん にじゅうしち,くし さんじゅうろく,くご しじゅうご,くろく ごじゅうし,くしち ろくじゅうさん,くは しちじゅうに,くく はちじゅういち'};
 const READ={};for(const a in T){READ[a]={};T[a].split(',').forEach((t,i)=>READ[a][i+1]=t)}
-const api={basho,erabi,nokoru,koji,ie,naosu,kie,simaOf,SAKAI,KIE,KAGU,kieNe,kieKau,kaguKau,MURA,ISL,GR,tumi,nakama,juu,TONARI,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
+const api={OKURI,uri,basho,erabi,nokoru,koji,ie,naosu,kie,simaOf,SAKAI,KIE,KAGU,kieNe,kieKau,kaguKau,MURA,ISL,GR,tumi,nakama,juu,TONARI,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
 if(typeof module!=='undefined')module.exports=api;else root.Core=api;
 })(typeof window!=='undefined'?window:globalThis);

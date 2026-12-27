@@ -285,4 +285,4 @@ Ne:{W:2.6,D:2.3,hikari:[.5,.36],juu:[-.95,-.3,.35],bg:'#1d1838',
   {const g=new T.Group(),b=new T.Group();b.position.set(0,2.35,0);g.add(b);put(g,cy(.01,.01,.4,6),kr2,0,2.7,0);put(b,new T.IcosahedronGeometry(.2,2),m('#e8e0ff',{metalness:.75,roughness:.15,flatShading:true,emissive:'#8f7ae0',emissiveIntensity:.35}));naku(put(g,rb(5,.03,.03,.012),N('#b06aff'),0,2.78,-1.35));const L=[];for(let i=0;i<9;i++)L.push(naku(put(g,new T.CircleGeometry(.07,14),new T.MeshBasicMaterial({color:['#ff9ac0','#9ae8ff','#ffe89a'][i%3],transparent:true,opacity:.55,depthWrite:false}),0,.02,0,[-PI/2,0,0])));oku(g,0,-.9,0,0,0,0,{tick:q=>{b.rotation.y=q*.6;L.forEach((o,i)=>{const a=q*.35+i*.7,r=.7+(i%3)*.5;o.position.set(Math.sin(a)*r,.022,.6+Math.cos(a)*r*.8)})}})}
  }}};
 KIY.forEach((y,n)=>KIND['k'+n]=kbe(n,y));
-return{KIND,KAG,HH}})();
+return{KIND,KAG,HH,tool:{put,m,cy,sp,la,rb,G,naku,GLOW,PI,HO}}})();

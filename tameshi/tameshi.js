@@ -14,7 +14,7 @@ const T=root.TAMESI=u=>{const $=i=>document.getElementById(i),st=document.create
  // 工事の3つの中から、おまかせで1つ
  const erabu=()=>{const s=u.save,l=Core.erabi(s);if(s.mura.wait)Core.koji(s,l[Math.floor(Math.random()*l.length)]);if(s.ie.wait)Core.choose(s,Math.floor(Math.random()*3))};
  // きのこの家3けんと 家具を ぜんぶ そろえる。ほしは へらさない
- const kinoko=()=>{const s=u.save,h=s.mono.star;for(let t=0;t<6;t++){s.mono.star=999;Core.kieKau(s,(t*4+1)%7%6)}for(const k in s.mura.kg)Core.KAGU.forEach((_,i)=>{s.mono.star=999;Core.kaguKau(s,k,i)});s.mono.star=h};
+ const kinoko=()=>{const s=u.save,h=s.mono.star;for(let t=0;t<6;t++){s.mono.star=999;Core.kieKau(s,(t*4+1)%7%6)}for(const k in s.mura.kg)if(Core.kie(k))Core.KAGU.forEach((_,i)=>{s.mono.star=999;Core.kaguKau(s,k,i)});s.mono.star=h};
  const kaeru=async mae=>{u.keep();u.apply();u.title();if(mae){u.lock=true;u.mode='build';await u.kita(mae)}u.home('')};
  const DO={
   tm1:['しごとを<br>1つ おわらせる',()=>u.finish(nokori()[0])],

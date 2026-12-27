@@ -135,20 +135,31 @@ function kinokoya(){let c=-1;mode='hosi';lock=true;title();$('panel').className=
  say(n?`あと ${n}けん たてられるよ。<br>中の 家具は すこしずつ そろえよう`:'家の 中で 家具を そろえよう');$('owari').onclick=()=>{mode='home';koukan()};
  Core.KIE.forEach((x,i)=>{if(!$('p'+i).disabled)$('p'+i).onclick=()=>{c=i;mark(i);say(x);$('kime').disabled=few>0||!n}});
  $('kime').onclick=async()=>{const r=c>=0&&Core.kieKau(save,c);if(!r)return;keep();title();mode='build';$('main').innerHTML='<h2>きのこの 家を つくろう！</h2>';say('なかまが 木を はこぶよ');Scene.home();await Scene.carry(()=>{Scene.setMura(Core.ie(save),r.i);say(`「${Core.KIE[c]}」が できた！`)},0,r.i);await hirakeru(r.hiraku);home('きのこの 家を おすと 中に 入れるよ。<br>中で 家具を かえるよ')}}
-// きのこの家の中で、家具を買う。おすと ためしに置いて、買うと そのまま残る
-function kinoKagu(k){const g=save.mura.kg[k];let c=-1;const yame=()=>{if(c>=0)Scene.uchiKagu(c,false);c=-1};
- const draw=()=>{const a=document.querySelector('.sc')?.scrollLeft||0,p=c<0?0:Core.KAGU[c][1],few=p-save.mono.star;
-  $('main').innerHTML=`<div class="top">${mo('家を 見る')}<h2>家具</h2>${hosi()}</div>${yaji(Core.KAGU.map(([x,n],i)=>`<button id="p${i}" aria-pressed="${c===i}"><img alt="" src="${Scene.ieFoto('g'+i+':'+k[1])}">${x}${g.includes(i)?'<small>あるよ</small>':`<small class="ne">★ ${n}</small>`}</button>`).join(''))}<button id="kime" ${c<0||few>0?'disabled':''}>${g.length===Core.KAGU.length?'ぜんぶ そろったよ！':c<0?'ほしい 家具を おしてね':few>0?`あと ★${few}こで かえるよ`:`★${p}こで かう`}</button>`;
-  const sc=document.querySelector('.sc');sc.scrollLeft=a;yajiT(sc);
+// 家の中で買う。きのこの家＝家具、住人の家＝プレゼント。おすと ためしに置いて、買うと そのまま残る
+const OREI={H:['わぁ、星が 見える！ よるが たのしみだよ。','かっこいい！ ロケットの ねんりょうにも、ぼくが つかわれるんだよ。','たいようだ！ ぼくの なかまが いっぱい いる 所だよ。'],
+ O:['ありがとう！ これで 海で あそぼうね。','きれいな しんじゅ…。たからものに するね。','せんちょうさんに なった 気分！ ありがとう。'],
+ He:['わ〜い、犬さんだ〜。なかよく するね〜','ふわふわ うごいてる〜。ずっと 見ていられる〜','たこだ〜。風の 日に いっしょに あげよ〜'],
+ C:['シュッポッポ！ 木の おもちゃ、大すきなんだ。','のって あそべるよ！ きみも のってみて！','はとが 出てくる 時計だ！ しくみが 気になるなあ。'],
+ Au:['まあ、ピカピカ！ わたしに ぴったりね。','かわいい 小鳥さん。だいじに するわね。','すてきな 絵！ かべに かざると りっぱだわ。'],
+ Na:['うわぁ、3だんの ケーキ！ みんなで 食べよう！','やきたての いい におい！ ありがとう！','フライパンの 時計だ！ 料理の 時間が わかるね。'],
+ Ag:['水の 音って、おちつくわね。ありがとう。','うさぎの 形の 木なのね。だいじに そだてるわ。','ちょうが お花に あそびに きたみたい。'],
+ Fe:['ワンワン！ おれと おなじ ロボットだ！ うれしいぜ。','かっこいい 車だ！ ピカピカに みがくぞ。','赤は 止まれ、青は すすめ、だな！'],
+ K:['ひよこちゃん、かわいい！ 毎日 お世話するね。','スイカ！ わたしも 中に 入ってるんだよ。','はちさんの 時計だ！ お花畑の なかまだね。'],
+ Ne:['おぉ…ギター。夜に なったら ひくよ…','ゲームき…！ 目が さめた…','流れ星…。ねがいごと、しなくちゃ…'],
+ Si:['ほっほっ、本の 上に ふくろうとは、よく 見て おるのう。','すなも ガラスも、わしの なかまなんじゃよ。','水しょうの 力で うごく 時計も あるんじゃよ。']};
+function uchiKau(k){const q=Core.kie(k),L=Core.uri(k),kg=()=>save.mura.kg[k]||[];let c=-1;const yame=()=>{if(c>=0)Scene.uchiKagu(c,false);c=-1};
+ const draw=()=>{const a=document.querySelector('.sc')?.scrollLeft||0,g=kg(),p=c<0?0:L[c][1],few=p-save.mono.star,b=L.map(([x],i)=>`<button id="p${i}" aria-pressed="${c===i}"><img alt="" src="${Scene.ieFoto(q?'g'+i+':'+k[1]:'o'+k+i)}">${x}${g.includes(i)?`<small>${q?'あるよ':'あげたよ'}</small>`:`<small class="ne">★ ${L[i][1]}</small>`}</button>`).join('');
+  $('main').innerHTML=`<div class="top">${mo('家を 見る')}<h2>${q?'家具':'プレゼント'}</h2>${hosi()}</div>${q?yaji(b):`<div class="pic mi">${b}</div>`}<button id="kime" ${c<0||few>0?'disabled':''}>${g.length===L.length?q?'ぜんぶ そろったよ！':'ぜんぶ あげたよ！':c<0?q?'ほしい 家具を おしてね':'あげたい ものを おしてね':few>0?`あと ★${few}こで ${q?'かえる':'あげられる'}よ`:`★${p}こで ${q?'かう':'あげる'}`}</button>`;
+  const sc=document.querySelector('.sc');if(sc){sc.scrollLeft=a;yajiT(sc)}
   $('owari').onclick=()=>{yame();uchiMain(k)};
-  Core.KAGU.forEach(([x],i)=>$('p'+i).onclick=()=>{const m=c;yame();if(g.includes(i)){say(`「${x}」は もう あるよ`)}else if(m!==i){c=i;Scene.uchiKagu(i,true);say('ためしに おいてみたよ')}draw()});
-  $('kime').onclick=()=>{if(c<0||!Core.kaguKau(save,k,c))return;keep();const n=Core.KAGU[c][0],mae=c;c=-1;Scene.uchiPal(g.length);Scene.cheer(1.2);draw();say(g.length===Core.KAGU.length?'家具が ぜんぶ そろったよ！':[1,4,8].includes(g.length)?`「${n}」を かったよ！<br>きのこが あそびに きたよ`:mae===4||mae===7?`「${n}」を かったよ！<br>おすと 火や 明かりが きえるよ`:`「${n}」を かったよ！`)}};
- draw();say('おすと ためしに おけるよ')}
+  L.forEach(([x],i)=>$('p'+i).onclick=()=>{const m=c;yame();if(g.includes(i))say(q?`「${x}」は もう あるよ`:`「${x}」は もう あげたよ`);else if(m!==i){c=i;Scene.uchiKagu(i,true);say('ためしに おいてみたよ')}draw()});
+  $('kime').onclick=()=>{if(c<0||!Core.kaguKau(save,k,c))return;keep();const n=L[c][0],i=c,g=kg();c=-1;if(q)Scene.uchiPal(g.length);else Scene.uchiYorokobu();Scene.cheer(1.2);draw();say(!q?iu(k,OREI[k][i]):g.length===L.length?'家具が ぜんぶ そろったよ！':[1,4,8].includes(g.length)?`「${n}」を かったよ！<br>きのこが あそびに きたよ`:i===4||i===7?`「${n}」を かったよ！<br>おすと 火や 明かりが きえるよ`:`「${n}」を かったよ！`)}};
+ draw();say(q?'おすと ためしに おけるよ':'ほしで プレゼントを あげられるよ。<br>おすと ためしに おけるよ')}
 // ── きのこの家・住人の家を たずねる ──
 const KON={H:'いらっしゃい！ 雲の ベッド、ふわふわだよ。',Na:'いらっしゃい！ ちょうど スープが できた ところだよ！',Si:'ほっほっ。よく 来たのう。すきな 本を 見て いきなさい。',
  O:'いらっしゃい。水そうの 魚を 見て いってね。',He:'いらっしゃ〜い。ふうせんの ベッド、ぷかぷかだよ〜',C:'いらっしゃい！ ここで なんでも 作るんだ。',Au:'ようこそ、わたしの おしろへ。宝ばこ、のぞいてみる？',Ag:'いらっしゃいませ。すきな お花を 見て いってね。',Fe:'いらっしゃい！ こわれた ロボットを なおしてるんだ。',K:'いらっしゃい！ とれたての バナナ、たべてって！',Ne:'ふわぁ…いらっしゃい。ここは いつも 夜なんだ…'},KNK=['ぴょん！','いらっしゃい！','あたたかい スープ のむ？','この 家 だいすき！','きょうも べんきょう えらいね'];let knk=0;
 Scene.hook.houmon=(i,k)=>{const v=mode==='visit';if(!v&&!['home','tanken'].includes(mode)||!k||k==='_')return;if(mode==='tanken'){document.body.classList.remove('tan');tan=true}if(!v)mode='houmon';lock=true;title();$('panel').className='';Scene.goUchi(i,k,(v?saki:save).mura?.kg[k]);uchiMain(k,true)};
-const uchiMain=(k,hajime)=>{const v=mode==='visit',q=Core.kie(k),kg=(v?saki:save).mura.kg[k]||[];$('main').innerHTML=`<h2>${q?Core.KIE[k[1]]:juuNa(k)+'の 家'}</h2><div class="row${q&&!v?' two':''}">${mo('外へ 出る','h_out')}${q&&!v?'<button id="h_kagu">家具を かう</button>':''}</div>`;if(hajime)say(q?kg.length?'きのこの なかまの 家だよ。いらっしゃい！':v?'まだ 家具が ないみたい':'まだ からっぽだよ。<br>「家具を かう」で そろえよう':iu(k,KON[k]||'いらっしゃい！'));else say('');$('h_out').onclick=v?()=>tomoSoto():deru;if($('h_kagu'))$('h_kagu').onclick=()=>kinoKagu(k)};
+const uchiMain=(k,hajime)=>{const v=mode==='visit',q=Core.kie(k),kg=(v?saki:save).mura.kg[k]||[];$('main').innerHTML=`<h2>${q?Core.KIE[k[1]]:juuNa(k)+'の 家'}</h2><div class="row${v?'':' two'}">${mo('外へ 出る','h_out')}${v?'':`<button id="h_kagu">${q?'家具を かう':'プレゼント'}</button>`}</div>`;if(hajime)say(q?kg.length?'きのこの なかまの 家だよ。いらっしゃい！':v?'まだ 家具が ないみたい':'まだ からっぽだよ。<br>「家具を かう」で そろえよう':iu(k,KON[k]||'いらっしゃい！'));else say('');$('h_out').onclick=v?()=>tomoSoto():deru;if($('h_kagu'))$('h_kagu').onclick=()=>uchiKau(k)};
 Scene.hook.kinoko=()=>say(KNK[knk++%KNK.length]);
 // もようがえ：持っているものに変える
 const ROOF=['赤','青','むらさき','みどり'],DOT=['#b5472f','#2f6f94','#6d4a92','#3e7a4e'],
