@@ -7,18 +7,19 @@ const time={value:0},V=(x,y,z)=>new T.Vector3(x,y,z);
 const edge0=a=>8.4+.45*Math.sin(3*a+.6)+.3*Math.sin(5*a+2)+.15*Math.sin(9*a),hiroi=a=>{const t=Math.max(0,Math.min(1,Math.cos(a-.7)+.25));return 6.5*t*t*(3-2*t)},edge=a=>edge0(a)+hiroi(a);
 const HIRO=[8.7,5];
 const h=(x,z)=>{const r=Math.hypot(x,z),k=r-edge(Math.atan2(z,x));const base=.05*Math.sin(x*1.3)*Math.sin(z*1.1)*Math.min(1,Math.max(0,(r-3.5)/2));return k<-1.3?base:base-Math.pow((k+1.3)/2.3,1.5)*.62};
-// つぎの島（まんなか ISLE、半径5）。その島のまんなかから見た高さ
-const ISLE=[-17.6,.85],hi=(x,z)=>{const k=Math.hypot(x,z)-5;return k<-1.3?.04*Math.sin(x*1.4)*Math.sin(z*1.2):-Math.pow((k+1.3)/2.3,1.5)*.62};
+// 島 [まんなか x, z, 半径]：自分の島、つぎの島（はし）、お花の島・森の島（船）。hi＝その島のまんなかから見た高さ。US＝海に知らせる島（まだ行けない島は 遠くにしておく）
+const SIMA=[[0,0,0],[-19.6,.85,7],[-24,30,7],[14,40,7]],ISLE=SIMA[1],US={value:[new T.Vector3(...ISLE),new T.Vector3(999,999,0),new T.Vector3(999,999,0)]},hi=(x,z)=>{const k=Math.hypot(x,z)-7;return k<-1.3?.04*Math.sin(x*1.4)*Math.sin(z*1.2):-Math.pow((k+1.3)/2.3,1.5)*.62};
 const NOISE=`float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.;a*=.5;}return s;}
 `;
 // 海の色と 波の線。海の面と、水の中の生き物（umi.js）の両方で使う
 const UMI=NOISE+`
+  uniform vec3 uS[3];
   float edge(float a){float t=clamp(cos(a-.7)+.25,0.,1.);return 6.5*t*t*(3.-2.*t)+8.4+.45*sin(3.*a+.6)+.3*sin(5.*a+2.)+.15*sin(9.*a);}
   float vor(vec2 p){vec2 i=floor(p);float d=1.,e=1.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 g=i+vec2(x,y);vec2 o=g+.5+.42*sin(uT*.8+6.28*vec2(hs(g),hs(g+9.)));float l=length(p-o);if(l<d){e=d;d=l;}else e=min(e,l);}return e-d;}
   vec3 umiSoko(float k,float n){vec3 c=mix(vec3(.36,.83,.80),vec3(.07,.50,.68),smoothstep(.2,6.,k+n));c=mix(c,vec3(.05,.36,.58),smoothstep(6.,30.,k));return c;}
-  vec3 umiIro(vec2 q,out float k,out float n){k=min(length(q)-edge(atan(q.y,q.x)),length(q-vec2(-17.6,.85))-5.);n=fbm(q*.5+uT*.05);vec3 c=umiSoko(k,n);float v=1.-smoothstep(.0,.09,vor(q*.75+n*.7));c+=v*.22*(1.-smoothstep(3.,26.,k));return c;}`;
+  vec3 umiIro(vec2 q,out float k,out float n){k=length(q)-edge(atan(q.y,q.x));for(int i=0;i<3;i++)k=min(k,length(q-uS[i].xy)-uS[i].z);n=fbm(q*.5+uT*.05);vec3 c=umiSoko(k,n);float v=1.-smoothstep(.0,.09,vor(q*.75+n*.7));c+=v*.22*(1.-smoothstep(3.,26.,k));return c;}`;
 const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.8,...o});
 const mesh=(p,g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
 const rb=(w,hh,d,r=.03,seg=2)=>{const s=new T.Shape(),a=w/2-r,b=hh/2-r;s.moveTo(-a,-b);s.lineTo(a,-b);s.lineTo(a,b);s.lineTo(-a,b);
@@ -66,10 +67,10 @@ function make(S,re,G){
    pm=max(pm,1.-smoothstep(1.7,2.3,length((wP.xz-vec2(8.7,5.))*vec2(.9,1.))+(n-.5)*1.2));{vec2 a=vec2(2.4,2.7),b=vec2(7.2,4.4),q=wP.xz-a,d=b-a;float u=clamp(dot(q,d)/dot(d,d),0.,1.);pm=max(pm,1.-smoothstep(.35,.7,length(q-d*u+vec2(0.,.28*sin(u*6.)))+(n-.5)*.5));}
    vec3 c=mix(gr,dirt,pm*${dk});
    vec3 sand=mix(vec3(.78,.62,.38),vec3(.92,.79,.55),n2);c=mix(c,sand,smoothstep(-1.5,-1.1,eD+(n-.5)*.9));c*=mix(1.,.62,smoothstep(.0,.5,eD));diffuseColor.rgb=c*.72;`)};
-  const o=new T.Mesh(g,m);o.receiveShadow=true;o.position.set(ox,0,oz);S.add(o)};land(edge,h,19.5,0,0,'.85');land(()=>5,hi,7.5,...ISLE,'.0');
+  const o=new T.Mesh(g,m);o.receiveShadow=true;o.position.set(ox,0,oz);S.add(o);return o};land(edge,h,19.5,0,0,'.85');const simaG=[],kusa=[];land(()=>7,hi,9.5,ISLE[0],ISLE[1],'.0');
 
  // 海
- {const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:time},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ {const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:time,uS:US},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
   fragmentShader:`varying vec3 w;uniform float uT;${UMI}
   void main(){float k,n;vec3 c=umiIro(w.xz,k,n);
   float wv=.5+.5*sin(k*3.4-uT*1.3+n*5.);float fo=smoothstep(.72,.95,wv)*(1.-smoothstep(.4,2.2,k))*smoothstep(.35,.6,fbm(w.xz*2.2+uT*.1)+.12);fo=max(fo,1.-smoothstep(-.02,.2,k-.12+(n-.5)*.35));
@@ -107,8 +108,21 @@ function make(S,re,G){
   const it=[];let guard=0;while(it.length<15000&&guard++<60000){const a=ran(0,6.283),r=Math.sqrt(rnd())*8.7,x=Math.cos(a)*r,z=Math.sin(a)*r;if(free(x,z))it.push({p:[x,h(x,z)-.02,z],r:[0,ran(0,6.28),0],s:[ran(.8,1.5),ran(.16,.36),1.1]})}
   for(let i=0,n=0;i<26000&&n<11000;i++){const a=-1.05+((i*.61803)%1)*3.7,r=Math.sqrt(40+((i*.75488)%1)*170),x=Math.cos(a)*r+Math.sin(i)*.1,z=Math.sin(a)*r+Math.cos(i*1.7)*.1;if(free2(x,z)){n++;it.push({p:[x,h(x,z)-.02,z],r:[0,i*2.4,0],s:[.8+((i*.37)%1)*.8,.16+((i*.5698)%1)*.2,1.1]})}}
   scatter(S,g,m,it,false);
-  // つぎの島の草
-  const isle=new T.Group(),i2=[];isle.position.set(ISLE[0],0,ISLE[1]);S.add(isle);for(let i=0;i<3800;i++){const a=i*2.39996,r=Math.sqrt((i+.5)/3800)*3.75,q=(i*.7548)%1,x=Math.cos(a)*r+(q-.5)*.12,z=Math.sin(a)*r;if(!(Math.abs(z)<.5&&x>-.5)&&Math.hypot(x,z)>1.15)i2.push({p:[x,hi(x,z)-.02,z],r:[0,q*6.28,0],s:[.8+q*.7,.16+((i*.5698)%1)*.18,1.1]})}scatter(isle,g,m,i2,false)}
+  // 船で行く島と、つぎの島の草。行けるようになった島だけ作る。近くにいるときだけ草を見せる（scene.js）
+  const kusaS=(n,ok)=>{const[ox,oz]=SIMA[n],q=new T.Group(),i2=[];q.position.set(ox,0,oz);S.add(q);kusa[n]=q;for(let i=0;i<8200;i++){const a=i*2.39996,r=Math.sqrt((i+.5)/8200)*5.75,b=(i*.7548)%1,x=Math.cos(a)*r+(b-.5)*.12,z=Math.sin(a)*r;if(ok(x,z))i2.push({p:[x,hi(x,z)-.02,z],r:[0,b*6.28,0],s:[.8+b*.7,.16+((i*.5698)%1)*.18,1.1]})}scatter(q,g,m,i2,false)};
+  kusaS(1,(x,z)=>!(Math.abs(z)<.5&&x>.5)&&Math.hypot(x-.3,z-1.9)>1.15);
+  simaG.kusa=kusaS}
+ // n＝行ける島の数。はじめて行ける島は ここで地面・木・花を作る
+ const simas=n=>{for(const i of[2,3]){const on=n>i;if(on&&!simaG[i]){const[ox,oz]=SIMA[i],L=[land(()=>7,hi,9.5,ox,oz,'.0')],G=new T.Group(),ki=(k,x,z,s,c,r)=>{const o=tree(k,0,0,s,c,r,G);o.position.set(x,hi(x,z)-.03,z)},oku=(k,l,s0,ds,mm,cast=false)=>parts(k).forEach(o=>scatter(G,o.geometry,mm&&mm[o.material.name]||o.material,l.map(([x,z],j)=>({p:[x,hi(x,z),z],s:s0+(j%4)*ds,r:[0,j*2.1,0]})),cast));G.position.set(ox,0,oz);S.add(G);L.push(G);
+   simaG.kusa(i,(x,z)=>Math.hypot(x,z)>.5);L.push(kusa[i]);const maru=(N,r0,r1,q)=>Array.from({length:N},(_,j)=>{const a=j*2.39996+q,r=r0+((j*.618)%1)*(r1-r0);return[Math.cos(a)*r,Math.sin(a)*r]}).filter(([x,z])=>!(BASE[i]||[]).some(([a,b])=>Math.hypot(x-a,z-b)<1.25));
+   // さくら：葉の かげが 茶色く見えないように、少し光らせる
+   if(i===2){const ki2=(...q)=>{ki(...q);G.children[G.children.length-1].children.forEach(o=>{const m=o.material;if(m!==bark){m.color.setRGB(.95,.3,.5);m.emissive.set('#d9708f');m.emissiveIntensity=.55}})};
+    ki2('CommonTree_5',-1.7,-5.6,.44,'#f0a3bd',1);ki2('CommonTree_1',1.9,-5.7,.4,'#f4b0c6',3);ki2('CommonTree_2',-5.6,-1.6,.42,'#f0a3bd',2);oku('Flower_3_Group',maru(46,.7,5.5,0),.25,.05);oku('Flower_4_Group',maru(46,.7,5.5,1.3),.23,.05);oku('Clover_1',maru(20,.5,5.4,2.2),.26,.05);oku('Bush_Common_Flowers',[[5.6,-1.2],[-3.9,-4.3],[4.1,-4.2],[-5.5,2.6]],.7,.06,{Leaves_NormalTree:bl},true)}
+   else{ki('Pine_1',-2,-5.5,.56,'#3f7a35',1);ki('Pine_5',.1,-6,.5,'#3b7238',3);ki('CommonTree_3',2.1,-5.5,.5,'#4f8426',2);ki('Pine_1',-5.4,-2.2,.52,'#3f7a35',4);ki('Pine_5',5.4,-2.3,.5,'#3b7238',5);ki('CommonTree_2',-5.7,1.4,.42,'#6c9a26',2);oku('Fern_1',maru(24,.9,5.4,0),.13,.02);oku('Plant_1',maru(16,.9,5.4,1),.36,.05);oku('Rock_Medium_1',[[4.9,2.6],[-3.6,4.2]],.4,.1,0,true);oku('Rock_Medium_3',[[5.3,1.7]],.3,.1,0,true);oku('Bush_Common',[[3.9,-4.3],[-3.9,-4.2]],.75,.1,{Leaves_TwistedTree:bl2},true)}
+   simaG[i]=L}
+  if(simaG[i])simaG[i].forEach(o=>o.visible=on);US.value[i-1].set(...(on?SIMA[i]:[999,999,0]))}};
+ // 家の場所（島のまんなかから）。花や草を よける
+ const BASE={2:[[3.1,-2.9],[0,-4],[-3.1,-2.9],[-4.1,.5]],3:[[2.7,-3.1],[-.6,-4],[-3.7,-2.1]]};
  // 遠くの島
  [[-26,-40,1.5],[24,-46,1.9],[44,-30,1.3]].forEach(([x,z,s])=>{const g=new T.Group();const m=mesh(g,new T.SphereGeometry(4,24,12),std('#6d9a45'),0,-2.6,0);m.scale.y=.75;const b=mesh(g,new T.CylinderGeometry(4.3,4.8,.7,28),std('#dcc48f'),0,-.2,0);[m,b].forEach(o=>o.castShadow=false);['CommonTree_1','Pine_1','CommonTree_5'].forEach((n,i)=>{const t=tree(n,0,0,.45,'#5e8f2c',i,g);t.position.set((i-1)*1.7,.1,i%2*.8);t.children.forEach(c=>c.castShadow=false)});g.position.set(x,-.2,z);g.scale.setScalar(s);S.add(g)});
  // 光のつぶ
@@ -120,10 +134,10 @@ function make(S,re,G){
  const wood=std('#a87447',{roughness:.85,normalMap:tx(bark.normalMap),normalScale:new T.Vector2(.5,.5)}),dark=std('#6b4327',{roughness:.85,normalMap:wood.normalMap,normalScale:new T.Vector2(.6,.6)});
  const house=House.make(home,{wood,dark,mats,parts});
  const tick=(t,calm)=>{time.value=calm?0:t;house.tick(t,calm);if(!calm){dust.position.y=Math.sin(t*.4)*.25;dust.rotation.y=t*.02}};
- return{trees,sets,home,house,tick,wood,dark,sun,tree,mats,parts,h}}
+ return{simas,kusa,trees,sets,home,house,tick,wood,dark,sun,tree,mats,parts,h}}
 // 動かない部品を、材質ごとに1つの形へまとめる（スマホで重くならないように）。動く物は userData.move を付けておく
 const bake=(g,ok=()=>true)=>{g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),lots=new Map();
  (function look(o){for(const c of o.children){if(c.userData.move){if(c.isGroup&&g!==c)bake(c,ok);continue}if(c.isMesh&&!c.isInstancedMesh&&!c.renderOrder&&ok(c.material)){const k=c.material.uuid+c.castShadow;lots.has(k)||lots.set(k,[]);lots.get(k).push(c)}look(c)}})(g);
  for(const l of lots.values()){if(l.length<2)continue;const P=[],N=[],U=[];for(const m of l){const q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();q.applyMatrix4(inv.clone().multiply(m.matrixWorld));const a=q.attributes,n=a.position.count;for(const v of a.position.array)P.push(v);for(const v of a.normal.array)N.push(v);if(a.uv)for(const v of a.uv.array)U.push(v);else for(let i=0;i<n*2;i++)U.push(0);m.parent.remove(m)}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('normal',new T.Float32BufferAttribute(N,3));q.setAttribute('uv',new T.Float32BufferAttribute(U,2));mesh(g,q,l[0].material).castShadow=l[0].castShadow}};
-return{make,bake,mesh,rb,std,scatter,edge,edge0,hiroi,HIRO,UMI,h,hi,ISLE}})();
+return{make,bake,mesh,rb,std,scatter,edge,edge0,hiroi,HIRO,UMI,US,h,hi,ISLE,SIMA}})();

@@ -24,32 +24,45 @@ const hon=['#c8574c','#3f7fae','#e2b04a','#5c9a63','#8a5fb0','#e08a5a','#f0e2c6'
 const hondana=(g,w,H,dan,c='#8a5a38',d=.34)=>{for(const s of[-1,1])put(g,rb(.06,H,d,.015),m(c),s*(w/2),H/2,0);naku(put(g,rb(w,H,.03,.01),m('#6f4629'),0,H/2,-d/2+.015));for(let i=0;i<=dan;i++)put(g,rb(w+.04,.05,d,.012),m(c),0,.03+i*(H-.06)/dan,0);let s=dan*7+Math.round(w*10);const R=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<8;i++)R();const st=(H-.06)/dan;for(let i=0;i<dan;i++){let x=-w/2+.07;while(x<w/2-.09){const b=.045+R()*.045,hh=st*(.58+R()*.24);if(R()<.1){x+=.07;continue}const o=put(g,rb(b,hh,d*.62,.006,1),m(hon[Math.floor(R()*8)],{roughness:.7}),x+b/2,.055+i*st+hh/2,.02);if(R()<.12)o.rotation.z=-.16;x+=b+.006}}};
 const kesho=(g,x,y,z,r,H,mt,a=0,b=0)=>{const q=G(g,x,y,z);q.rotation.set(a,0,b);put(q,cy(r,r*.85,H,6),mt,0,H/2,0);put(q,cy(0,r,r*1.5,6),mt,0,H+r*.75,0)};
 
-const KIND={
-// ── きのこの家：まるい部屋に、小さな ベッドが3つ。なかよく くらしている ──
-k:{W:2.5,D:2.5,maru:1,hikari:[1.6,.5],pal:3,bg:'#cfe6c4',
- make(t){const {box,temae,oku}=t,R=2.5,kb=tex('kinoko',(x,n)=>{const l=x.createLinearGradient(0,0,0,n);l.addColorStop(0,'#e9cfa2');l.addColorStop(.3,'#f8ead0');l.addColorStop(1,'#f3dfba');x.fillStyle=l;x.fillRect(0,0,n,n);x.strokeStyle='#dfc497';x.lineWidth=2.5;for(let i=0;i<16;i++){x.beginPath();x.moveTo(i*32+8,0);x.bezierCurveTo(i*32+14,n*.3,i*32+2,n*.6,i*32+8,n);x.stroke()}},7,1),yk=tex('kinokoyuka',itaE('#a8733f',['#c08c55','#b98249','#c8965f']),1.1,1.1);
-  const wa=(p,a,b,mt=kb,r=R,y=HH/2,H=HH)=>naku(put(p,new T.CylinderGeometry(r,r,H,48,1,true,a,b),mt,0,y,0));wa(box,PI-1.95,3.9);wa(temae,-(PI-1.95),(PI-1.95)*2);naku(put(box,new T.CircleGeometry(R,64),yk,0,0,0,[-PI/2,0,0]));put(box,cy(R+.12,R+.12,.26,64),m('#dcc295'),0,-.145,0);
-  const uchiwa=(p,a,b)=>{for(const[y,c,q]of[[.09,'#a8733f',.06],[HH-.04,'#d9482f',.1]]){const o=naku(put(p,new T.TorusGeometry(R-.03,q,8,64,b),m(c),0,y,0,[PI/2,0,0]));o.rotation.z=a}};uchiwa(box,PI-.4+.02,PI+.76);uchiwa(temae,-.4+PI*2+.78,PI-.76);
-  naku(put(temae,cy(.4,R,.9,48,1),m('#f3dcb4',{side:T.DoubleSide,emissive:'#f3dcb4',emissiveIntensity:.3}),0,HH+.42,0));deguchi(t,R-.05,{haba:'#f6e4c4',door:'#a86b3c',mat:'#7fb069'});
-  for(const a of[-.62,.62])mado(box,Math.sin(PI+a)*(R-.03),1.75,Math.cos(PI+a)*(R-.03),a,1,'#a8733f');
-  // じゅうたん：きのこの かさの もよう
-  {const g=new T.Group();naku(put(g,cy(1.12,1.14,.025,56),m('#d9482f',{roughness:1}),0,.015,0));for(const[x,z,r]of[[0,0,.26],[.62,.2,.18],[-.55,.42,.2],[-.3,-.62,.2],[.45,-.55,.15],[.1,.8,.14],[-.85,-.12,.13]])naku(put(g,cy(r,r,.006,28),m('#fff6e4',{roughness:1}),x,.031,z));oku(g,.1,.35)}
-  // 大きな きのこの テーブルと いす
-  {const g=new T.Group();put(g,la([[0,0],[.24,0],[.17,.1],[.15,.5]],28),m('#f6e4c4'));put(g,la([[0,.46],[.5,.48],[.58,.53],[.54,.6],[0,.62]],44),m('#e8694a',{roughness:.45}));put(g,cy(.4,.4,.012,36),m('#fff3df'),0,.625,0);put(g,la([[0,0],[.1,0],[.16,.09],[.15,.1],[.09,.03],[0,.03]],24),m('#8a5a38'),-.05,.63,.05);naku(put(g,cy(.13,.13,.01,22),m('#f0a030',{roughness:.2}),-.05,.705,.05));for(const a of[.9,3.4]){put(g,cy(.045,.035,.08,16),m('#fffaf0'),Math.sin(a)*.3,.67,Math.cos(a)*.3)}
-   const S=[];[[-.86,.12,'#2f7fc4'],[.86,.12,'#efa51f'],[.05,-.88,'#8a4fc4']].forEach(([x,z,c])=>{kisu(g,x,z,c);S.push([x,.47,z,Math.atan2(-x,-z),'i'])});oku(g,.55,.5,0,[.5,.5],S,[[-.86,.12,.2,.2],[.86,.12,.2,.2],[.05,-.88,.2,.2]])}
-  // ベッド3つ
-  [['#d9482f',-1.68,-.52,.95],['#2f7fc4',-1.05,-1.42,.5],['#efa51f',-.12,-1.75,.05]].forEach(([c,x,z,r])=>{const g=new T.Group();put(g,rb(.62,.2,1.02,.05),m('#b98249'),0,.16,0);put(g,rb(.54,.12,.94,.05,3),m('#fffaf0'),0,.29,0);put(g,rb(.58,.12,.6,.05,3),m(c,{roughness:.85}),0,.335,.17);put(g,rb(.36,.1,.2,.045,3),m('#ffffff'),0,.38,-.32);put(g,la([[0,.0],[.3,0],[.36,.05],[.3,.2],[.16,.29],[0,.31]],32),m(c,{roughness:.45}),0,.32,-.55,null,[1,1,.3]);for(const[a,b,q]of[[0,.2,.05],[-.17,.12,.04],[.17,.12,.04]])naku(put(g,sp(q,12),m('#fff6e4'),a,.32+b,-.46,null,[1,1,.35]));for(const[a,b]of[[-.14,.1],[.13,.28],[-.05,.38]])naku(put(g,cy(.05,.05,.006,16),m('#fff6e4'),a,.397,b));oku(g,x,z,r,[.34,.54])});
-  // だんろ：おすと 火が ついたり きえたり
-  {const g=new T.Group(),s=['#a8a196','#b9b2a4','#97917f'];for(let j=0;j<4;j++)for(const q of[-1,1])put(g,rb(.2,.17,.4,.04),m(s[(j+q+3)%3],{roughness:.95}),q*.38,.1+j*.18,0);put(g,rb(1.05,.14,.5,.04),m('#b98249'),0,.84,0);put(g,rb(.62,.7,.05,.02),m('#4a3b33',{roughness:1}),0,.4,-.17);put(g,cy(.2,.34,1.2,20),m('#b9b2a4',{roughness:.95}),0,1.5,-.05);for(const a of[-.3,.3])put(g,cy(.05,.05,.5,10),m('#7d5334'),0,.08,.02,[0,a,PI/2]);
+// ── きのこの家の家具 ── core.js の KAGU と同じ順。買った物だけを置く。c＝その家の色
+const beddo=(oku,c,x,z,r)=>{const g=new T.Group();put(g,rb(.62,.2,1.02,.05),m('#b98249'),0,.16,0);put(g,rb(.54,.12,.94,.05,3),m('#fffaf0'),0,.29,0);put(g,rb(.58,.12,.6,.05,3),m(c,{roughness:.85}),0,.335,.17);put(g,rb(.36,.1,.2,.045,3),m('#ffffff'),0,.38,-.32);put(g,la([[0,.0],[.3,0],[.36,.05],[.3,.2],[.16,.29],[0,.31]],32),m(c,{roughness:.45}),0,.32,-.55,null,[1,1,.3]);for(const[a,b,q]of[[0,.2,.05],[-.17,.12,.04],[.17,.12,.04]])naku(put(g,sp(q,12),m('#fff6e4'),a,.32+b,-.46,null,[1,1,.35]));for(const[a,b]of[[-.14,.1],[.13,.28],[-.05,.38]])naku(put(g,cy(.05,.05,.006,16),m('#fff6e4'),a,.397,b));oku(g,x,z,r,[.34,.54])};
+const KAG=[
+ // しきもの：きのこの かさの もよう
+ (oku,c)=>{const g=new T.Group();naku(put(g,cy(1.12,1.14,.025,56),m(c,{roughness:1}),0,.015,0));for(const[x,z,r]of[[0,0,.26],[.62,.2,.18],[-.55,.42,.2],[-.3,-.62,.2],[.45,-.55,.15],[.1,.8,.14],[-.85,-.12,.13]])naku(put(g,cy(r,r,.006,28),m('#fff6e4',{roughness:1}),x,.031,z));oku(g,.1,.35)},
+ // 小さな ベッド
+ (oku,c)=>beddo(oku,c,-1.68,-.52,.95),
+ // 大きな きのこの テーブル
+ (oku,c)=>{const g=new T.Group();put(g,la([[0,0],[.24,0],[.17,.1],[.15,.5]],28),m('#f6e4c4'));put(g,la([[0,.46],[.5,.48],[.58,.53],[.54,.6],[0,.62]],44),m('#e8694a',{roughness:.45}));put(g,cy(.4,.4,.012,36),m('#fff3df'),0,.625,0);put(g,la([[0,0],[.1,0],[.16,.09],[.15,.1],[.09,.03],[0,.03]],24),m('#8a5a38'),-.05,.63,.05);naku(put(g,cy(.13,.13,.01,22),m('#f0a030',{roughness:.2}),-.05,.705,.05));for(const a of[.9,3.4]){put(g,cy(.045,.035,.08,16),m('#fffaf0'),Math.sin(a)*.3,.67,Math.cos(a)*.3)}oku(g,.55,.5,0,[.5,.5])},
+ // きのこの いす 3つ
+ oku=>[[-.31,.62,'#2f7fc4'],[1.41,.62,'#efa51f'],[.6,-.38,'#8a4fc4']].forEach(([x,z,q])=>{const g=new T.Group();kisu(g,0,0,q);oku(g,x,z,0,[.2,.2],[[0,.47,0,Math.atan2(.55-x,.5-z),'i']])}),
+ // だんろ：おすと 火が ついたり きえたり
+ (oku,c)=>{const g=new T.Group(),s=['#a8a196','#b9b2a4','#97917f'];for(let j=0;j<4;j++)for(const q of[-1,1])put(g,rb(.2,.17,.4,.04),m(s[(j+q+3)%3],{roughness:.95}),q*.38,.1+j*.18,0);put(g,rb(1.05,.14,.5,.04),m('#b98249'),0,.84,0);put(g,rb(.62,.7,.05,.02),m('#4a3b33',{roughness:1}),0,.4,-.17);put(g,cy(.2,.34,1.2,20),m('#b9b2a4',{roughness:.95}),0,1.5,-.05);for(const a of[-.3,.3])put(g,cy(.05,.05,.5,10),m('#7d5334'),0,.08,.02,[0,a,PI/2]);
    const f=G(g,0,.1,.02);for(const[x,q,M]of[[0,.15,HO2],[-.1,.1,HO2],[.1,.11,HO2],[0,.09,HO]])naku(put(f,la([[0,0],[q*.7,.03],[q*.8,q],[q*.35,q*2],[0,q*2.8]],16),M,x,0,M===HO?.07:0));put(g,la([[0,0],[.13,.01],[.2,.1],[.18,.22],[.15,.24]],24),m('#4a4a50',{metalness:.4,roughness:.5,side:T.DoubleSide}),0,.46,.02);
    for(const[x,c]of[[-.35,'#d9482f'],[-.2,'#efa51f']]){put(g,cy(.03,.035,.09,12),m('#f6e4c4'),x,.95,.05);put(g,sp(.075,16),m(c),x,1,.05,null,[1,.65,1])}
-   oku(g,1.42,-1.55,-.72,[.52,.26],0,0,{sw:v=>f.visible=v,tick:q=>{f.scale.y=1+Math.sin(q*9)*.08+Math.sin(q*14)*.05},tomo:[1.2,.6,-1.1,'#ff9a4a']})}
-  // たな：木の実と きのこの びんづめ
-  {const g=new T.Group();for(const y of[.95,1.4])put(g,rb(.95,.05,.26,.015),m('#a8733f'),0,y,0);[['#d8392f',-.33,.975],['#e2a33a',-.1,.975],['#7aa84a',.13,.975],['#8a5fb0',.35,.975],['#e58f7a',-.28,1.425],['#5fa6c8',.02,1.425]].forEach(([c,x,y])=>{put(g,cy(.075,.075,.17,18),m(c,{roughness:.3}),x,y+.085,0);put(g,cy(.08,.08,.035,18),m('#e2b98a'),x,y+.19,0)});kisu(g,.31,0,'#d9482f',.2);g.children.slice(-2).forEach(o=>o.position.y=1.42);oku(g,2.2,-.35,-PI/2+.12,[.02,.02])}
-  // 天井から つるした あかり
-  {const g=new T.Group();for(let i=0;i<9;i++){const k=i/8,x=-1.9+k*3.8,y=2.62-Math.sin(k*PI)*.3,z=-1.35;if(Math.hypot(x,z)>R-.1)continue;naku(put(g,sp(.065,14),GLOW(['#ffd873','#ffb38a','#bfe28a'][i%3],.75),x,y-.1,z));naku(put(g,cy(.008,.008,.1,6),m('#7d5334'),x,y-.02,z))}oku(g,0,0)}
- }},
+   oku(g,1.42,-1.55,-.72,[.52,.26],0,0,{sw:v=>f.visible=v,tick:q=>{f.scale.y=1+Math.sin(q*9)*.08+Math.sin(q*14)*.05},tomo:[1.2,.6,-1.1,'#ff9a4a']})},
+ // たな：木の実と きのこの びんづめ
+ (oku,c)=>{const g=new T.Group();for(const y of[.95,1.4])put(g,rb(.95,.05,.26,.015),m('#a8733f'),0,y,0);[['#d8392f',-.33,.975],['#e2a33a',-.1,.975],['#7aa84a',.13,.975],['#8a5fb0',.35,.975],['#e58f7a',-.28,1.425],['#5fa6c8',.02,1.425]].forEach(([c,x,y])=>{put(g,cy(.075,.075,.17,18),m(c,{roughness:.3}),x,y+.085,0);put(g,cy(.08,.08,.035,18),m('#e2b98a'),x,y+.19,0)});{const o=G(g,.31,1.425,0);o.scale.setScalar(.5);kisu(o,0,0,'#d9482f')}oku(g,2.2,-.35,-PI/2+.12,[.02,.02])},
+ // 本だな
+ oku=>{const g=new T.Group();hondana(g,.82,1.35,4,'#a8733f',.3);for(const[x,q,k]of[[.2,'#d9482f',.55],[-.05,'#efa51f',.4]]){const o=G(g,x,1.36,0);o.scale.setScalar(k);kisu(o,0,0,q)}oku(g,-2.06,.56,1.83,[.42,.17])},
+ // きのこの ランプ：おすと ついたり きえたり
+ oku=>{const g=new T.Group(),M=World.std('#ffd98a',{emissive:'#ffb84a',emissiveIntensity:.95,roughness:.5});put(g,cy(.2,.22,.05,28),m('#a8733f'),0,.025,0);put(g,la([[0,0],[.09,.02],[.05,.12],[.045,1.02],[0,1.05]],20),m('#f6e4c4'),0,.03,0);put(g,la([[.06,1.02],[.32,.98],[.38,1.04],[.33,1.2],[.18,1.33],[0,1.37]],34),M);for(const[a,y,r]of[[.3,1.15,.05],[1.9,1.14,.045],[3.4,1.16,.05],[5,1.14,.045]])put(g,sp(r,12),m('#fff6e4'),Math.sin(a)*.33,y,Math.cos(a)*.33,null,[1,1,1]);oku(g,1.98,.42,0,[.2,.2],0,0,{sw:v=>M.emissiveIntensity=v?.95:.05})},
+ // 天井から つるした あかり
+ (oku,c)=>{const g=new T.Group();for(let i=0;i<9;i++){const k=i/8,x=-1.9+k*3.8,y=2.62-Math.sin(k*PI)*.3,z=-1.35;if(Math.hypot(x,z)>2.4)continue;naku(put(g,sp(.065,14),GLOW(['#ffd873','#ffb38a','#bfe28a'][i%3],.75),x,y-.1,z));naku(put(g,cy(.008,.008,.1,6),m('#7d5334'),x,y-.02,z))}oku(g,0,0)},
+ // お花の はち
+ oku=>{const g=new T.Group();put(g,la([[0,0],[.17,0],[.23,.3],[.25,.32],[.2,.33],[0,.31]],28),m('#c9743f'));for(const[a,h,q]of[[.2,.42,'#f28aa5'],[1.5,.34,'#ffd45c'],[2.8,.46,'#fffaf0'],[4,.36,'#f28aa5'],[5.2,.4,'#b59be8']]){const x=Math.sin(a)*.13,z=Math.cos(a)*.13,o=G(g,x,.32,z);put(o,cy(.012,.014,h,8),m('#5c9a4a'),0,h/2,0);put(o,sp(.06,10),m('#6fae55'),.05,h*.4,0,null,[1,.35,.6]);for(let i=0;i<5;i++)put(o,sp(.05,12),m(q),Math.sin(i*1.257)*.06,h+Math.cos(i*1.257)*.06,.01,null,[1,1,.5]);put(o,sp(.035,10),m('#ffc94a'),0,h,.035)}oku(g,-1.55,1.42,0,[.2,.2])},
+ // なかまの ベッド 2つ
+ oku=>{beddo(oku,'#2f7fc4',-1.05,-1.42,.5);beddo(oku,'#efa51f',-.12,-1.75,.05)}];
+// ── きのこの家：まるい部屋。はじめは からっぽ ── [かべ, かべの線, かべの下, ふち, 下のふち, ゆか, ドア, 外の色, 日の光, まわり]
+const kbe=(n,[a,b,h,c,f,y,d,bg,p,q])=>({W:2.5,D:2.5,maru:1,hikari:[p,q],kino:c,bg,
+ make(t){const {box,temae}=t,R=2.5,kb=tex('kinoko'+n,(x,n)=>{const l=x.createLinearGradient(0,0,0,n);l.addColorStop(0,h);l.addColorStop(.3,a);l.addColorStop(1,h);x.fillStyle=l;x.fillRect(0,0,n,n);x.strokeStyle=b;x.lineWidth=2.5;for(let i=0;i<16;i++){x.beginPath();x.moveTo(i*32+8,0);x.bezierCurveTo(i*32+14,n*.3,i*32+2,n*.6,i*32+8,n);x.stroke()}},7,1),yk=tex('kinokoyuka'+n,itaE(y[0],y.slice(1)),1.1,1.1);
+  const wa=(p,a,b,mt=kb,r=R,y=HH/2,H=HH)=>naku(put(p,new T.CylinderGeometry(r,r,H,48,1,true,a,b),mt,0,y,0));wa(box,PI-1.95,3.9);wa(temae,-(PI-1.95),(PI-1.95)*2);naku(put(box,new T.CircleGeometry(R,64),yk,0,0,0,[-PI/2,0,0]));put(box,cy(R+.12,R+.12,.26,64),m(h),0,-.145,0);
+  const uchiwa=(p,a,b)=>{for(const[y,e,q]of[[.09,f,.06],[HH-.04,c,.1]]){const o=naku(put(p,new T.TorusGeometry(R-.03,q,8,64,b),m(e),0,y,0,[PI/2,0,0]));o.rotation.z=a}};uchiwa(box,PI-.4+.02,PI+.76);uchiwa(temae,-.4+PI*2+.78,PI-.76);
+  naku(put(temae,cy(.4,R,.9,48,1),m(h,{side:T.DoubleSide,emissive:h,emissiveIntensity:.3}),0,HH+.42,0));deguchi(t,R-.05,{haba:'#f6e4c4',door:d,mat:'#7fb069'});
+  for(const a of[-.62,.62])mado(box,Math.sin(PI+a)*(R-.03),1.75,Math.cos(PI+a)*(R-.03),a,1,f);}});
+const KIY=[['#f8ead0','#dfc497','#efd9b0','#d9482f','#a8733f',['#a8733f','#c08c55','#b98249','#c8965f'],'#a86b3c','#cfe6c4',1.6,.5],['#e9f2fa','#bcd3e8','#cfe0f0','#2f7fc4','#6f94b4',['#8a7a68','#b9a488','#ad9779','#c4b094'],'#3f86ad','#cfe0f6',1.6,.52],['#fff3cf','#efd48a','#fbe3a4','#efa51f','#b98249',['#b0793c','#d6a365','#cc9757','#deae72'],'#c9762f','#fbeec4',1.6,.5],
+ ['#6a5cb4','#8d7fd8','#54479a','#7df0e0','#4a3f8c',['#3d3478','#5a4fa0','#524793','#6256aa'],'#4a8f9a','#3a3168',1.25,.62],['#fdeaed','#f3c3cf','#f9d6dd','#ef7f9f','#c98a9a',['#c99a80','#e6c0a8','#dfb59c','#ecc9b4'],'#c8577a','#fbdfe6',1.6,.52],['#d9ae78','#b9854c','#c4955c','#7d9a4a','#8a5a38',['#8a5a38','#b0794a','#a66f42','#bb8554'],'#7d9a4a','#d8e6bc',1.6,.52]];
 
+const KIND={
 // ── 水素：雲の ベッドと、空の色の部屋 ──
 H:{W:2.6,D:2.3,hikari:[1.55,.62],juu:[-.95,.5,.4],bg:'#bfe2fa',
  make(t){const {box,oku}=t,M=m('#ffffff',{roughness:.95,emissive:'#bcdcf4',emissiveIntensity:.22}),kumo=(g,L)=>L.forEach(([x,y,z,r])=>put(g,sp(r,22),M,x,y,z));
@@ -271,4 +284,5 @@ Ne:{W:2.6,D:2.3,hikari:[.5,.36],juu:[-.95,-.3,.35],bg:'#1d1838',
   // ミラーボール と 天じょうの ふち
   {const g=new T.Group(),b=new T.Group();b.position.set(0,2.35,0);g.add(b);put(g,cy(.01,.01,.4,6),kr2,0,2.7,0);put(b,new T.IcosahedronGeometry(.2,2),m('#e8e0ff',{metalness:.75,roughness:.15,flatShading:true,emissive:'#8f7ae0',emissiveIntensity:.35}));naku(put(g,rb(5,.03,.03,.012),N('#b06aff'),0,2.78,-1.35));const L=[];for(let i=0;i<9;i++)L.push(naku(put(g,new T.CircleGeometry(.07,14),new T.MeshBasicMaterial({color:['#ff9ac0','#9ae8ff','#ffe89a'][i%3],transparent:true,opacity:.55,depthWrite:false}),0,.02,0,[-PI/2,0,0])));oku(g,0,-.9,0,0,0,0,{tick:q=>{b.rotation.y=q*.6;L.forEach((o,i)=>{const a=q*.35+i*.7,r=.7+(i%3)*.5;o.position.set(Math.sin(a)*r,.022,.6+Math.cos(a)*r*.8)})}})}
  }}};
-return{KIND,HH}})();
+KIY.forEach((y,n)=>KIND['k'+n]=kbe(n,y));
+return{KIND,KAG,HH}})();

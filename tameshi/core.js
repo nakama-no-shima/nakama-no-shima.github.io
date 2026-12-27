@@ -12,11 +12,11 @@ const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return dayKey(new D
 const IE={order:TK?['size']:['size','roof','wall','win','yard','extra'],
  head:{size:'家の 大きさ',roof:'やねの かたち',wall:'かべ',win:'まどと ドア',yard:'にわ',extra:'とくべつな へや'},
  name:{size:['小さな 家','よこに 長い家','2かいだて'],roof:['とんがり やね','まるい やね','おくじょう'],wall:['木の かべ','白い かべ','れんが'],win:['まるい まど','大きな まど','お店ふう'],yard:['花だん','はたけ','小さな 池'],
-  x0:['木の上の へや','きのこの へや','ちかの 入り口'],x1:['パンやさん','こうさく室','おんしつ'],x2:['ベランダ','見はり台','すべり台']}},ISL=TK?0:25,OLD={size:1,wall:1,win:1,roof:2,yard:3};
+  x0:['木の上の へや','きのこの へや','ちかの 入り口'],x1:['パンやさん','こうさく室','おんしつ'],x2:['ベランダ','見はり台','すべり台']}},ISL=TK?0:18,MAE=TK?0:25,OLD={size:1,wall:1,win:1,roof:2,yard:3};
 const newIe=()=>({n:0,wait:false,pick:{},got:[],isl:0,old:0}),num=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(v)||0));
 // 記録を読むとき：前の版の「工事の回数」から、できている所を引きつぐ。おかしな値は直す
-function fixIe(o,steps){if(!o||typeof o!=='object'||Array.isArray(o))return{...newIe(),old:num(steps,0,3),isl:num(steps-3,0,ISL)};
- const r={n:num(o.n,0,6),wait:o.wait===true,pick:{},got:[],isl:num(o.isl,0,ISL),old:num(o.old,0,3)};if(r.n>5)r.wait=false;
+function fixIe(o,steps){if(!o||typeof o!=='object'||Array.isArray(o))return{...newIe(),old:num(steps,0,3),isl:num(steps-3,0,MAE)};
+ const r={n:num(o.n,0,6),wait:o.wait===true,pick:{},got:[],isl:num(o.isl,0,MAE),old:num(o.old,0,3)};if(r.n>5)r.wait=false;
  for(const k in IE.name){const v=o.pick?.[k];if([0,1,2].includes(v)||(v===3&&r.old>=(OLD[k]||9)))r.pick[k]=v}
  for(const k in IE.name)for(let i=0;i<3;i++)if(r.pick[k]===i||(Array.isArray(o.got)&&o.got.includes(k+i)))r.got.push(k+i);
  return r}
@@ -44,9 +44,9 @@ const nameIdeas=t=>{const n=[...nameFix(t)].slice(0,10).join('');return!n?[]:/(�
 const fixDan=o=>{const d={tome:{},mata:{},agari:{},r:{},tani:o?.tani?1:0};for(const k of SUB){const t=o?.tome?.[k],a=o?.agari?.[k],r=o?.r?.[k];if(GR[t]?.sub[k])d.tome[k]=t;if(GR[a]?.sub[k])d.agari[k]=a;if(/^\d{4}-\d\d-\d\d$/.test(o?.mata?.[k]))d.mata[k]=o.mata[k];if(Array.isArray(r))d.r[k]=r.slice(-10).map(v=>v?1:0)}return d};
 // さいきんの10問の〇×
 const tumi=(s,k,ok)=>{if(s.dan)s.dan.r[k]=[...(s.dan.r[k]||[]),ok?1:0].slice(-10)};
-const newMura=()=>({l:['k'],iru:['H','O'],wait:false});
+const newMura=()=>({v:2,l:Array(MURA).fill(''),iru:['H','O'],sima:1,kg:{},wait:false});
 const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kabe:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},eng:{},soc:{},math:{},sci:{},koku:{},sei:'',nm:'',past:{},ie:newIe(),mono:Mono.newMono(),tomo:[],pad:'',oto:'',hikae:'',dan:fixDan(),...(TK?{}:{mura:newMura()})});
-function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.dan=fixDan(o.dan);if(!TK)s.mura=fixMura(o.mura,s);s.mono=Mono.fixMono(o.mono,s);s.tomo=Mono.fixTomo(o.tomo);s.pad=o.pad==='os'?'os':'';s.oto=o.oto==='off'?'off':'';s.nm=nameFix(o.nm);s.hikae=/^\d{4}-\d\d-\d\d$/.test(o.hikae)?o.hikae:'';return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
+function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.dan=fixDan(o.dan);if(!TK)naosu(s,o.mura||null);s.mono=Mono.fixMono(o.mono,s);s.tomo=Mono.fixTomo(o.tomo);s.pad=o.pad==='os'?'os':'';s.oto=o.oto==='off'?'off':'';s.nm=nameFix(o.nm);s.hikae=/^\d{4}-\d\d-\d\d$/.test(o.hikae)?o.hikae:'';return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
 const learned=(s,a,b)=>(s.kuku[a+'x'+b]?.ok||[]).length>=2;
 // skip＝おうちの人が「もうできる」にした段
 const danDone=(s,a)=>{if(s.skip[a])return true;for(let b=1;b<=9;b++)if(!learned(s,a,b))return false;return true};
@@ -123,29 +123,49 @@ async function unpack(t){try{const m=String(t).replace(/\s/g,'').match(/SHIMA2\.
  const s=r.save,n=newSave();for(const k in n)if(typeof s[k]!==typeof n[k]||Array.isArray(s[k])!==Array.isArray(n[k])||s[k]===null)return null;s.today={day:String(s.today.day||''),done:s.today.done||{},built:!!s.today.built};return s}catch{return null}}
 // 3つ終わるたびに1周。1日に何周でもできる（built は、前の版で1周終わったしるし）
 const roll=(s,day)=>{if(s.today.day!==day||s.today.built)s.today={day,done:{},built:false};return s.today};
-function finishJob(s,job,day){const t=roll(s,day);t.done[job]=true;s.mono.star++;if(!s.days.includes(day))s.days.push(day);if(jobs(s).filter(j=>t.done[j]).length>=3){t.done={};s.steps++;const e=s.ie;if(e.n<IE.order.length){e.wait=true;return{built:true,pick:true}}const koji=erabi(s).length>0;if(koji)s.mura.wait=true;return{built:true,koji,gift:gift(s)}}return{built:false}}
-const SITES=[['花畑',5],['はし',5],['ツリーハウス',5],['とうだい',5],['つぎの島',5]];
-// はしが できたら、つぎの島に住む子たち
+function finishJob(s,job,day){const t=roll(s,day);t.done[job]=true;s.mono.star++;if(!s.days.includes(day))s.days.push(day);if(jobs(s).filter(j=>t.done[j]).length>=3){t.done={};s.steps++;if(!s.ie.n){s.ie.wait=true;return{built:true,pick:true}}const koji=erabi(s).length>0;if(koji)s.mura.wait=true;return{built:true,koji,gift:nextSlot(s)?'':gift(s)}}return{built:false}}
+const SITES=[['花畑',5],['ツリーハウス',5],['とうだい',5],['つぎの島',3]];
+// はしが できたら、つぎの島に住む子たち（家を建てる前の版の島）
 const TONARI=['K','Ne','Si'];
-function site(s){let n=s.ie.isl;if(s.ie.n<IE.order.length)return{name:'家',at:s.ie.n,need:IE.order.length};if(TK)return{name:'',at:0,need:0};n+=s.mura.l.length-1;const need=ISL+MURA-1;return n<need?{name:'島',at:n,need}:{name:'',at:0,need:0}}
+// 島ぜんぶの すすみぐあい。はじめの1回は 自分の家
+function site(s){if(!s.ie.n)return{name:'家',at:0,need:1};if(TK)return{name:'',at:0,need:0};const n=nokoru(s),r=n.i+n.j+n.s,need=IE.order.length+JUU.length+ISL;return r?{name:'島',at:Math.max(0,need-r),need}:{name:'',at:0,need:0}}
 // 島の工事は、いま どこか
 function basho(s){let n=s.ie.isl;for(const [name,need] of SITES){if(n<need)return{name,at:n,need};n-=need}return{name:'',at:0,need:0}}
-// ── 村 ── 自分の家ができたら、工事のたびに「きのこの家・住人の家・島の工事」から1つ選ぶ
-// l＝建てた順（'k'＝きのこの家、ほかは住んでいる子の記号。場所は番目で決まる）、iru＝島にいる子、wait＝まだ選んでいない
-// 前の版の島：いた子は みんな のこる（家の形から出す）。きのこの家は、どの島も はじめから1つ
-const MURA=14,KINOKO=3,JUU=['H','O','He','C','Au','Na','Ag','Fe','K','Ne','Si'];
-function fixMura(o,s){const l=[];let k=0;for(const x of Array.isArray(o?.l)?o.l:[])if(l.length<MURA&&(x==='k'?k++<KINOKO:JUU.includes(x)&&!l.includes(x)))l.push(x);if(!l.length)l.push('k');
- const m=Array.isArray(o?.iru)?['H','O',...o.iru]:juuIe(s);return{l,iru:JUU.filter(x=>m.includes(x)||l.includes(x)),wait:o?.wait===true}}
-// 建てられる物の のこりの数
-const nokoru=s=>{const l=s.mura.l,k=l.filter(x=>x==='k').length;return{k:KINOKO-k,j:JUU.length-l.length+k,s:ISL-s.ie.isl}},erabi=s=>TK?[]:['k','j','s'].filter(q=>nokoru(s)[q]>0);
-// 選んだ物を建てる。住人の家には、まだ家のない子から だれか1人。neu＝はじめて来た子
-function koji(s,q,rnd=Math.random){const m=s.mura;if(!m?.wait||!erabi(s).includes(q))return null;m.wait=false;if(q==='s'){s.ie.isl++;return{q}}
- if(q==='k'){m.l.push('k');return{q,who:'k',i:m.l.length-1}}const L=JUU.filter(x=>!m.l.includes(x)),who=L[Math.floor(rnd()*L.length)],neu=!m.iru.includes(who);if(neu)m.iru=JUU.filter(x=>x===who||m.iru.includes(x));m.l.push(who);return{q,who,neu,i:m.l.length-1}}
+// ── 村 ── 工事のたびに「自分の家のつづき・住人の家・島の工事」から1つ選ぶ。きのこの家は ほしで買う
+// l＝家の場所14こ（島ごとに 3・4・4・3）。''＝あき地、'k0'〜'k5'＝きのこの家のしゅるい、ほかは住んでいる子の記号
+// iru＝島にいる子、sima＝行ける島の数、kg＝きのこの家ごとの 買った家具、wait＝まだ選んでいない
+const MURA=14,SAKAI=[3,7,11,14],KINOKO=3,JUU=['H','O','He','C','Au','Na','Ag','Fe','K','Ne','Si'];
+const KIE=['赤い 水玉の 家','せの 高い 家','ひらたい 家','光る 家','ふたごの 家','切りかぶの 家'];
+const KAGU=[['しきもの',1],['小さな ベッド',2],['テーブル',2],['きのこの いす',1],['だんろ',3],['びんの たな',2],['本だな',2],['ランプ',1],['ひかりの かざり',1],['お花',1],['なかまの ベッド',2]];
+const kie=x=>typeof x==='string'&&/^k[0-5]$/.test(x),simaOf=i=>SAKAI.findIndex(n=>i<n)+1,aki=m=>m.l.findIndex((x,i)=>!x&&i<SAKAI[m.sima-1]);
+// 行ける島の家が ぜんぶ うまったら、次の島へ行けるようになる
+const hiraku=m=>{if(m.sima<4&&aki(m)<0)return++m.sima;return 0};
+// 記録を読む。v:2 より前の島は、つぎのように引きつぐ：
+//  はじめに勝手に建っていた きのこの家（l の1番目）は なくす。選んで建てた家は のこす（自分の島から順に。入りきらない分は つぎの島から先へ）
+//  つぎの島に できていた きのこの家（工事22・23回目）は、つぎの島の 入れる家にする。家具も そろえておく。はしを作り始めていたら、はしは できあがり
+function fixMura(o,s){const m=newMura(),mae=o?.v!==2,L=Array.isArray(o?.l)?o.l:[],n=s.ie.isl;m.wait=o?.wait===true;
+ if(!mae){L.slice(0,MURA).forEach((x,i)=>{if((kie(x)||JUU.includes(x))&&!m.l.includes(x))m.l[i]=x});m.sima=num(o.sima,1,4);for(const x of m.l)if(kie(x))m.kg[x]=[...new Set(Array.isArray(o.kg?.[x])?o.kg[x]:[])].filter(i=>KAGU[i])}
+ else{let k=0;const kk=()=>{const x='k'+k++;m.kg[x]=KAGU.map((_,i)=>i);return x},K=Math.min(6,MURA-new Set(L.filter(x=>JUU.includes(x))).size),D=Math.min(K,n>22?3:n>21?1:0);for(let i=0;i<D;i++)m.l[3+i]=kk();if(n>5)m.sima=2;
+  for(const x of L[0]==='k'?L.slice(1):L){const i=m.l.indexOf('');if(i>=0&&(x==='k'?k<K:JUU.includes(x)&&!m.l.includes(x)))m.l[i]=x==='k'?kk():x}}
+ m.l.forEach((x,i)=>{if(x)m.sima=Math.max(m.sima,simaOf(i))});while(hiraku(m));
+ const iru=Array.isArray(o?.iru)?['H','O',...o.iru]:juuIe(s);m.iru=JUU.filter(x=>iru.includes(x)||m.l.includes(x));return m}
+function naosu(s,o=s.mura){const mae=o?.v!==2,n=s.ie.isl;s.mura=fixMura(o,s);s.ie.isl=mae?n<6?n:n<11?5:n<21?n-5:[16,16,16,17,18][n-21]:Math.min(ISL,n);if(!erabi(s).length)s.mura.wait=false;return s}
+// 建てられる物の のこりの数（i＝自分の家、j＝住人の家、s＝島の工事、k＝きのこの家）
+const nokoru=s=>{const l=s.mura.l,k=l.filter(kie).length,a=l.filter(x=>!x).length;return{i:IE.order.length-s.ie.n,k:Math.min(a,Math.max(0,KINOKO-k)),j:Math.min(a,JUU.length-l.filter(x=>JUU.includes(x)).length),s:ISL-s.ie.isl}};
+// つぎの島の工事は、つぎの島へ行けるように なってから
+const erabi=s=>{if(TK||!s.mura)return[];const n=nokoru(s);return['i','j','s'].filter(q=>n[q]>0&&(q!=='s'||s.ie.isl<15||s.mura.sima>1))};
+// 選んだ物を建てる。住人の家には、まだ家のない子から だれか1人。neu＝はじめて来た子、hiraku＝新しく行けるようになった島
+function koji(s,q,rnd=Math.random){const m=s.mura;if(!m?.wait||!erabi(s).includes(q))return null;m.wait=false;if(q==='i'){s.ie.wait=true;return{q}}if(q==='s'){s.ie.isl++;return{q}}
+ const L=JUU.filter(x=>!m.l.includes(x)),who=L[Math.floor(rnd()*L.length)],neu=!m.iru.includes(who),i=aki(m);m.l[i]=who;if(neu)m.iru=JUU.filter(x=>x===who||m.iru.includes(x));return{q,who,neu,i,hiraku:hiraku(m)}}
+// ── ほしで買う きのこの家 ── 1けん目は5こ、あとは10こ。同じ しゅるいは1つまで。中の家具は、家ごとに買う
+const kieNe=s=>s.mura.l.some(kie)?10:5;
+function kieKau(s,t){const m=s.mura,x='k'+t,c=m&&kieNe(s);if(!m||!s.ie.n||!KIE[t]||m.l.includes(x)||nokoru(s).k<1||s.mono.star<c)return null;const i=aki(m);s.mono.star-=c;m.l[i]=x;m.kg[x]=[];return{who:x,i,hiraku:hiraku(m)}}
+function kaguKau(s,x,i){const g=s.mura?.kg[x],c=KAGU[i]?.[1];if(!g||!c||g.includes(i)||s.mono.star<c)return false;s.mono.star-=c;g.push(i);return true}
 // ── 住人 ── 水素と酸素は はじめから。あとの子は、住人の家を建てると 住みつく（mura.iru）。juuIe＝前の版の決まり（自分の家の形から）。体験版と、前の版の記録に使う
 // きのこの仲間の数：はじめは2人。工事が1つ進むたびに1人ふえて、12人まで（友達の島は 家と工事の数から）
 // 2026-12-25 までに遊んでいた島は、はじめから12人いた。その子たちは へらさない
-const nakama=s=>s.days?.some(d=>d<='2026-12-25')?12:Math.min(12,2+(s.steps??Object.keys(s.ie.pick).length+s.ie.isl));
-const juuIe=s=>{const l=look(s);return['H','O',...(l.size>=0?['He']:[]),...(l.roof>=0?['C']:[]),...(l.wall>=0?['Au']:[]),...(l.win>=0?['Na']:[]),...(l.yard>=0?['Ag']:[]),...(l.extra>=0?['Fe']:[]),...(s.ie.isl>=10?TONARI:[])]},juu=s=>TK?juuIe(s):s.mura?fixMura(s.mura,s).iru:juuIe(s),ie=s=>TK?[]:fixMura(s.mura,s).l;
+const nakama=s=>s.days?.some(d=>d<='2026-12-25')?12:Math.min(12,2+(s.steps??Object.keys(s.ie.pick).length+s.ie.isl+(s.mura?.l.filter(Boolean).length||0)));
+const juuIe=s=>{const l=look(s);return['H','O',...(l.size>=0?['He']:[]),...(l.roof>=0?['C']:[]),...(l.wall>=0?['Au']:[]),...(l.win>=0?['Na']:[]),...(l.yard>=0?['Ag']:[]),...(l.extra>=0?['Fe']:[]),...(s.ie.isl>=10?TONARI:[])]},juu=s=>TK?juuIe(s):s.mura?.iru||juuIe(s),ie=s=>s.mura?.l||[];
 // きょうの おねがい：1日1つ。まだ やっていない しごとを だれかが たのむ。{k:だれ, j:しごと, ok:できた}
 function nega(s,day){const t=roll(s,day),J=jobs(s),n=t.nega;if(n&&(n.ok||J.includes(n.j)&&!t.done[n.j]))return n;const l=J.filter(j=>!t.done[j]),K=juu(s),d=s.days.length;return t.nega=l.length?{k:n?.k||K[d%K.length],j:l[(d+1)%l.length],ok:false}:null}
 // しごとが終わったとき：たのまれていた物なら、ほしを もう1こ。だれが喜んだかを返す
@@ -160,6 +180,6 @@ const T={1:'いんいちが いち,いんにが に,いんさんが さん,い�
 8:'はちいちが はち,はちに じゅうろく,はちさん にじゅうし,はちし さんじゅうに,はちご しじゅう,はちろく しじゅうはち,はちしち ごじゅうろく,はっぱ ろくじゅうし,はっく しちじゅうに',
 9:'くいちが く,くに じゅうはち,くさん にじゅうしち,くし さんじゅうろく,くご しじゅうご,くろく ごじゅうし,くしち ろくじゅうさん,くは しちじゅうに,くく はちじゅういち'};
 const READ={};for(const a in T){READ[a]={};T[a].split(',').forEach((t,i)=>READ[a][i+1]=t)}
-const api={basho,erabi,nokoru,koji,ie,MURA,GR,tumi,nakama,juu,TONARI,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
+const api={basho,erabi,nokoru,koji,ie,naosu,kie,simaOf,SAKAI,KIE,KAGU,kieNe,kieKau,kaguKau,MURA,ISL,GR,tumi,nakama,juu,TONARI,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
 if(typeof module!=='undefined')module.exports=api;else root.Core=api;
 })(typeof window!=='undefined'?window:globalThis);

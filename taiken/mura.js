@@ -1,7 +1,7 @@
 // 島に建つ きのこの家と 住人の家（外側）。場所は建てた順（core.js の mura.l）で決まる。中の部屋は uchi.js
 const Mura={
-// [x, z, ドアの向き]。0番は はじめから立っている きのこの家。前からある木や花は、niwa.js が よけて見せる
-BA:[[-4.15,-1.05,.42],[7.75,.75,.3],[10.25,2,-.15],[7.25,-2.5,.2],[9.75,-1.25,0],[13,1.5,-.45],[12,4.4,-.5],[5.5,-4.75,.3],[8,8.4,.25],[12.5,-1.5,-.4],[9.25,-4.4,0],[5.6,6.6,.45],[6,10.1,.3],[5.05,1.05,.25]],
+// [x, z, ドアの向き]。自分の島3・つぎの島4・お花の島4・森の島3。前からある木や花は、niwa.js が よけて見せる
+BA:[[-4.15,-1.05,.42],[7.75,.75,.3],[10.25,2,-.15],...[[1,3.1,-2.9,-.4],[1,0,-4,0],[1,-3.1,-2.9,.4],[1,-4.1,.5,.95],[2,3.1,-2.9,-.4],[2,0,-4,0],[2,-3.1,-2.9,.4],[2,-4.1,.5,.95],[3,2.7,-3.1,-.35],[3,-.6,-4,0],[3,-3.7,-2.1,.6]].map(([i,x,z,r])=>[World.SIMA[i][0]+x,World.SIMA[i][1]+z,r])],
 HANKEI:1,
 make(S,W){
 const {mesh,rb,h}=World,PI=Math.PI,memo={},std=(c,o={})=>memo[c+JSON.stringify(o)]||(memo[c+JSON.stringify(o)]=World.std(c,o)),V=(...a)=>new T.Vector3(...a),cy=(a,b,c,n=24)=>new T.CylinderGeometry(a,b,c,n),sp=(r,n=20)=>new T.SphereGeometry(r,n,Math.ceil(n*.7)),la=(p,n=40)=>new T.LatheGeometry(p.map(a=>new T.Vector2(...a)),n);
@@ -13,12 +13,46 @@ const tobira=(g,c,z,waku=dark,w=.5,H=1)=>{const f=(w,H)=>{const s=new T.Shape();
 const mado=(g,x,y,z,ry,r=.15,waku=dark)=>{const q=new T.Group();q.position.set(x,y,z);q.rotation.y=ry;g.add(q);put(q,cy(r+.045,r+.045,.05,24),waku,[0,0,0],[PI/2,0,0]);put(q,cy(r,r,.06,24),glow,[0,0,.01],[PI/2,0,0]).castShadow=false;put(q,rb(r*2,.025,.02,.005,1),waku,[0,0,.045]);put(q,rb(.025,r*2,.02,.005,1),waku,[0,0,.045])};
 // だれの家か分かる かんばん（元素の記号）
 const fuda={},kanban=(g,t,c,x,y,z,ry=0)=>{const q=new T.Group();q.position.set(x,y,z);q.rotation.y=ry;g.add(q);put(q,cy(.21,.21,.05,32),dark,[0,0,0],[PI/2,0,0]);const m=fuda[t]||(fuda[t]=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const a=k.getContext('2d');a.fillStyle='#fffaf0';a.fillRect(0,0,128,128);a.fillStyle=c;a.font=`900 ${t.length>1?66:82}px "Arial Rounded MT Bold","Hiragino Maru Gothic ProN",sans-serif`;a.textAlign='center';a.textBaseline='middle';a.fillText(t,64,69);const x=new T.CanvasTexture(k);x.encoding=T.sRGBEncoding;return World.std('#ffffff',{map:x})})());put(q,new T.CircleGeometry(.175,32),m,[0,0,.028]).castShadow=false};
-const CAP=['#d9482f','#2f7fc4','#efa51f'];
+// かさの 白い点。ball＝かさを作る [横の半径, たての半径, 中心の高さ]
+const ten=(g,L,rx,ry,y0,m=white)=>{for(const[a,e,r]of L){const q=e*PI/180,c=Math.cos(q),s=Math.sin(q),o=put(g,sp(r,16),m,[Math.sin(a)*c*rx,y0+s*ry,Math.cos(a)*c*rx]);o.scale.set(1,1,.28);o.lookAt(g.localToWorld(V(Math.sin(a)*c*rx*3,y0+s*ry*3,Math.cos(a)*c*rx*3)))}};
+const TEN=[[0,90,.2],[.55,48,.18],[1.75,44,.16],[2.95,50,.19],[4.1,42,.17],[5.3,50,.17],[-.1,18,.2],[1.05,14,.15],[2.3,16,.17],[3.5,15,.16],[4.75,17,.18]];
+// 庭に生えた 小さな きのこ
+const chibi=(g,x,z,s,c,o={})=>{const q=new T.Group();q.position.set(x,0,z);q.scale.setScalar(s);g.add(q);put(q,la([[0,0],[.13,0],[.1,.08],[.09,.32]],18),std('#f6e4c4'));put(q,la([[.08,.28],[.24,.27],[.28,.31],[.24,.42],[.12,.52],[0,.54]],26),std(c,{roughness:.4,...o}))};
 const KIND={
- // きのこの家：n＝何軒目か（かさの色がちがう）
- k(g,n){put(g,la([[0,0],[.86,0],[.92,.12],[.86,.55],[.78,1],[.72,1.35]]),std('#f6e4c4',{roughness:.75}));put(g,la([[.62,1.27],[1,1.2],[1.3,1.23],[1.38,1.36],[1.29,1.68],[.98,2.08],[.5,2.33],[0,2.4]],48),std(CAP[n%3],{roughness:.4}));put(g,cy(1.27,.66,.08,40),std('#f3dcb4'),[0,1.24,0]);
-  for(const[a,e,r]of[[0,90,.2],[.55,48,.18],[1.75,44,.16],[2.95,50,.19],[4.1,42,.17],[5.3,50,.17],[-.1,18,.2],[1.05,14,.15],[2.3,16,.17],[3.5,15,.16],[4.75,17,.18]]){const q=e*PI/180,c=Math.cos(q),s=Math.sin(q),o=put(g,sp(r,16),white,[Math.sin(a)*c*1.3,1.3+s*1.08,Math.cos(a)*c*1.3]);o.scale.set(1,1,.28);o.lookAt(o.getWorldPosition(V()).multiplyScalar(2).sub(g.localToWorld(V(0,.9,0))))}
-  tobira(g,'#a86b3c',.86);for(const s of[-1,1]){const a=s*.82;mado(g,Math.sin(a)*.86,.82,Math.cos(a)*.86,a)}put(g,cy(.1,.12,.5,14),stone,[.62,2.12,-.45]);put(g,cy(.14,.14,.07,14),stone,[.62,2.38,-.45]);flower(g,.95,.62,.24,n);flower(g,-1,.5,.24,n+1)},
+ // ── きのこの家 6しゅるい（core.js の KIE と同じ順）──
+ // 赤い水玉
+ k0(g){put(g,la([[0,0],[.86,0],[.92,.12],[.86,.55],[.78,1],[.72,1.35]]),std('#f6e4c4',{roughness:.75}));put(g,la([[.62,1.27],[1,1.2],[1.3,1.23],[1.38,1.36],[1.29,1.68],[.98,2.08],[.5,2.33],[0,2.4]],48),std('#d9482f',{roughness:.4}));put(g,cy(1.27,.66,.08,40),std('#f3dcb4'),[0,1.24,0]);ten(g,TEN,1.3,1.08,1.3);
+  tobira(g,'#a86b3c',.86);for(const s of[-1,1]){const a=s*.82;mado(g,Math.sin(a)*.86,.82,Math.cos(a)*.86,a)}put(g,cy(.1,.12,.5,14),stone,[.62,2.12,-.45]);put(g,cy(.14,.14,.07,14),stone,[.62,2.38,-.45]);flower(g,.95,.62,.24,0);flower(g,-1,.5,.24,1)},
+ // 背の高い：青い とんがりの かさ。2だんの まどと、はしごの 見はり台
+ k1(g){put(g,la([[0,0],[.84,0],[.88,.14],[.72,.7],[.6,1.5],[.56,2.35]]),std('#fbf1dc',{roughness:.75}));for(const y of[.95,1.95]){const o=put(g,new T.TorusGeometry(y>1?.6:.7,.045,8,40),std('#cfe2f2'),[0,y,0],[PI/2,0,0]);o.scale.z=1.1}
+  put(g,la([[.5,2.3],[.92,2.12],[1.12,2.1],[1.16,2.2],[1.02,2.5],[.74,2.95],[.42,3.4],[.14,3.68],[0,3.72]],48),std('#2f7fc4',{roughness:.4}));put(g,cy(1.08,.54,.08,40),std('#dcebf7'),[0,2.16,0]);ten(g,[[0,30,.16],[.9,22,.14],[-.85,20,.15],[.35,58,.12],[-.55,55,.13],[1.9,34,.15],[3.1,26,.16],[4.2,38,.14],[2.5,60,.12]],.98,1.42,2.28);
+  tobira(g,'#3f86ad',.84,W.dark,.46,.92);mado(g,0,1.62,.63,0,.17,W.wood);for(const s of[-1,1])mado(g,Math.sin(s*1.05)*.66,1.28,Math.cos(s*1.05)*.66,s*1.05,.13);
+  put(g,new T.TorusGeometry(.86,.028,8,36,PI*1.1),wood,[0,1.36,.0],[PI/2,0,-.05*PI]);put(g,cy(.86,.8,.05,36),W.wood,[0,1.08,0]).scale.set(1,1,1);for(let i=0;i<9;i++){const a=-1.72+i*.43;put(g,cy(.022,.022,.28,8),wood,[Math.sin(a)*.86,1.22,Math.cos(a)*.86])}
+  chibi(g,-1.02,.5,.75,'#6fb4f2');chibi(g,-.8,.78,.5,'#2f7fc4');flower(g,.95,.6,.24,0)},
+ // ひらたい：黄色い 大きな かさが、ひさしに なっている
+ k2(g){put(g,la([[0,0],[.98,0],[1.02,.12],[.95,.5],[.86,1.05]]),std('#fbeed0',{roughness:.75}));put(g,la([[.75,1.06],[1.25,.98],[1.62,1.02],[1.7,1.12],[1.55,1.32],[1.1,1.54],[.55,1.66],[0,1.69]],56),std('#efa51f',{roughness:.4}));
+  put(g,cy(1.58,.84,.1,48),std('#f8e0b0'),[0,1.03,0]);for(let i=0;i<28;i++){const a=i/28*PI*2;put(g,rb(.02,.05,.68,.006,1),std('#e8c98f'),[Math.sin(a)*1.2,1.0,Math.cos(a)*1.2],[.12,a,0,'YXZ']).rotation.order='YXZ'}
+  ten(g,[[0,90,.22],[.4,52,.17],[1.65,48,.2],[2.8,50,.17],[4,46,.2],[5.3,52,.16],[-.35,24,.17],[.95,22,.19],[2.2,24,.16],[3.4,22,.18],[4.7,23,.17]],1.6,.62,1.08);
+  tobira(g,'#c9762f',.95,W.dark,.5,.92);for(const s of[-1,1])mado(g,Math.sin(s*.75)*.95,.62,Math.cos(s*.75)*.95,s*.75,.16,W.wood);
+  for(const s of[-1,1]){put(g,cy(.008,.008,.24,6),W.dark,[s*.62,.9,1.28]);put(g,sp(.085,14),std('#ffd873',{emissive:'#ffb84a',emissiveIntensity:.8}),[s*.62,.75,1.28])}put(g,cy(.17,.19,.26,18),W.wood,[1.02,.13,.98]);put(g,cy(.15,.15,.02,18),std('#e2b880'),[1.02,.27,.98]);chibi(g,-1.1,.92,.6,'#efa51f')},
+ // 光る：むらさきの 夜の きのこ。点と 小さな きのこが 光る
+ k3(g){const G=(c,k=.9)=>std(c,{emissive:c,emissiveIntensity:k,roughness:.4}),ao=G('#7df0e0',1),mu=G('#c79bff',.85);put(g,la([[0,0],[.84,0],[.9,.12],[.8,.6],[.7,1.1],[.66,1.4]]),std('#d9d2f0',{roughness:.7}));
+  put(g,la([[.55,1.32],[.98,1.16],[1.24,1.12],[1.34,1.22],[1.3,1.55],[1.08,2],[.7,2.36],[.3,2.52],[0,2.55]],48),std('#5a3fa0',{roughness:.35,emissive:'#4a2fa8',emissiveIntensity:.35}));put(g,cy(1.22,.6,.12,40),G('#a8f5ea',.55),[0,1.21,0]);ten(g,TEN,1.26,1.24,1.3,ao);
+  tobira(g,'#4a8f9a',.82,W.dark);for(const s of[-1,1])mado(g,Math.sin(s*.82)*.82,.85,Math.cos(s*.82)*.82,s*.82,.15);
+  chibi(g,-1.05,.55,.95,'#7df0e0',{emissive:'#3fd8c8',emissiveIntensity:.9});chibi(g,-.78,.88,.55,'#c79bff',{emissive:'#a06af0',emissiveIntensity:.8});chibi(g,1.02,.62,.8,'#c79bff',{emissive:'#a06af0',emissiveIntensity:.8});
+  const f=new T.Group();f.userData.move=1;g.add(f);const L=[0,1,2,3,4,5].map(i=>{const o=put(f,sp(.035,10),i%2?ao:mu);o.castShadow=false;o.userData.move=1;return o});return t=>L.forEach((o,i)=>{const a=t*.35+i*1.05;o.position.set(Math.sin(a)*1.35,.7+i*.22+Math.sin(t*1.1+i*2)*.15,Math.cos(a)*1.35)})},
+ // ふたご：大きな ピンクと 小さな むらさきが くっついている
+ k4(g){const M=std('#fbeadf',{roughness:.75}),kasa=(x,y,z,s,c)=>{const q=new T.Group();q.position.set(x,y,z);q.scale.setScalar(s);g.add(q);put(q,la([[.55,.06],[.95,0],[1.18,.04],[1.24,.16],[1.12,.52],[.8,.86],[.4,1.04],[0,1.08]],44),std(c,{roughness:.4}));put(q,cy(1.14,.58,.08,40),std('#f9dfd6'),[0,.04,0]);g.updateMatrixWorld(true);ten(q,TEN,1.17,.97,.12)};
+  put(g,la([[0,0],[.74,0],[.78,.12],[.7,.6],[.6,1.35]]),M,[-.28,0,-.08]);put(g,la([[0,0],[.52,0],[.56,.1],[.5,.45],[.42,.82]]),M,[.72,0,.2]);kasa(-.28,1.24,-.08,.98,'#ef7f9f');kasa(.74,.76,.22,.6,'#8a4fc4');
+  const d=new T.Group();d.position.set(-.28,0,-.08);g.add(d);tobira(d,'#c8577a',.72,W.dark,.46,.94);mado(d,Math.sin(-.95)*.71,.8,Math.cos(-.95)*.71,-.95,.14);mado(g,.8,.42,.71,.12,.13);chibi(g,-1.12,.55,.6,'#ef7f9f');flower(g,.42,1,.22,1)},
+ // 切りかぶ：年輪の屋根。よこと上に きのこが 生えている
+ k5(g){const kawa=W.mats.Bark_NormalTree;put(g,la([[0,0],[1.1,0],[1.06,.1],[.93,.35],[.88,.9],[.9,1.45],[.86,1.5]],26),kawa);for(const[a,r]of[[.9,.3],[2.1,.34],[3.4,.3],[4.5,.33],[5.5,.28]]){const o=put(g,sp(r,14),kawa,[Math.sin(a)*.98,.05,Math.cos(a)*.98]);o.scale.set(1,.55,1)}
+  put(g,cy(.87,.87,.05,40),std('#e2b880',{roughness:.8}),[0,1.5,0]);[.7,.5,.3,.12].forEach((r,i)=>put(g,new T.TorusGeometry(r,.014,6,44),std('#b9854c'),[0,1.528,0],[PI/2,0,0]));
+  const ue=(x,y,z,s,c)=>{const q=new T.Group();q.position.set(x,y,z);q.scale.setScalar(s);g.add(q);put(q,la([[0,0],[.2,0],[.15,.12],[.13,.5]],22),std('#f6e4c4'));put(q,la([[.1,.46],[.4,.42],[.5,.48],[.44,.68],[.24,.86],[0,.9]],34),std(c,{roughness:.4}));for(const[a,b,r]of[[.2,.62,.07],[1.7,.6,.06],[3.2,.62,.07],[4.8,.6,.06],[-.7,.76,.05]]){const o=put(q,sp(r,12),white,[Math.sin(a)*.38,b,Math.cos(a)*.38]);o.scale.set(1,.8,1)}};
+  ue(-.28,1.5,-.12,1.15,'#d9482f');ue(.38,1.5,.2,.75,'#efa51f');ue(.3,1.5,-.45,.6,'#d9482f');
+  // かべの たなの きのこ
+  for(const[a,y,r,c]of[[1.25,.75,.26,'#e8a35a'],[1.45,1.08,.2,'#f0bd78'],[-1.3,.95,.24,'#e8a35a']]){const o=put(g,la([[0,-.02],[r*.8,0],[r,.03],[r*.8,.08],[0,.11]],26),std(c,{roughness:.6}),[Math.sin(a)*.9,y,Math.cos(a)*.9])}
+  tobira(g,'#7d9a4a',.92,W.dark);for(const s of[-1,1])mado(g,Math.sin(s*.75)*.9,.88,Math.cos(s*.75)*.9,s*.75,.15,std('#c08c55'));chibi(g,-1.18,.68,.6,'#d9482f');flower(g,1.15,.6,.24,0)},
  // 水素：いちばん軽い、雲の家
  H(g){const M=std('#f4faff',{roughness:.95,emissive:'#a9d2f2',emissiveIntensity:.18});for(const[x,y,z,r]of[[0,.78,0,.86],[-.62,.42,.2,.46],[.62,.42,.2,.46],[-.5,.4,-.45,.5],[.5,.4,-.45,.5],[0,.3,-.7,.4],[-.55,1.2,-.05,.46],[.55,1.2,-.05,.46],[0,1.5,.05,.55],[-.3,1.75,-.12,.38],[.36,1.72,-.1,.36],[0,1.95,-.05,.3],[-.88,.24,-.1,.27],[.88,.24,-.1,.27]])put(g,sp(r,26),M,[x,y,z]);
   const L=new T.Group();L.position.z=.12;g.add(L);tobira(L,'#6db4ea',.72,std('#ffffff',{roughness:.5}),.5,.98);for(const s of[-1,1])mado(g,s*.52,1.22,.42,s*.42,.13,std('#8cc4ee'));kanban(g,'H','#4a9be6',0,1.62,.6);
@@ -100,12 +134,13 @@ const KIND={
 const all=[];let L=[];
 const kesu=g=>{S.remove(g);g.traverse(o=>{if(o.isMesh&&!o.geometry.userData.keep)o.geometry.dispose()})};
 // l＝建てた順。neu＝新しくできた番目（ふくらんで出てくる）
-const set=(l,neu=-1,t=0)=>{l.forEach((k,i)=>{const o=all[i];if(o?.k===k)return;if(o)kesu(o.g);const[x,z,r]=Mura.BA[i],g=new T.Group();g.position.set(x,h(x,z)-.01,z);g.rotation.y=r;S.add(g);g.updateMatrixWorld(true);const tick=(KIND[k]||KIND._)(g,l.slice(0,i).filter(q=>q==='k').length);World.bake(g);g.t=i===neu?t:null;all[i]={k,g,i,tick}});while(all.length>l.length)kesu(all.pop().g);L=l.map((k,i)=>[Mura.BA[i][0],Mura.BA[i][1],Mura.HANKEI,...mae(i,1.4)])};
+const gy=(x,z,i)=>i<3?h(x,z):World.hi(x-World.SIMA[Core.simaOf(i)-1][0],z-World.SIMA[Core.simaOf(i)-1][1]);
+const set=(l,neu=-1,t=0)=>{Mura.BA.forEach((b,i)=>{const o=all[i],k=l[i]||'';if((o?.k||'')===k)return;if(o){kesu(o.g);all[i]=null}if(!k)return;const[x,z,r]=b,g=new T.Group();g.position.set(x,gy(x,z,i)-.01,z);g.rotation.y=r;S.add(g);g.updateMatrixWorld(true);const tick=(KIND[k]||KIND._)(g);World.bake(g);g.t=i===neu?t:null;all[i]={k,g,i,tick}});L=nokori().map(({i})=>[Mura.BA[i][0],Mura.BA[i][1],Mura.HANKEI,...mae(i,1.4),i])},nokori=()=>all.filter(Boolean);
 // 入口の前の、立つ所
 const mae=(i,d=1.62)=>{const[x,z,r]=Mura.BA[i];return[x+Math.sin(r)*d,z+Math.cos(r)*d]};
 // 手前の家に かくれない カメラの向き。[x,z]の所を、どこから見るか
-const mieru=(x,z,i,ki=[])=>{let b=0,e=-9;for(const a of[0,.4,-.4,.8,-.8,1.2,-1.2]){const u=Math.sin(a),v=Math.cos(a);let n=9;all.forEach((o,j)=>{if(j===i)return;const[p,s]=Mura.BA[j],k=(p-x)*u+(s-z)*v;if(k>.2&&k<9)n=Math.min(n,Math.hypot(p-x-u*k,s-z-v*k)-1.05+Math.max(0,k-4)*.12)});for(const[p,s]of ki){const k=(p-x)*u+(s-z)*v;if(k>.2&&k<7)n=Math.min(n,Math.hypot(p-x-u*k,s-z-v*k)-.8)}n=Math.min(n,.7)-Math.abs(a)*.12;if(n>e+.01){e=n;b=a}}return b};
+const mieru=(x,z,i,ki=[])=>{let b=0,e=-9;for(const a of[0,.4,-.4,.8,-.8,1.2,-1.2]){const u=Math.sin(a),v=Math.cos(a);let n=9;nokori().forEach(o=>{const j=o.i;if(j===i)return;const[p,s]=Mura.BA[j],k=(p-x)*u+(s-z)*v;if(k>.2&&k<9)n=Math.min(n,Math.hypot(p-x-u*k,s-z-v*k)-1.05+Math.max(0,k-4)*.12)});for(const[p,s]of ki){const k=(p-x)*u+(s-z)*v;if(k>.2&&k<7)n=Math.min(n,Math.hypot(p-x-u*k,s-z-v*k)-.8)}n=Math.min(n,.7)-Math.abs(a)*.12;if(n>e+.01){e=n;b=a}}return b};
 const bx=new T.Box3(),v=V();
 // さわった家。[番目, 目からの きょり]
-const sawaru=ray=>{let b=null;all.forEach(({g},i)=>{const[x,z]=Mura.BA[i];bx.min.set(x-.95,0,z-.95);bx.max.set(x+.95,2.4,z+.95);const p=ray.intersectBox(bx,v);if(p){const d=p.distanceTo(ray.origin);if(!b||d<b[1])b=[i,d]}});return b};
-return{hitotu:k=>{const g=new T.Group();(KIND[k]||KIND._)(g,0);return g},set,mae,mieru,sawaru,en:()=>L,k:i=>all[i]?.k,get st(){return all.map(o=>o.g)},view:i=>{const[x,z,r]=Mura.BA[i],[a,b]=mae(i,2.1);return{at:[x,1.05,z],yaw:mieru(a,b,i),d:8.5,w:2.1,p:.24,go:[a,b,.8],ms:i?4200:2900}},tick:(t,calm)=>{if(!calm)for(const o of all)o.tick?.(t)}}}};
+const sawaru=ray=>{let b=null;nokori().forEach(({g,i})=>{const[x,z]=Mura.BA[i];bx.min.set(x-.95,0,z-.95);bx.max.set(x+.95,2.4,z+.95);const p=ray.intersectBox(bx,v);if(p){const d=p.distanceTo(ray.origin);if(!b||d<b[1])b=[i,d]}});return b};
+return{hitotu:k=>{const g=new T.Group();(KIND[k]||KIND._)(g);return g},set,mae,mieru,sawaru,en:()=>L,k:i=>all[i]?.k,dare:k=>all.findIndex(o=>o?.k===k),get st(){return nokori().map(o=>o.g)},view:i=>{const[x,z,r]=Mura.BA[i],[a,b]=mae(i,2.1);return{at:[x,1.05,z],yaw:mieru(a,b,i),d:8.5,w:2.1,p:.24,go:[a,b,.8],ms:i>6?2600:i>2?5200:i?4200:2900}},tick:(t,calm)=>{if(!calm)for(const o of all)o?.tick?.(t)}}}};

@@ -3,8 +3,8 @@
 const Umi=(()=>{
 const PI=Math.PI,Y=-.3;
 // 魚のむれ [しゅるい, x, z, 回る半径, 数]。家のうしろの海と、手前の海。とうだい・船・となりの島は よける
-const MURE=[[0,2.6,-11.4,1.3,5],[1,9.2,-9.9,1.1,4],[2,-9.2,-8.4,1,3],[1,18,-2.2,.9,3],[0,5.3,17.4,1.2,5],[0,-1.2,15.6,1,4],[2,-6.9,13.1,1,3],[0,-15.2,8.2,1,4],[1,-20.4,8,.9,3],[1,12.7,14.5,.9,3]];
-const KANI=[-1.15,-2.2,.55,1.35,2.3],WAKAME=[-2.5,-1.95,-1.25,-.75,-.2,.95,1.5,2.05];
+const MURE=[[0,2.6,-11.4,1.3,5],[1,9.2,-9.9,1.1,4],[2,-9.2,-8.4,1,3],[1,18,-2.2,.9,3],[0,5.3,17.4,1.2,5],[0,-1.2,15.6,1,4],[2,-6.9,13.1,1,3],[0,-15.2,8.2,1,4],[1,-21.4,10.2,.9,3],[1,12.7,14.5,.9,3]];
+const KANI=[-1.15,-2.2,.55,1.35,1.95],WAKAME=[-2.5,-1.95,-1.25,-.75,-.2,.95,1.5,2.05];
 // 色つきの部品を1つの形にまとめる [形, 色, 場所, 大きさ, 向き]
 const matome=L=>{const P=[],N=[],C=[],c=new T.Color(),o=new T.Object3D();for(const[g0,col,p,s=[1,1,1],r=[0,0,0]]of L){const g=g0.index?g0.toNonIndexed():g0.clone();o.position.set(...p);o.scale.set(...s);o.rotation.set(...r);o.updateMatrix();g.applyMatrix4(o.matrix);P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);c.set(col);for(let i=0;i<g.attributes.position.count;i++)C.push(c.r,c.g,c.b)}
  const g=new T.BufferGeometry();for(const[k,a]of[['position',P],['normal',N],['color',C]])g.setAttribute(k,new T.Float32BufferAttribute(a,3));return g};
@@ -16,7 +16,7 @@ const katachi=()=>[['#ff6a14','#ffd9b8','#f04e08',.13,.17,.27],['#1f74e0','#cfe9
 const RED='#e4533d',DR='#c23c2b';
 const make=(S,{edge,h,shima})=>{const time={value:0},O=new T.Object3D(),v=new T.Vector3(),mat=(o={},f)=>{const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,...o});if(f)m.onBeforeCompile=s=>shizumu(s,f);return m};
  // 水の中に見せる：水面より下の所に、海の色と波の線を かぶせる（深いほど こく）。はねて水の上に出た所は そのままの色
- const shizumu=(s,f)=>{s.uniforms.uT=time;s.vertexShader='uniform float uT;varying vec3 wQ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+f).replace('#include <project_vertex>','#include <project_vertex>\nwQ=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;');
+ const shizumu=(s,f)=>{s.uniforms.uT=time;s.uniforms.uS=World.US;s.vertexShader='uniform float uT;varying vec3 wQ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+f).replace('#include <project_vertex>','#include <project_vertex>\nwQ=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader='uniform float uT;varying vec3 wQ;\n'+World.UMI+'\n'+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
    {float d=-.3-wQ.y;if(d>0.){vec3 e=normalize(cameraPosition-wQ);float r=d/max(e.y,.25),k,n;vec3 c=umiIro(wQ.xz+e.xz*r,k,n);vec3 o=gl_FragColor.rgb;o=max(mix(vec3(dot(o,vec3(.3,.59,.11))),o,1.35),0.);float t=clamp(.22+r*.38,0.,.7);vec3 b=umiSoko(k,n);gl_FragColor.rgb=mix(o,b,t)+(c-b)*.8;}}`)};
  // 水の中のものは、海の面のあとに うすく重ねて描く（水をとおして見える感じ）
@@ -41,7 +41,7 @@ const make=(S,{edge,h,shima})=>{const time={value:0},O=new T.Object3D(),v=new T.
     // 泳いでいる子が近づくと、すこし よける
     const u=x-p.x,w=z-p.z,d=Math.hypot(u,w)||.01,q=Math.max(0,1.15-d);f.p.set(x+u/d*q,Y+f.y+j*1.1,z+w/d*q);O.position.copy(f.p);O.rotation.set(j||k>0&&k<1?-(Math.cos(k*PI))*.9:0,Math.atan2(-Math.sin(a)*Math.sign(f.w),Math.cos(a)*.8*Math.sign(f.w)),0,'YXZ');O.scale.setScalar(f.s*1.15);O.updateMatrix();me.setMatrixAt(i,O.matrix)});me.instanceMatrix.needsUpdate=true}
   O.rotation.order='XYZ';
-  for(const k of kani){const[ox,oz,hh]=k.sm||[0,0],R=k.sm?4.3:edge(k.a)-.72,cx=Math.cos(k.a)*R,cz=Math.sin(k.a)*R,x=cx+ox,z=cz+oz,near=Math.hypot(x-p.x,z-p.z)<1.3;if(t>k.n){k.m=k.m?0:1;k.n=t+(k.m?1.6:1.1)+Math.abs(Math.sin(t*3+k.a0))*1.5;if(k.m&&Math.sin(t*5+k.a0)>.2)k.d*=-1}
+  for(const k of kani){const[ox,oz,hh]=k.sm||[0,0],R=k.sm?6.3:edge(k.a)-.72,cx=Math.cos(k.a)*R,cz=Math.sin(k.a)*R,x=cx+ox,z=cz+oz,near=Math.hypot(x-p.x,z-p.z)<1.3;if(t>k.n){k.m=k.m?0:1;k.n=t+(k.m?1.6:1.1)+Math.abs(Math.sin(t*3+k.a0))*1.5;if(k.m&&Math.sin(t*5+k.a0)>.2)k.d*=-1}
    if(near)k.d=Math.sign(Math.atan2(Math.sin(k.a-Math.atan2(p.z-oz,p.x-ox)),Math.cos(k.a-Math.atan2(p.z-oz,p.x-ox))))||1;if(k.a>k.a0+.3)k.d=near?k.d:-1;if(k.a<k.a0-.3)k.d=near?k.d:1;
    const mv=!calm&&(k.m||near)&&t-k.te>1.2;if(mv)k.a=Math.max(k.a0-.42,Math.min(k.a0+.42,k.a+k.d*dt*(near?1.5:.55)/R));const y=Math.max(hh?hh(cx,cz):h(x,z),Y-.05);k.g.position.set(x,y+(mv?Math.abs(Math.sin(t*17))*.022:0),z);k.g.rotation.set(0,Math.atan2(-cx,-cz),mv?Math.sin(t*17)*.05:0);
    const up=t-k.te<1.2;k.f.forEach((f,i)=>{const s=i?1:-1;f.rotation.set(up?-.1:.55,0,-s*(up?.35+Math.sin(t*16)*.3:.75+(calm?0:Math.sin(t*2.2+i+k.a0)*.12)))})}};
