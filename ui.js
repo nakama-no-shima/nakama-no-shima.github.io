@@ -9,9 +9,7 @@ const who=Who.make({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStora
 // ネットにも残す：しごとの終わり、画面を離れるとき、ほかは1分たってから。古い画面からは送らない
 const net=Net.make({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)}),okuru=()=>{clearTimeout(netT);netT=0;if(net.on&&who.ok()&&save?.g&&!who.stale())return net.push(who.cur(),save)},ato1=()=>{if(net.on&&!netT)netT=setTimeout(okuru,60000)};let netT=0;addEventListener('online',()=>{okuru();osh()});
 // お知らせ：開いたことと、今日勉強したことを伝える（入れているスマホだけ。1日に多くて2回）
-// お知らせは、預かり所（Cloudflare）に貼り終わるまで出さない。出すときは、下の osirase.on の行を消す（組み立て.py も sw.js を入れるようになる）
 const osirase=Osirase.make({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)}),osh=()=>{if(save?.g)osirase.sync(save.days.includes(today()))};
-osirase.on=false;
 // 同じ島を2つの画面で開いていて、ほかで進んでいたら、新しい記録で開き直す
 const sinsen=()=>who.stale()&&(location.reload(),true);
 addEventListener('storage',()=>{if(!document.hidden)sinsen()});for(const e of['pageshow','focus'])addEventListener(e,sinsen);
