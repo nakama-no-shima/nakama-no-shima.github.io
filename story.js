@@ -161,3 +161,5 @@ const calc=q=>q.op==='x'?q.a*q.b:q.op==='+'?q.a+q.b:q.a-q.b;
 // 答えの3つ：正しい答えと、まちがえやすい答え2つ
 function choices(q){const r=calc(q),c=q.op==='x'?[q.a+q.b,q.a*(q.b+1),q.a*(q.b-1),r+2]:q.op==='+'?[r-10,r+10,q.a-q.b,r+1]:[q.a+q.b,r+10,r-1,r+1],o=[r];for(const x of c)if(o.length<3&&x>0&&!o.includes(x))o.push(x);const k=(q.a*3+q.b*5+q.lv)%3;return[o[k],o[(k+1)%3],o[(k+2)%3]]}
 if(typeof module!=='undefined')module.exports={STORY,ruby,speak,kana,phrases,calc,choices,isK};
+// 水と長さの問題。おうちの人が「かさ・長さを出さない」にしたとき、とばす
+globalThis.KASA=new Set(STORY.flat().filter(q=>/^(mizu|tape)$/.test(q.item)).map(q=>q.id));

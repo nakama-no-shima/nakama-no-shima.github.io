@@ -20,7 +20,7 @@ function pick(s,k,day){const o=s[k],out=[];for(const [g,,n,rev] of GROUPS[k]){le
   out.push(...l.map(id=>({id,m:g==='tango'?['ja','sp','li'][Math.min(2,o[id]?.ok.length||0)]:ITEM[id].en?'ord':'sel',...(ITEM[id].gen&&{n:1+Math.floor(Math.random()*1e9)})})))}return out}
 // 同じ n からは、いつも同じ数字が出る
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const answer=(s,k,id,r,day)=>C.mark(s[k][id]||(s[k][id]={ok:[],due:null,gap:0,miss:0}),r.ok,r.hint,day);
+const answer=(s,k,id,r,day)=>(C.tumi(s,{eng:'calc',math:'calc',koku:'kanji'}[k]||'story',r.ok),C.mark(s[k][id]||(s[k][id]={ok:[],due:null,gap:0,miss:0}),r.ok,r.hint,day));
 const mix=(l,r)=>l.map(v=>[r(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
 // 文の最初の語は小文字にする（I と I'm のほか）。最初の語が分かってしまわないように
 const words=en=>{const w=en.replace(/[.?!]$/,'').replace(/,/g,'').split(' ');if(!/^I('m)?$/.test(w[0]))w[0]=w[0][0].toLowerCase()+w[0].slice(1);return w};

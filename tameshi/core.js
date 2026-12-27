@@ -3,7 +3,7 @@
 // TK＝体験版の設定（taiken.js）。ふつうの版では無い
 const TK=root.TAIKEN,Mono=root.Mono||require('./mono.js'),GR=root.GRADES||require('./grade.js'),SUB=['calc','kanji','story'],G=(s,k)=>GR[s.sub[k]],
 // 中1の教科と、今日の問題を入れておく所。中1は6教科になるので、どれでも3つ終われば1周
-QK={eng:'e',soc:'s',math:'m',sci:'r',koku:'j'},jobs=s=>[s.sub.calc===2?'kuku':s.sub.calc===7?'eng':'calc','kanji',s.sub.story===7?'soc':'story',...(s.sub.calc===7?['math']:[]),...(s.sub.kanji===7?['koku']:[]),...(s.sub.story===7?['sci']:[])];
+QK={eng:'e',soc:'s',math:'m',sci:'r',koku:'j'},jobs=s=>[s.sub.calc===2?'kuku':s.sub.calc===7?'eng':'calc','kanji',s.sub.story===7?'soc':'story',...(s.sub.calc===7?['math']:[]),...(s.sub.kanji===7?['koku']:[]),...(s.sub.story===7?['sci']:[]),...(s.sub.calc===2&&!TK&&!s.dan?.tani?['tani']:[])];
 const ORDER=TK?.dan||[5,2,3,4,6,7,8,9,1],GAP=[1,7];
 const p2=n=>String(n).padStart(2,'0');
 const dayKey=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -40,8 +40,12 @@ const giftLeft=s=>!TK&&s.ie.got.length<Object.keys(IE.name).length*3;
 const nameFix=t=>typeof t==='string'?[...t.replace(/\s+/g,' ').trim()].slice(0,12).join(''):'';
 // 打った言葉から出す案。「ゆう」→「ゆうの島」「ゆう」
 const nameIdeas=t=>{const n=[...nameFix(t)].slice(0,10).join('');return!n?[]:/(島|しま)$/.test(n)?[n]:[n+(/の$/.test(n)?'島':'の島'),n]};
-const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kabe:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},eng:{},soc:{},math:{},sci:{},koku:{},sei:'',nm:'',past:{},ie:newIe(),mono:Mono.newMono(),tomo:[],pad:'',oto:'',hikae:''});
-function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.mono=Mono.fixMono(o.mono,s);s.tomo=Mono.fixTomo(o.tomo);s.pad=o.pad==='os'?'os':'';s.oto=o.oto==='off'?'off':'';s.nm=nameFix(o.nm);s.hikae=/^\d{4}-\d\d-\d\d$/.test(o.hikae)?o.hikae:'';return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
+// だんかいの記録（中身の決まりは dankai.js）。形がおかしい所は、無かったことにする
+const fixDan=o=>{const d={tome:{},mata:{},agari:{},r:{},tani:o?.tani?1:0};for(const k of SUB){const t=o?.tome?.[k],a=o?.agari?.[k],r=o?.r?.[k];if(GR[t]?.sub[k])d.tome[k]=t;if(GR[a]?.sub[k])d.agari[k]=a;if(/^\d{4}-\d\d-\d\d$/.test(o?.mata?.[k]))d.mata[k]=o.mata[k];if(Array.isArray(r))d.r[k]=r.slice(-10).map(v=>v?1:0)}return d};
+// さいきんの10問の〇×
+const tumi=(s,k,ok)=>{if(s.dan)s.dan.r[k]=[...(s.dan.r[k]||[]),ok?1:0].slice(-10)};
+const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kabe:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},eng:{},soc:{},math:{},sci:{},koku:{},sei:'',nm:'',past:{},ie:newIe(),mono:Mono.newMono(),tomo:[],pad:'',oto:'',hikae:'',dan:fixDan()});
+function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.dan=fixDan(o.dan);s.mono=Mono.fixMono(o.mono,s);s.tomo=Mono.fixTomo(o.tomo);s.pad=o.pad==='os'?'os':'';s.oto=o.oto==='off'?'off':'';s.nm=nameFix(o.nm);s.hikae=/^\d{4}-\d\d-\d\d$/.test(o.hikae)?o.hikae:'';return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
 const learned=(s,a,b)=>(s.kuku[a+'x'+b]?.ok||[]).length>=2;
 // skip＝おうちの人が「もうできる」にした段
 const danDone=(s,a)=>{if(s.skip[a])return true;for(let b=1;b<=9;b++)if(!learned(s,a,b))return false;return true};
@@ -59,7 +63,7 @@ function pickKuku(s,day,rnd=Math.random){
  const late=x=>f(x)?.due&&!f(x).gap?3:f(x)?.last===day?2:learned(s,...x)?1:0;L.map(x=>[late(x),rnd(),x]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).forEach(x=>put(...x[2]));
  while(out.length<6)put(ORDER[Math.floor(rnd()*ORDER.length)],1+Math.floor(rnd()*9));
  return out}
-function answerKuku(s,a,b,{ok,hint},day){mark(s.kuku[a+'x'+b]||(s.kuku[a+'x'+b]={ok:[],due:null,gap:0,miss:0}),ok,hint,day)}
+function answerKuku(s,a,b,{ok,hint},day){tumi(s,'calc',ok);mark(s.kuku[a+'x'+b]||(s.kuku[a+'x'+b]={ok:[],due:null,gap:0,miss:0}),ok,hint,day)}
 // 復習の決まり：まちがえたら次の日。ヒントなしで合格するまで毎日。合格したら1週間後にもう一度。それもできたら終わり
 // まちがえずにおぼえたもの（ちがう日に2回）も、1週間後に1回たしかめる
 function mark(f,ok,hint,day){const now=f.due&&f.due<=day,old=f.ok.length>1;f.last=day;
@@ -81,13 +85,15 @@ function pickKanji(s,day,all,pool=all){const st=k=>s.kset[k],A=all.filter(k=>st(
  for(const later of[false,true])for(const l of[A,B]){l.filter(k=>f(k)&&!knows(s,k)&&(later||!f(k).due&&f(k).last!==day)).forEach(put);if(!later)l.filter(k=>!f(k)).forEach(put)}
  const old=k=>f(k)?.last||'';for(const l of[list,all])for(const k of[...l].sort((x,y)=>old(x)<old(y)?-1:old(x)>old(y)?1:0))put(k);
  return out}
-function answerKanji(s,k,{ok,hint},day){const f=s.kanji[k]||(s.kanji[k]={ok:[],due:null,gap:0,miss:0});mark(f,ok,hint,day)}
-const answerCalc=(s,id,{ok,hint},day)=>mark(s.calc[id]||(s.calc[id]={ok:[],due:null,gap:0,miss:0}),ok,hint,day);
+function answerKanji(s,k,{ok,hint},day){tumi(s,'kanji',ok);const f=s.kanji[k]||(s.kanji[k]={ok:[],due:null,gap:0,miss:0});mark(f,ok,hint,day)}
+const answerCalc=(s,id,{ok,hint},day)=>(tumi(s,'calc',ok),mark(s.calc[id]||(s.calc[id]={ok:[],due:null,gap:0,miss:0}),ok,hint,day));
 // ── おはなし：復習の日はそれを1問、なければ今の段階の続き ──
 // 出す順：はじめからある問題2つに、あとで足した問題を1つ混ぜる
-const jun=s=>{const{story:N,moto=N}=G(s,'story'),B=Math.min(N,moto),o=[];let x=B;for(let i=0;i<B;i++){o.push(i);if(i%2&&x<N)o.push(x++)}while(x<N)o.push(x++);return o},ima=(s,lv)=>{const o=jun(s);return`${lv}-${o[(s.at[lv]|0)%o.length]}`};
-function pickStory(s,day){const r=Object.entries(s.again).filter(([,f])=>f.due<=day).sort((x,y)=>(x[1].gap>0)-(y[1].gap>0)||(x[1].due<y[1].due?-1:1))[0];return r?r[0]:ima(s,s.lv)}
-function answerStory(s,id,{miss,hint},day){const lv=+id[0];if(id===ima(s,lv))s.at[lv]=(s.at[lv]|0)+1;s.story++;s.log=[...s.log,[day,lv,hint,miss?1:0]].slice(-30);
+const jun=s=>{const{story:N,moto=N}=G(s,'story'),B=Math.min(N,moto),o=[];let x=B;for(let i=0;i<B;i++){o.push(i);if(i%2&&x<N)o.push(x++)}while(x<N)o.push(x++);return o},
+// かさ・長さを出さない設定のときは、おはなしの水と長さの問題（KASA）も とばす。番号は変えない
+nuki=(s,id)=>!!s.dan?.tani&&s.sub.story===2&&!!root.KASA?.has(id),imaI=(s,lv)=>{const o=jun(s);let i=s.at[lv]|0;for(let n=0;n<o.length&&nuki(s,`${lv}-${o[i%o.length]}`);n++)i++;return i},ima=(s,lv)=>{const o=jun(s);return`${lv}-${o[imaI(s,lv)%o.length]}`};
+function pickStory(s,day){const r=Object.entries(s.again).filter(([i,f])=>f.due<=day&&!nuki(s,i)).sort((x,y)=>(x[1].gap>0)-(y[1].gap>0)||(x[1].due<y[1].due?-1:1))[0];return r?r[0]:ima(s,s.lv)}
+function answerStory(s,id,{miss,hint},day){const lv=+id[0];tumi(s,'story',!miss&&hint<4);if(id===ima(s,lv))s.at[lv]=imaI(s,lv)+1;s.story++;s.log=[...s.log,[day,lv,hint,miss?1:0]].slice(-30);
  const f=s.again[id];// 答えまで見たとき（ヒント4）も、まだ合格にしない
  if(miss||hint>=4)s.again[id]={due:addDays(day,GAP[0]),gap:0};else if(f&&f.due<=day){f.gap++;if(f.gap<GAP.length)f.due=addDays(day,GAP[f.gap]);else delete s.again[id]}
  if(lv!==s.lv)return;s.up=!miss&&!hint?s.up+1:0;s.down=hint>=4?s.down+1:0;
@@ -96,8 +102,8 @@ function answerStory(s,id,{miss,hint},day){const lv=+id[0];if(id===ima(s,lv))s.a
 const PART=()=>({lv:1,up:0,down:0,at:{},again:{},log:[]});
 function setSub(s,k,g){const o=s.sub[k],t=s.today;if(o===g||!SUB.includes(k)||!GR[g]?.sub[k])return;
  if(k==='story'){const d=t.done.story||t.done.soc||t.done.sci;delete t.done.story;delete t.done.soc;delete t.done.sci;t.s=t.r=null;if(d)t.done[g===7?'soc':'story']=true;if(o)s.past[o]=Object.fromEntries(Object.keys(PART()).map(n=>[n,s[n]]));Object.assign(s,PART(),s.past[g]);delete s.past[g]}
- s.sub[k]=g;if(k==='kanji'){if(o>=1)s.kmae=o;t.k=t.j=null;if(t.done.koku){delete t.done.koku;t.done.kanji=true}}
- if(k==='calc'){t.q=t.c=t.e=t.m=null;const d=t.done.kuku||t.done.calc||t.done.eng||t.done.math;delete t.done.kuku;delete t.done.calc;delete t.done.eng;delete t.done.math;if(d)t.done[jobs(s)[0]]=true}}
+ s.sub[k]=g;if(s.dan){s.dan.r[k]=[];delete s.dan.agari[k]}if(k==='kanji'){if(o>=1)s.kmae=o;t.k=t.j=null;if(t.done.koku){delete t.done.koku;t.done.kanji=true}}
+ if(k==='calc'){t.q=t.c=t.e=t.m=null;const d=t.done.kuku||t.done.tani||t.done.calc||t.done.eng||t.done.math;delete t.done.kuku;delete t.done.calc;delete t.done.eng;delete t.done.math;delete t.done.tani;if(d)t.done[jobs(s)[0]]=true}}
 // はじめに学年を選んだとき：3つとも同じ所から始める
 const setGrade=(s,g)=>{if(!GR[g]?.sub.calc)return;SUB.forEach(k=>setSub(s,k,g));s.g=g};
 // ── おうちの人の画面 ──
@@ -139,6 +145,6 @@ const T={1:'いんいちが いち,いんにが に,いんさんが さん,い�
 8:'はちいちが はち,はちに じゅうろく,はちさん にじゅうし,はちし さんじゅうに,はちご しじゅう,はちろく しじゅうはち,はちしち ごじゅうろく,はっぱ ろくじゅうし,はっく しちじゅうに',
 9:'くいちが く,くに じゅうはち,くさん にじゅうしち,くし さんじゅうろく,くご しじゅうご,くろく ごじゅうし,くしち ろくじゅうさん,くは しちじゅうに,くく はちじゅういち'};
 const READ={};for(const a in T){READ[a]={};T[a].split(',').forEach((t,i)=>READ[a][i+1]=t)}
-const api={nakama,juu,TONARI,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
+const api={GR,tumi,nakama,juu,TONARI,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
 if(typeof module!=='undefined')module.exports=api;else root.Core=api;
 })(typeof window!=='undefined'?window:globalThis);

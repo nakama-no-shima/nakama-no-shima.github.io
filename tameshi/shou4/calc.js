@@ -31,7 +31,7 @@ const G={
  ['帯分数の たし算',r=>{const d=I(r,4,9),x=I(r,1,4),y=I(r,1,4),a=I(r,1,d-2),b=I(r,1,d-1-a);return{q:`${x}と [${a}/${d}] ＋ ${y}と [${b}/${d}] ＝ ${x+y}と [□/${d}]`,a:a+b,h:[`整数と 分数に 分けて 考えよう`,`整数は ${x} ＋ ${y} ＝ ${x+y}`,`分数の 上は ${a} ＋ ${b}`]}}],
  ['くり下がる 帯分数の ひき算',r=>{const d=I(r,4,9),y=I(r,1,3),x=y+I(r,2,4),b=I(r,2,d-1),a=I(r,1,b-1);return{q:`${x}と [${a}/${d}] − ${y}と [${b}/${d}] ＝ ${x-y-1}と [□/${d}]`,a:a+d-b,h:[`[${a}/${d}]から [${b}/${d}]は ひけないね`,`${x}から 1を かりて、${x-1}と [${a+d}/${d}]に しよう`,`${a+d} − ${b} は？`]}}]]};
 // レベルごとの分野と、その名前。3つ目は1日の問題の数（なければ2）。小2は、九九のあとに出す分だけ。番号は分野の名前＋順番
-const K={I,pick,dec},ALL={1:(globalThis.CALC1||require('../shou1/calc.js'))(K),2:(globalThis.CALC2||require('../shou2/calc.js'))(K),3:(globalThis.CALC3||require('../shou3/calc.js'))(K),4:G,5:(globalThis.CALC5||require('../shou5/calc.js'))(K),6:(globalThis.CALC6||require('../shou6/calc.js'))(K)},GROUPS={2:[['kasa','かさ・長さ']],1:[['tashi','たし算'],['hiki','ひき算'],['kazu','数・時計']],5:[['shoA','小数のかけ算・わり算'],['bunA','倍数・約数・分数'],['kuraA','割合・速さ・図形']],6:[['bunB','分数のかけ算・わり算'],['hiB','比・文字・比例'],['zuB','円・体積・場合の数']],3:[['kake','九九・かけ算'],['wari','わり算'],['tasu','たし算・ひき算（大きい数・小数・分数）'],['omo','重さ・道のり',1]],4:[['kuku','九九・かけ算・わり算'],['shosu','小数'],['bunsu','分数']]};
+const K={I,pick,dec},ALL={1:(globalThis.CALC1||require('../shou1/calc.js'))(K),2:(globalThis.CALC2||require('../shou2/calc.js'))(K),3:(globalThis.CALC3||require('../shou3/calc.js'))(K),4:G,5:(globalThis.CALC5||require('../shou5/calc.js'))(K),6:(globalThis.CALC6||require('../shou6/calc.js'))(K)},GROUPS={2:[['kasa','かさ・長さ',5]],1:[['tashi','たし算'],['hiki','ひき算'],['kazu','数・時計']],5:[['shoA','小数のかけ算・わり算'],['bunA','倍数・約数・分数'],['kuraA','割合・速さ・図形']],6:[['bunB','分数のかけ算・わり算'],['hiB','比・文字・比例'],['zuB','円・体積・場合の数']],3:[['kake','九九・かけ算'],['wari','わり算'],['tasu','たし算・ひき算（大きい数・小数・分数）'],['omo','重さ・道のり',1]],4:[['kuku','九九・かけ算・わり算'],['shosu','小数'],['bunsu','分数']]};
 const TYPES={},LIST=[];for(const lv in ALL)for(const g in ALL[lv])ALL[lv][g].forEach(([name,make],i)=>{const id=g+i;TYPES[id]={id,g,lv:+lv,name,make};LIST.push(id)});
 const listOf=lv=>LIST.filter(i=>TYPES[i].lv===lv);
 const make=(id,r=Math.random)=>{const p=TYPES[id].make(r);return{...p,a:String(p.a),id}};
@@ -43,6 +43,8 @@ function pickCalc(s,day,r=Math.random){const out=[];for(const [g,,N=2] of GROUPS
   l.push(...due.slice(0,N));const now=ids.find(i=>!learned(s,i)&&!(s.calc[i]?.due>day))||ids.find(i=>!learned(s,i));if(l.length<N&&now&&!l.includes(now))l.push(now);
   const wk=Core.weakOne(s.calc,day,use)[0];if(l.length<N&&wk)l.push(wk);
   const old=ids.filter(i=>learned(s,i)&&!s.skip[i]);
+  // かさ・長さは5問：まだの種類を3つまで順に混ぜる
+  if(g==='kasa'){const m=ids.filter(i=>!learned(s,i)).slice(0,3),o=m.length?m:old;for(let i=l.includes(o[0])?1:0;l.length<N&&o.length;i++)l.push(o[i%o.length])}
   // 2問めは、おぼえた種類の復習（九九はずっと出す）。なければ同じ種類をもう1問
   while(l.length<N)l.push((g==='kuku'||g==='kake')&&!l.includes(g+'0')&&!s.skip[g+'0']?g+'0':old.length?pick(r,old):now||pick(r,ids));
   const seen=[];for(const i of l){let p,n=0;do p=make(i,r);while(seen.includes(p.q)&&n++<20);seen.push(p.q);out.push(p)}}return out}
