@@ -129,7 +129,8 @@ const TONARI=['K','Ne','Si'];
 function site(s){let n=s.ie.isl;if(s.ie.n<IE.order.length)return{name:'家',at:s.ie.n,need:IE.order.length};if(TK)return{name:'',at:0,need:0};for(const [name,need] of SITES){if(n<need)return{name,at:n,need};n-=need}return{name:'',at:0,need:0}}
 // ── 住人 ── 水素と酸素は はじめから。あとの子は、家が できていくと 住みつく。家の形だけで決まるので、記録は増えない
 // きのこの仲間の数：はじめは2人。工事が1つ進むたびに1人ふえて、12人まで（友達の島は 家と工事の数から）
-const nakama=s=>Math.min(12,2+(s.steps??Object.keys(s.ie.pick).length+s.ie.isl));
+// 2026-12-25 までに遊んでいた島は、はじめから12人いた。その子たちは へらさない
+const nakama=s=>s.days?.some(d=>d<='2026-12-25')?12:Math.min(12,2+(s.steps??Object.keys(s.ie.pick).length+s.ie.isl));
 const juu=s=>{const l=look(s);return['H','O',...(l.size>=0?['He']:[]),...(l.roof>=0?['C']:[]),...(l.wall>=0?['Au']:[]),...(l.win>=0?['Na']:[]),...(l.yard>=0?['Ag']:[]),...(l.extra>=0?['Fe']:[]),...(s.ie.isl>=10?TONARI:[])]};
 // きょうの おねがい：1日1つ。まだ やっていない しごとを だれかが たのむ。{k:だれ, j:しごと, ok:できた}
 function nega(s,day){const t=roll(s,day),J=jobs(s),n=t.nega;if(n&&(n.ok||J.includes(n.j)&&!t.done[n.j]))return n;const l=J.filter(j=>!t.done[j]),K=juu(s),d=s.days.length;return t.nega=l.length?{k:n?.k||K[d%K.length],j:l[(d+1)%l.length],ok:false}:null}
