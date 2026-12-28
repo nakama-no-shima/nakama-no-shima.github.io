@@ -1,7 +1,7 @@
 // 出題・復習・工事・記録のしくみ。画面のことは知らない
 (root=>{
 // TK＝体験版の設定（taiken.js）。ふつうの版では無い
-const TK=root.TAIKEN,Mono=root.Mono||require('./mono.js'),GR=root.GRADES||require('./grade.js'),SUB=['calc','kanji','story'],G=(s,k)=>GR[s.sub[k]],
+const TK=root.TAIKEN,Mono=root.Mono||require('./mono.js'),GR=root.GRADES||require('./grade.js'),Koto=TK?null:root.Koto||require('./kotowaza.js'),SUB=['calc','kanji','story'],G=(s,k)=>GR[s.sub[k]],
 // 中1の教科と、今日の問題を入れておく所。中1は6教科になるので、どれでも3つ終われば1周
 QK={eng:'e',soc:'s',math:'m',sci:'r',koku:'j'},jobs=s=>[s.sub.calc===2?'kuku':s.sub.calc===7?'eng':'calc','kanji',s.sub.story===7?'soc':'story',...(s.sub.calc===7?['math']:[]),...(s.sub.kanji===7?['koku']:[]),...(s.sub.story===7?['sci']:[]),...(s.sub.calc===2&&!TK&&!s.dan?.tani?['tani']:[])];
 const ORDER=TK?.dan||[5,2,3,4,6,7,8,9,1],GAP=[1,7];
@@ -45,8 +45,8 @@ const fixDan=o=>{const d={tome:{},mata:{},agari:{},r:{},tani:o?.tani?1:0};for(co
 // さいきんの10問の〇×
 const tumi=(s,k,ok)=>{if(s.dan)s.dan.r[k]=[...(s.dan.r[k]||[]),ok?1:0].slice(-10)};
 const newMura=()=>({v:2,l:Array(MURA).fill(''),iru:['H','O'],sima:1,kg:{},so:{g:[],o:{}},wait:false});
-const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kabe:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},eng:{},soc:{},math:{},sci:{},koku:{},sei:'',nm:'',past:{},ie:newIe(),mono:Mono.newMono(),tomo:[],pad:'',oto:'',hikae:'',dan:fixDan(),...(TK?{}:{mura:newMura()})});
-function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.dan=fixDan(o.dan);if(!TK)naosu(s,o.mura||null);s.mono=Mono.fixMono(o.mono,s);s.tomo=Mono.fixTomo(o.tomo);s.pad=o.pad==='os'?'os':'';s.oto=o.oto==='off'?'off':'';s.nm=nameFix(o.nm);s.hikae=/^\d{4}-\d\d-\d\d$/.test(o.hikae)?o.hikae:'';return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
+const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kabe:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},eng:{},soc:{},math:{},sci:{},koku:{},sei:'',nm:'',past:{},ie:newIe(),mono:Mono.newMono(),tomo:[],pad:'',oto:'',hikae:'',dan:fixDan(),...(TK?{}:{mura:newMura(),turi:Koto.atarasii()})});
+function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.dan=fixDan(o.dan);if(!TK){naosu(s,o.mura||null);s.turi=Koto.fix(o.turi)}s.mono=Mono.fixMono(o.mono,s);s.tomo=Mono.fixTomo(o.tomo);s.pad=o.pad==='os'?'os':'';s.oto=o.oto==='off'?'off':'';s.nm=nameFix(o.nm);s.hikae=/^\d{4}-\d\d-\d\d$/.test(o.hikae)?o.hikae:'';return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
 const learned=(s,a,b)=>(s.kuku[a+'x'+b]?.ok||[]).length>=2;
 // skip＝おうちの人が「もうできる」にした段
 const danDone=(s,a)=>{if(s.skip[a])return true;for(let b=1;b<=9;b++)if(!learned(s,a,b))return false;return true};
@@ -123,7 +123,7 @@ async function unpack(t){try{const m=String(t).replace(/\s/g,'').match(/SHIMA2\.
  const s=r.save,n=newSave();for(const k in n)if(typeof s[k]!==typeof n[k]||Array.isArray(s[k])!==Array.isArray(n[k])||s[k]===null)return null;s.today={day:String(s.today.day||''),done:s.today.done||{},built:!!s.today.built};return s}catch{return null}}
 // 3つ終わるたびに1周。1日に何周でもできる（built は、前の版で1周終わったしるし）
 const roll=(s,day)=>{if(s.today.day!==day||s.today.built)s.today={day,done:{},built:false};return s.today};
-function finishJob(s,job,day){const t=roll(s,day);t.done[job]=true;s.mono.star++;if(!s.days.includes(day))s.days.push(day);if(jobs(s).filter(j=>t.done[j]).length>=3){t.done={};s.steps++;if(!s.ie.n){s.ie.wait=true;return{built:true,pick:true}}const koji=erabi(s).length>0;if(koji)s.mura.wait=true;return{built:true,koji,gift:nextSlot(s)?'':gift(s)}}return{built:false}}
+function finishJob(s,job,day){const t=roll(s,day);t.done[job]=true;s.mono.star++;if(s.turi)Koto.esa(s.turi);if(!s.days.includes(day))s.days.push(day);if(jobs(s).filter(j=>t.done[j]).length>=3){t.done={};s.steps++;if(!s.ie.n){s.ie.wait=true;return{built:true,pick:true}}const koji=erabi(s).length>0;if(koji)s.mura.wait=true;return{built:true,koji,gift:nextSlot(s)?'':gift(s)}}return{built:false}}
 const SITES=[['花畑',5],['ツリーハウス',5],['とうだい',5],['つぎの島',3]];
 // はしが できたら、つぎの島に住む子たち（家を建てる前の版の島）
 const TONARI=['K','Ne','Si'];
