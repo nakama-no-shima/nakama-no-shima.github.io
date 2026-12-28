@@ -44,7 +44,7 @@ const nameIdeas=t=>{const n=[...nameFix(t)].slice(0,10).join('');return!n?[]:/(�
 const fixDan=o=>{const d={tome:{},mata:{},agari:{},r:{},tani:o?.tani?1:0};for(const k of SUB){const t=o?.tome?.[k],a=o?.agari?.[k],r=o?.r?.[k];if(GR[t]?.sub[k])d.tome[k]=t;if(GR[a]?.sub[k])d.agari[k]=a;if(/^\d{4}-\d\d-\d\d$/.test(o?.mata?.[k]))d.mata[k]=o.mata[k];if(Array.isArray(r))d.r[k]=r.slice(-10).map(v=>v?1:0)}return d};
 // さいきんの10問の〇×
 const tumi=(s,k,ok)=>{if(s.dan)s.dan.r[k]=[...(s.dan.r[k]||[]),ok?1:0].slice(-10)};
-const newMura=()=>({v:2,l:Array(MURA).fill(''),iru:['H','O'],sima:1,kg:{},wait:false});
+const newMura=()=>({v:2,l:Array(MURA).fill(''),iru:['H','O'],sima:1,kg:{},so:{g:[],o:{}},wait:false});
 const newSave=(g=2)=>({v:1,g,sub:{calc:g,kanji:g,story:g},kuku:{},days:[],today:{day:'',done:{},built:false},steps:0,story:0,wear:0,roof:0,kabe:0,kanji:{},lv:1,up:0,down:0,at:{},again:{},skip:{},kset:{},log:[],calc:{},eng:{},soc:{},math:{},sci:{},koku:{},sei:'',nm:'',past:{},ie:newIe(),mono:Mono.newMono(),tomo:[],pad:'',oto:'',hikae:'',dan:fixDan(),...(TK?{}:{mura:newMura()})});
 function parseSave(t){if(t==null)return{save:newSave(),bad:false};try{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)throw 0;const s={...newSave(),...o};if(s.g!==0&&!GR[s.g]?.sub.calc)s.g=2;s.sub=Object.fromEntries(SUB.map(k=>[k,s.g&&GR[o.sub?.[k]]?.sub[k]?o.sub[k]:s.g]));s.ie=fixIe(o.ie,s.steps);s.dan=fixDan(o.dan);if(!TK)naosu(s,o.mura||null);s.mono=Mono.fixMono(o.mono,s);s.tomo=Mono.fixTomo(o.tomo);s.pad=o.pad==='os'?'os':'';s.oto=o.oto==='off'?'off':'';s.nm=nameFix(o.nm);s.hikae=/^\d{4}-\d\d-\d\d$/.test(o.hikae)?o.hikae:'';return{save:s,bad:false}}catch{return{save:newSave(),bad:true}}}
 const learned=(s,a,b)=>(s.kuku[a+'x'+b]?.ok||[]).length>=2;
@@ -145,13 +145,25 @@ const hiraku=m=>{if(m.sima<4&&aki(m)<0)return++m.sima;return 0};
 //  つぎの島に できていた きのこの家（工事22・23回目）は、つぎの島の 入れる家にする。家具も そろえておく。はしを作り始めていたら、はしは できあがり
 // 住人への プレゼント [名前, ほし]。okuri.js と同じ順
 const OKURI={H:[['ぼうえんきょう',2],['ロケット',3],['たいようの かざり',1]],O:[['うきわと ボール',1],['しんじゅの 貝',3],['ふねの かじ',2]],He:[['ふうせんの 犬',2],['ききゅうの オルゴール',3],['たこ',1]],C:[['木の 汽車',1],['木馬',3],['はと時計',2]],Au:[['金の トロフィー',2],['金の 鳥かご',3],['王さまの 絵',1]],Na:[['3だんの ケーキ',3],['パンの かご',1],['フライパンの 時計',2]],Ag:[['小さな ふん水',3],['うさぎの うえ木',2],['ちょうの かざり',1]],Fe:[['ロボットの 犬',3],['赤い 車',2],['しんごうき',1]],K:[['にわとりと ひよこ',3],['スイカ',1],['みつばちの 時計',2]],Ne:[['ギター',2],['ゲームき',3],['流れ星の 明かり',1]],Si:[['ふくろうの おきもの',2],['すな時計',1],['水しょうの 時計',3]]};
+// 家の外の かざり [名前, ほし]。soto.js と同じ順。1回買うと、どの家の前にも おける。mura.so={g:買った物, o:{家:[左,右]}}（ie＝自分の家、-1＝なし）
+const SOTO=[['明かり',3],['花だん',3],['ポスト',3],['はた',4],['かざぐるま',4],['ふうせん',4],['ねこの おきもの',4],['雪だるま',5]],SORA=2;
+const sotoIe=s=>[...(s.ie.n?['ie']:[]),...s.mura.l.filter(Boolean)];
+const fixSoto=(o,ie)=>{const g=[...new Set(Array.isArray(o?.g)?o.g:[])].filter(i=>Number.isInteger(i)&&SOTO[i]),r={};for(const k of ie){const v=o?.o?.[k];if(!Array.isArray(v))continue;const a=[0,1].map(q=>g.includes(v[q])?v[q]:-1);if(a[0]===a[1])a[1]=-1;if(a.some(i=>i>=0))r[k]=a}return{g,o:r}};
+// おくと どうなるか。もうある物は しまう。あいている方へ、なければ 左と入れかえる
+const sotoTame=(s,k,i)=>{const a=[...(s.mura.so.o[k]||[-1,-1])],q=a.indexOf(i),e=a.indexOf(-1);if(q>=0)a[q]=-1;else a[e<0?0:e]=i;return a};
+function sotoOku(s,k,i){const m=s.mura?.so;if(!m?.g.includes(i)||!sotoIe(s).includes(k))return false;const a=sotoTame(s,k,i),o={...m.o};if(a.some(x=>x>=0))o[k]=a;else delete o[k];m.o=o;return true}
+function sotoKau(s,k,i){const m=s.mura?.so,c=SOTO[i]?.[1];if(!m||!c||m.g.includes(i)||s.mono.star<c||!sotoIe(s).includes(k))return false;s.mono.star-=c;m.g=[...m.g,i];return sotoOku(s,k,i)}
+// 花火は 何回でも。にじは 買った日は ずっと 出ている（mura.ni＝その日）
+function hanabi(s){if(!s.mura||s.mono.star<SORA)return false;s.mono.star-=SORA;return true}
+const nijiAru=(s,day)=>!!s.mura&&s.mura.ni===day;
+function niji(s,day){if(!s.mura||nijiAru(s,day)||s.mono.star<SORA)return false;s.mono.star-=SORA;s.mura.ni=day;return true}
 const uri=x=>kie(x)?KAGU:OKURI[x]||[];
 function fixMura(o,s){const m=newMura(),mae=o?.v!==2,L=Array.isArray(o?.l)?o.l:[],n=s.ie.isl;m.wait=o?.wait===true;
  if(!mae){L.slice(0,MURA).forEach((x,i)=>{if((kie(x)||JUU.includes(x))&&!m.l.includes(x))m.l[i]=x});m.sima=num(o.sima,1,4);for(const x of m.l)if(x){const g=[...new Set(Array.isArray(o.kg?.[x])?o.kg[x]:[])].filter(i=>uri(x)[i]);if(kie(x)||g.length)m.kg[x]=g}}
  else{let k=0;const kk=()=>{const x='k'+k++;m.kg[x]=KAGU.map((_,i)=>i);return x},K=Math.min(6,MURA-new Set(L.filter(x=>JUU.includes(x))).size),D=Math.min(K,n>22?3:n>21?1:0);for(let i=0;i<D;i++)m.l[3+i]=kk();if(n>5)m.sima=2;
   for(const x of L[0]==='k'?L.slice(1):L){const i=m.l.indexOf('');if(i>=0&&(x==='k'?k<K:JUU.includes(x)&&!m.l.includes(x)))m.l[i]=x==='k'?kk():x}}
  m.l.forEach((x,i)=>{if(x)m.sima=Math.max(m.sima,simaOf(i))});while(hiraku(m));
- const iru=Array.isArray(o?.iru)?['H','O',...o.iru]:juuIe(s);m.iru=JUU.filter(x=>iru.includes(x)||m.l.includes(x));return m}
+ const iru=Array.isArray(o?.iru)?['H','O',...o.iru]:juuIe(s);m.iru=JUU.filter(x=>iru.includes(x)||m.l.includes(x));m.so=fixSoto(o?.so,sotoIe({ie:s.ie,mura:m}));if(typeof o?.ni==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.ni))m.ni=o.ni;return m}
 function naosu(s,o=s.mura){const mae=o?.v!==2,n=s.ie.isl;s.mura=fixMura(o,s);s.ie.isl=mae?n<6?n:n<11?5:n<21?n-5:[16,16,16,17,18][n-21]:Math.min(ISL,n);if(!erabi(s).length)s.mura.wait=false;return s}
 // 建てられる物の のこりの数（i＝自分の家、j＝住人の家、s＝島の工事、k＝きのこの家）
 const nokoru=s=>{const l=s.mura.l,k=l.filter(kie).length,a=l.filter(x=>!x).length;return{i:IE.order.length-s.ie.n,k:Math.min(a,Math.max(0,KINOKO-k)),j:Math.min(a,JUU.length-l.filter(x=>JUU.includes(x)).length),s:ISL-s.ie.isl}};
@@ -183,6 +195,6 @@ const T={1:'いんいちが いち,いんにが に,いんさんが さん,い�
 8:'はちいちが はち,はちに じゅうろく,はちさん にじゅうし,はちし さんじゅうに,はちご しじゅう,はちろく しじゅうはち,はちしち ごじゅうろく,はっぱ ろくじゅうし,はっく しちじゅうに',
 9:'くいちが く,くに じゅうはち,くさん にじゅうしち,くし さんじゅうろく,くご しじゅうご,くろく ごじゅうし,くしち ろくじゅうさん,くは しちじゅうに,くく はちじゅういち'};
 const READ={};for(const a in T){READ[a]={};T[a].split(',').forEach((t,i)=>READ[a][i+1]=t)}
-const api={OKURI,uri,basho,erabi,nokoru,koji,ie,naosu,kie,simaOf,SAKAI,KIE,KAGU,kieNe,kieKau,kaguKau,MURA,ISL,GR,tumi,nakama,juu,TONARI,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
+const api={SOTO,SORA,sotoIe,sotoTame,sotoOku,sotoKau,hanabi,niji,nijiAru,OKURI,uri,basho,erabi,nokoru,koji,ie,naosu,kie,simaOf,SAKAI,KIE,KAGU,kieNe,kieKau,kaguKau,MURA,ISL,GR,tumi,nakama,juu,TONARI,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
 if(typeof module!=='undefined')module.exports=api;else root.Core=api;
 })(typeof window!=='undefined'?window:globalThis);

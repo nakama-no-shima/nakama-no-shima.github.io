@@ -2,7 +2,7 @@
 const Mura={
 // [x, z, ドアの向き]。自分の島3・つぎの島4・お花の島4・森の島3。前からある木や花は、niwa.js が よけて見せる
 BA:[[-4.15,-1.05,.42],[7.75,.75,.3],[10.25,2,-.15],...[[1,3.1,-2.9,-.4],[1,0,-4,0],[1,-3.1,-2.9,.4],[1,-4.1,.5,.95],[2,3.1,-2.9,-.4],[2,0,-4,0],[2,-3.1,-2.9,.4],[2,-4.1,.5,.95],[3,2.7,-3.1,-.35],[3,-.6,-4,0],[3,-3.7,-2.1,.6]].map(([i,x,z,r])=>[World.SIMA[i][0]+x,World.SIMA[i][1]+z,r])],
-HANKEI:1,
+HANKEI:1,gy:(x,z,i)=>i<3?World.h(x,z):World.hi(x-World.SIMA[Core.simaOf(i)-1][0],z-World.SIMA[Core.simaOf(i)-1][1]),
 make(S,W){
 const {mesh,rb,h}=World,PI=Math.PI,memo={},std=(c,o={})=>memo[c+JSON.stringify(o)]||(memo[c+JSON.stringify(o)]=World.std(c,o)),V=(...a)=>new T.Vector3(...a),cy=(a,b,c,n=24)=>new T.CylinderGeometry(a,b,c,n),sp=(r,n=20)=>new T.SphereGeometry(r,n,Math.ceil(n*.7)),la=(p,n=40)=>new T.LatheGeometry(p.map(a=>new T.Vector2(...a)),n);
 const wood=W.wood,dark=W.dark,white=std('#fbf4e4'),glow=std('#ffe9a0',{emissive:'#ffcf60',emissiveIntensity:.7}),gold=std('#e0b34a',{metalness:.7,roughness:.3}),stone=std('#a8a196',{roughness:.92}),green=std('#5f9a3a');
@@ -134,7 +134,7 @@ const KIND={
 const all=[];let L=[];
 const kesu=g=>{S.remove(g);g.traverse(o=>{if(o.isMesh&&!o.geometry.userData.keep)o.geometry.dispose()})};
 // l＝建てた順。neu＝新しくできた番目（ふくらんで出てくる）
-const gy=(x,z,i)=>i<3?h(x,z):World.hi(x-World.SIMA[Core.simaOf(i)-1][0],z-World.SIMA[Core.simaOf(i)-1][1]);
+const gy=Mura.gy;
 const set=(l,neu=-1,t=0)=>{Mura.BA.forEach((b,i)=>{const o=all[i],k=l[i]||'';if((o?.k||'')===k)return;if(o){kesu(o.g);all[i]=null}if(!k)return;const[x,z,r]=b,g=new T.Group();g.position.set(x,gy(x,z,i)-.01,z);g.rotation.y=r;S.add(g);g.updateMatrixWorld(true);const tick=(KIND[k]||KIND._)(g);World.bake(g);g.t=i===neu?t:null;all[i]={k,g,i,tick}});L=nokori().map(({i})=>[Mura.BA[i][0],Mura.BA[i][1],Mura.HANKEI,...mae(i,1.4),i])},nokori=()=>all.filter(Boolean);
 // 入口の前の、立つ所
 const mae=(i,d=1.62)=>{const[x,z,r]=Mura.BA[i];return[x+Math.sin(r)*d,z+Math.cos(r)*d]};
