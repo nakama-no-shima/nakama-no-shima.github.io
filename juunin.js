@@ -1,8 +1,8 @@
 // 島の住人：元素の子たち。形はここで全部作る。make(記号) → {o:入れ物, tick(秒, 手をふる)}。前は +z、足もとが y=0
 const Juunin=(()=>{
-const {mesh,std,rb,bake}=World,TAU=Math.PI*2,v2=p=>p.map(a=>new T.Vector2(...a)),lathe=(p,n=40)=>new T.LatheGeometry(new T.SplineCurve(v2(p)).getPoints(p.length*6).map(q=>new T.Vector2(Math.max(0,q.x),q.y)),n),sph=(r,a=28,b=20)=>new T.SphereGeometry(r,a,b);
+const {mesh,std,rb,bake}=World,TAU=Math.PI*2,v2=p=>p.map(a=>new T.Vector2(...a)),lathe=(p,n=28)=>new T.LatheGeometry(new T.SplineCurve(v2(p)).getPoints(p.length*4).map(q=>new T.Vector2(Math.max(0,q.x),q.y)),n),sph=(r,a=28,b=20)=>new T.SphereGeometry(r,a,b);
 const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t};
-const ball=(g,m,x,y,z,sx,sy=sx,sz=sx,n=28)=>{if(Math.max(sx,sy,sz)<.035)n=Math.min(n,12);const o=mesh(g,sph(1,n,Math.round(n*.7)),m,x,y,z);o.scale.set(sx,sy,sz);return o};
+const ball=(g,m,x,y,z,sx,sy=sx,sz=sx,n=22)=>{n=Math.min(n,Math.max(sx,sy,sz)<.035?10:22);const o=mesh(g,sph(1,n,Math.round(n*.7)),m,x,y,z);o.scale.set(sx,sy,sz);return o};
 // 線にそった管（腕・ひも・しっぽ）。r は太さ（はじめ→おわり）
 const tube=(g,m,pts,r0,r1=r0,n=24)=>{const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),e=Math.max(r0,r1)<.025?7:14,G=new T.TubeGeometry(c,n,1,e),P=G.attributes.position,k=new T.Vector3(),q=new T.Vector3();for(let i=0;i<=n;i++){c.getPointAt(i/n,k);const r=r0+(r1-r0)*i/n;for(let j=0;j<=e;j++){const u=i*(e+1)+j;q.fromBufferAttribute(P,u).sub(k).multiplyScalar(r).add(k);P.setXYZ(u,q.x,q.y,q.z)}}G.computeVertexNormals();return mesh(g,G,m)};
 // おなかの文字：体と同じ丸みの、すきとおった板にかく。c＝体のまん中と大きさ、w＝横の広がり、y＝上下のかたむき

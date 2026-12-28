@@ -56,7 +56,7 @@ function make(S,re,G){
  const sun=new T.DirectionalLight('#ffe2b0',2.9);sun.position.set(-8,12,7.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-9,near:1,far:34});sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=3;S.add(sun,sun.target);
 
  // 地面
- const land=(ef,hf,RR,ox,oz,dk)=>{const RA=Math.round(RR*5.8),AN=RR>10?220:160,pos=[],uv=[],ix=[];for(let i=0;i<=RA;i++)for(let j=0;j<=AN;j++){const r=i/RA*RR,a=j/AN*Math.PI*2,x=Math.cos(a)*r,z=Math.sin(a)*r;pos.push(x,hf(x,z),z);uv.push(r-ef(a),0)}
+ const land=(ef,hf,RR,ox,oz,dk)=>{const RA=Math.round(RR*3.6),AN=RR>10?180:110,pos=[],uv=[],ix=[];for(let i=0;i<=RA;i++)for(let j=0;j<=AN;j++){const r=i/RA*RR,a=j/AN*Math.PI*2,x=Math.cos(a)*r,z=Math.sin(a)*r;pos.push(x,hf(x,z),z);uv.push(r-ef(a),0)}
   for(let i=0;i<RA;i++)for(let j=0;j<AN;j++){const a=i*(AN+1)+j,b=a+AN+1;ix.push(a,a+1,b,b,a+1,b+1)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
   const m=std('#fff',{roughness:.95});m.onBeforeCompile=s=>{s.vertexShader='varying vec3 wP;varying float eD;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwP=position;eD=uv.x;').replace('#include <uv_pars_vertex>','#include <uv_pars_vertex>');
@@ -113,7 +113,7 @@ function make(S,re,G){
   kusaS(1,(x,z)=>!(Math.abs(z)<.5&&x>.5)&&Math.hypot(x-.3,z-1.9)>1.15);
   simaG.kusa=kusaS}
  // n＝行ける島の数。はじめて行ける島は ここで地面・木・花を作る
- const simas=n=>{for(const i of[2,3]){const on=n>i;if(on&&!simaG[i]){const[ox,oz]=SIMA[i],L=[land(()=>7,hi,9.5,ox,oz,'.0')],G=new T.Group(),ki=(k,x,z,s,c,r)=>{const o=tree(k,0,0,s,c,r,G);o.position.set(x,hi(x,z)-.03,z)},oku=(k,l,s0,ds,mm,cast=false)=>parts(k).forEach(o=>scatter(G,o.geometry,mm&&mm[o.material.name]||o.material,l.map(([x,z],j)=>({p:[x,hi(x,z),z],s:s0+(j%4)*ds,r:[0,j*2.1,0]})),cast));G.position.set(ox,0,oz);S.add(G);L.push(G);
+ const simas=n=>{for(const i of[2,3]){const on=n>i;if(on&&!simaG[i]){const[ox,oz]=SIMA[i],L=[land(()=>7,hi,9.5,ox,oz,'.0')],G=new T.Group(),ki=(k,x,z,s,c,r)=>{const o=tree(k,0,0,s,c,r,G);o.position.set(x,hi(x,z)-.03,z)},oku=(k,l,s0,ds,mm,cast=false)=>parts(k).forEach(o=>scatter(cast?G:kusa[i],o.geometry,mm&&mm[o.material.name]||o.material,l.map(([x,z],j)=>({p:[x,hi(x,z),z],s:s0+(j%4)*ds,r:[0,j*2.1,0]})),cast));G.position.set(ox,0,oz);S.add(G);L.push(G);
    simaG.kusa(i,(x,z)=>Math.hypot(x,z)>.5);L.push(kusa[i]);const maru=(N,r0,r1,q)=>Array.from({length:N},(_,j)=>{const a=j*2.39996+q,r=r0+((j*.618)%1)*(r1-r0);return[Math.cos(a)*r,Math.sin(a)*r]}).filter(([x,z])=>!(BASE[i]||[]).some(([a,b])=>Math.hypot(x-a,z-b)<1.25));
    // さくら：葉の かげが 茶色く見えないように、少し光らせる
    if(i===2){const ki2=(...q)=>{ki(...q);G.children[G.children.length-1].children.forEach(o=>{const m=o.material;if(m!==bark){m.color.setRGB(.95,.3,.5);m.emissive.set('#d9708f');m.emissiveIntensity=.55}})};
