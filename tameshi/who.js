@@ -4,9 +4,10 @@ const C=root.Core||require('./core.js'),TK=root.TAIKEN,
 // 体験版とおためし版は、同じ場所に置いても本編の記録とまざらないように、別の名前で残す
 TS=root.TAMESI,IDX=TS?'tamesi.v1':TK?'taiken.v1':'shima.v2',OLD=TK||TS?[]:['shima.v1.shou2','shima.v1.shou4'];
 // raw＝localStorage の形をしたもの。使えないときは、開いているあいだだけ覚える
-function make(raw){const mem={};let ok=true,ix=null;
- const get=k=>{try{const v=raw.getItem(k);return v??mem[k]??null}catch{ok=false;return mem[k]??null}};
- const set=(k,v)=>{mem[k]=v;try{raw.setItem(k,v);ok=true}catch{ok=false}};
+function make(raw){const mem={},dame={};let ok=true,ix=null;
+ // dame＝いっぱいなどで書けなかった分。古い中身とまちがえて画面を読み直さないように、覚えている方を使う
+ const get=k=>{if(dame[k])return mem[k];try{const v=raw.getItem(k);return v??mem[k]??null}catch{ok=false;return mem[k]??null}};
+ const set=(k,v)=>{mem[k]=v;try{raw.setItem(k,v);ok=true;delete dame[k]}catch{ok=false;dame[k]=1}};
  // seen＝この画面が最後に読み書きした中身。今の中身とちがえば、ほかの画面が新しく書いている
  const seen={},load=k=>seen[k]=get(k),save=(k,v)=>{set(k,v);seen[k]=v},stale=()=>[IDX,key(ix.cur)].some(k=>k in seen&&get(k)!==seen[k]);
  const key=id=>IDX+'.'+id,put=()=>save(IDX,JSON.stringify(ix)),me=()=>ix.list.find(p=>p.id===ix.cur);
