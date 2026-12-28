@@ -21,7 +21,7 @@ const uki=new T.Group();S.add(uki);put(uki,new T.SphereGeometry(.13,18,12,0,PI*2
 const wa=[0,1,2].map(()=>{const m=mesh(S,new T.RingGeometry(.86,1,40),new T.MeshBasicMaterial({color:'#fff',transparent:true,depthWrite:false}));m.rotation.x=-PI/2;m.castShadow=false;m.k=1;return m});
 const bik=new T.Group();S.add(bik);{const m=new T.MeshBasicMaterial({color:'#ffd21f',toneMapped:false}),f=new T.MeshBasicMaterial({color:'#c23b1e',toneMapped:false});for(const[q,e,z]of[[m,0,.02],[f,.045,-.01]]){const a=mesh(bik,cy(.12+e,.055+e,.46+e*2,16),q,0,.42,z);const b=mesh(bik,new T.SphereGeometry(.085+e,14,10),q,0,.04,z);a.castShadow=b.castShadow=false;a.scale.z=b.scale.z=.1}}
 // つり上げるカード（うらがわ）
-const kado=new T.Group();S.add(kado);{const m=std('#fff',{roughness:.4});put(kado,rb(.42,.56,.03,.04),m);for(const s of[-1,1]){put(kado,rb(.35,.49,.01,.03),std('#ffcf5c'),[0,0,s*.017]);put(kado,new T.TorusGeometry(.09,.02,8,20),std('#e2664f'),[0,0,s*.024])}}
+const kado=new T.Group();S.add(kado);{const m=std('#f0b429',{roughness:.3});put(kado,rb(.42,.56,.03,.04),m);for(const s of[-1,1]){put(kado,rb(.36,.5,.01,.03),std('#23479f'),[0,0,s*.017]);put(kado,new T.TorusGeometry(.09,.02,8,24),std('#ffcf5c'),[0,0,s*.024])}}
 let st='yame',k=0,ma=0,pi=[],me=null,sw=.95,ag=0;const v=new T.Vector3(),u=new T.Vector3(),saki=new T.Vector3(),UY=new T.Vector3(0,1,0),[fx,fz]=at(4),hx=dx*(R+1.35),hz=dz*(R+1.35);
 const kakusu=()=>{ito.visible=uki.visible=bik.visible=kado.visible=false;wa.forEach(m=>{m.visible=false;m.k=1})};kakusu();
 const nami=o=>{const m=wa.reduce((a,b)=>b.k>a.k?b:a);m.k=0;m.o=o;m.position.set(fx,SUI+.02,fz)};
