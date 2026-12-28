@@ -45,7 +45,8 @@ const newMono=()=>({star:0,got:[],on:zero()});
 // 前の版で手に入れた服（工事1〜3回）と、それまでのしごとの分のほしを引きつぐ
 const OLD=[['hat1','back1'],['hat2','back2'],['hat3','fuku1','back3']],SET=[{},{hat:1,back:1},{hat:2,back:2},{hat:3,fuku:1,back:3}];
 const has=(m,k,i)=>LIST[k]?.[i]?.[1]===0||m.got.includes(k+i),num=v=>Number.isInteger(v)&&v>0?v:0;
-function fixOn(o,ok,r=zero()){if(o&&typeof o==='object')for(const k in LIST){if(!(k in r))continue;if(k==='deco'){if(Array.isArray(o.deco))r.deco=[...new Set(o.deco)].filter(i=>num(i)&&LIST.deco[i]&&ok(k,i))}else if(num(o[k])&&LIST[k][o[k]]&&ok(k,o[k]))r[k]=o[k]}r.pos=fixPos(o?.pos);if(r.up){r.mi=fixMi(o?.mi);r.niwa=fixNiwa(o?.niwa);r.up=fixOn(o?.up,ok,zeroUp())}return r}
+// 0番も 選んだ物のうち（2階は「なし」が 0番ではない）
+function fixOn(o,ok,r=zero()){if(o&&typeof o==='object')for(const k in LIST){if(!(k in r))continue;if(k==='deco'){if(Array.isArray(o.deco))r.deco=[...new Set(o.deco)].filter(i=>num(i)&&LIST.deco[i]&&ok(k,i))}else if(Number.isInteger(o[k])&&LIST[k][o[k]]&&ok(k,o[k]))r[k]=o[k]}r.pos=fixPos(o?.pos);if(r.up){r.mi=fixMi(o?.mi);r.niwa=fixNiwa(o?.niwa);r.up=fixOn(o?.up,ok,zeroUp())}return r}
 function fixMono(o,s={}){if(!o||typeof o!=='object'||Array.isArray(o)){const st=num(Number(s.steps)),m=newMono();m.star=Math.min(30,st*3);m.got=OLD.slice(0,st).flat();m.on=fixOn(SET[s.wear]||{},(k,i)=>has(m,k,i));return m}
  const m=newMono();m.star=Math.min(9999,num(o.star));m.got=[...new Set(Array.isArray(o.got)?o.got:[])].filter(x=>{const q=/^([a-z]+)([1-9]\d*)$/.exec(x);return q&&LIST[q[1]]?.[q[2]]});m.on=fixOn(o.on,(k,i)=>has(m,k,i));return m}
 const isOn=(m,k,i)=>k==='deco'?m.on.deco.includes(i):m.on[k]===i;
