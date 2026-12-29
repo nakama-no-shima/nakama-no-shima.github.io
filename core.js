@@ -197,6 +197,8 @@ const T={1:'いんいちが いち,いんにが に,いんさんが さん,い�
 8:'はちいちが はち,はちに じゅうろく,はちさん にじゅうし,はちし さんじゅうに,はちご しじゅう,はちろく しじゅうはち,はちしち ごじゅうろく,はっぱ ろくじゅうし,はっく しちじゅうに',
 9:'くいちが く,くに じゅうはち,くさん にじゅうしち,くし さんじゅうろく,くご しじゅうご,くろく ごじゅうし,くしち ろくじゅうさん,くは しちじゅうに,くく はちじゅういち'};
 const READ={};for(const a in T){READ[a]={};T[a].split(',').forEach((t,i)=>READ[a][i+1]=t)}
-const api={esaKau,SOTO,SORA,sotoIe,sotoTame,sotoOku,sotoKau,hanabi,niji,nijiAru,OKURI,uri,basho,erabi,nokoru,koji,ie,naosu,kie,simaOf,SAKAI,KIE,KAGU,kieNe,kieKau,kaguKau,MURA,ISL,GR,tumi,nakama,juu,TONARI,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
+// 島の夜：夕方6時から 朝5時まで
+const yoruJi=h=>h>=18||h<5;
+const api={yoruJi,esaKau,SOTO,SORA,sotoIe,sotoTame,sotoOku,sotoKau,hanabi,niji,nijiAru,OKURI,uri,basho,erabi,nokoru,koji,ie,naosu,kie,simaOf,SAKAI,KIE,KAGU,kieNe,kieKau,kaguKau,MURA,ISL,GR,tumi,nakama,juu,TONARI,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
 if(typeof module!=='undefined')module.exports=api;else root.Core=api;
 })(typeof window!=='undefined'?window:globalThis);

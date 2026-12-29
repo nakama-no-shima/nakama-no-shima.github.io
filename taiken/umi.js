@@ -16,9 +16,9 @@ const katachi=()=>[['#ff6a14','#ffd9b8','#f04e08',.13,.17,.27],['#1f74e0','#cfe9
 const RED='#e4533d',DR='#c23c2b';
 const make=(S,{edge,h,shima})=>{const time={value:0},O=new T.Object3D(),v=new T.Vector3(),mat=(o={},f)=>{const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,...o});if(f)m.onBeforeCompile=s=>shizumu(s,f);return m};
  // 水の中に見せる：水面より下の所に、海の色と波の線を かぶせる（深いほど こく）。はねて水の上に出た所は そのままの色
- const shizumu=(s,f)=>{s.uniforms.uT=time;s.uniforms.uS=World.US;s.vertexShader='uniform float uT;varying vec3 wQ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+f).replace('#include <project_vertex>','#include <project_vertex>\nwQ=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader='uniform float uT;varying vec3 wQ;\n'+World.UMI+'\n'+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
-   {float d=-.3-wQ.y;if(d>0.){vec3 e=normalize(cameraPosition-wQ);float r=d/max(e.y,.25),k,n;vec3 c=umiIro(wQ.xz+e.xz*r,k,n);vec3 o=gl_FragColor.rgb;o=max(mix(vec3(dot(o,vec3(.3,.59,.11))),o,1.35),0.);float t=clamp(.22+r*.38,0.,.7);vec3 b=umiSoko(k,n);gl_FragColor.rgb=mix(o,b,t)+(c-b)*.8;}}`)};
+ const shizumu=(s,f)=>{s.uniforms.uT=time;s.uniforms.uS=World.US;s.uniforms.uN=World.yoru;s.vertexShader='uniform float uT;varying vec3 wQ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+f).replace('#include <project_vertex>','#include <project_vertex>\nwQ=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader='uniform float uT,uN;varying vec3 wQ;\n'+World.UMI+'\n'+s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
+   {float d=-.3-wQ.y;if(d>0.){vec3 e=normalize(cameraPosition-wQ);float r=d/max(e.y,.25),k,n;vec3 c=umiIro(wQ.xz+e.xz*r,k,n);vec3 o=gl_FragColor.rgb;o=max(mix(vec3(dot(o,vec3(.3,.59,.11))),o,1.35),0.);float t=clamp(.22+r*.38,0.,.7);vec3 b=umiSoko(k,n);gl_FragColor.rgb=(mix(o,b,t)+(c-b)*.8)*mix(vec3(1.),vec3(.30,.42,.66),uN);}}`)};
  // 水の中のものは、海の面のあとに うすく重ねて描く（水をとおして見える感じ）
  const mizu=o=>{o.renderOrder=1;o.castShadow=o.receiveShadow=false;o.frustumCulled=false;S.add(o);return o};
  const uo=katachi().map((g,k)=>{const L=[];MURE.forEach(([s,x,z,r,n],m)=>{if(s===k)for(let i=0;i<n;i++)L.push({x,z,r:r*(.72+.2*(i%3)),a:i*.62+m,w:(m%2?-1:1)*(.32+.03*(i%2)),y:-.36-.08*(i%3),s:.95+.12*(i%3),j:-9,m,p:new T.Vector3()})});

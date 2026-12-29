@@ -34,6 +34,7 @@ h1 small{display:block;font-size:13px;font-weight:500}h1 small:empty{display:non
 #otobtn{position:absolute;right:14px;top:70px;width:46px;min-height:46px;padding:0;display:grid;place-items:center;border-radius:16px;background:#fffffff0;box-shadow:0 3px 12px #2b3f7826}#otobtn svg{width:28px;height:28px}#otobtn .ba,#otobtn.off .wa{display:none}#otobtn.off .ba{display:inline}#otobtn.off{color:var(--m)}body:not(:has(#panel.home)) #otobtn{display:none}
 #tanbtn{position:absolute;right:14px;top:126px;min-height:42px;padding:0 13px 0 9px;display:flex;align-items:center;gap:5px;border-radius:16px;background:#fffffff0;font-size:14px;box-shadow:0 3px 12px #2b3f7826}#tanbtn svg{width:24px;height:24px}body:not(:has(#panel.home)) #tanbtn,.tan #tanbtn,.tan #oyabtn,.tan #panel{display:none}
 #tanend{display:none;position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);min-height:48px;padding:0 22px;border-radius:24px;background:#fffffff0;white-space:nowrap;box-shadow:0 3px 12px #2b3f7833}.tan #tanend{display:flex}.tan #say{bottom:calc(80px + env(safe-area-inset-bottom))}.tan h1{pointer-events:none}.tan h1 svg{display:none}
+#sorabtn{position:absolute;right:14px;top:182px;min-height:42px;padding:0 13px 0 9px;display:none;align-items:center;gap:5px;border-radius:16px;background:#fffffff0;font-size:14px;box-shadow:0 3px 12px #2b3f7826}body:has(#panel.home) #sorabtn,.tan #sorabtn{display:flex}.tan #sorabtn{top:14px}#sorabtn svg{width:24px;height:24px}.yoru #sorabtn .tuki,body:not(.yoru) #sorabtn .hi{display:none}
 #mebtn{display:none;position:absolute;right:14px;top:70px;min-height:44px;padding:0 13px 0 9px;align-items:center;gap:6px;border-radius:16px;background:#fffffff0;font-size:14px;box-shadow:0 3px 12px #2b3f7826}.mesel #mebtn{display:flex}#mebtn svg{width:24px;height:24px}.me #mebtn{background:var(--n);color:#fff}
 #stick{display:none;position:absolute;left:18px;bottom:36px;width:112px;height:112px;border-radius:50%;background:#ffffff80;box-shadow:inset 0 0 0 3px #ffffffd9,0 3px 12px #2b3f7833;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}#zoom{display:none;position:absolute;right:14px;top:198px;flex-direction:column;gap:8px}.mesel #zoom{display:flex}#zoom button{width:46px;min-height:46px;padding:0;border-radius:50%;background:#fffffff0;display:grid;place-items:center;box-shadow:0 3px 12px #2b3f7826}#zoom svg{width:24px;height:24px;stroke-width:3.6}@media(max-height:560px){#zoom{top:122px;flex-direction:row}.tan.funa #zoom{top:180px}}
 #seki{position:absolute;right:18px;bottom:62px;min-width:104px;min-height:60px;padding:0 20px;border-radius:99px;background:var(--n);color:#fff;font-size:20px;box-shadow:0 4px 14px #2b3f7855}#seki[hidden]{display:none}#stick i{position:absolute;left:31px;top:31px;width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 3px 10px #2b3f7855;pointer-events:none}.me #stick{display:block}.tan #stick{bottom:calc(84px + env(safe-area-inset-bottom))}.me #say,.me.tan #say{bottom:auto;top:126px}
@@ -149,9 +150,9 @@ rt{font-size:10px;font-weight:500}
 @media(max-width:340px){#d_hosi{font-size:15px;gap:5px;padding:0 6px}#d_hosi b{padding:1px 6px;font-size:14px}#d_hosi svg{display:none}}
 /* 横向きのスマホ：たんけんは 右上に ならべる */
 @media(max-height:720px){.kd p{font-size:14.5px;line-height:1.55}}@media(orientation:landscape) and (max-height:520px){.kd{--cw:172px;display:flex;gap:18px;max-width:none}.kfu{flex:none;margin:2px 0 8px 4px}.kt{flex:1;margin-top:2px}.kt>b{margin-left:0}.kd+.row{margin:0 0 0 194px;box-shadow:none;bottom:-6px}.kk{font-size:14.5px}.kk.m,.kk.l{font-size:12.5px}.kg3{grid-template-columns:repeat(6,1fr)}}
-@media(max-height:480px){#tanbtn{top:14px;right:72px;min-height:46px}#turibtn,#kadobtn{top:14px!important;left:auto;right:196px;min-height:46px}#kadobtn{right:292px}}
+@media(max-height:480px){#sorabtn{top:70px;right:72px;min-height:46px}.tan #sorabtn{top:14px;right:14px}#tanbtn{top:14px;right:72px;min-height:46px}#turibtn,#kadobtn{top:14px!important;left:auto;right:196px;min-height:46px}#kadobtn{right:292px}}
 </style></head><body>
-<div id="view"><div id="kiri"></div><h1><button id="d_nm" aria-label="島の名前を かえる"><span id="nm">なかまの島</span><svg viewBox="0 0 32 32"><path d="M7 25l1-6L21 6l5 5L13 24zM18 9l5 5"/></svg></button><small id="lv"></small></h1><button id="oyabtn" aria-label="おうちの人の画面。3秒長押しで開く"><svg viewBox="0 0 32 32"><circle cx="12" cy="12" r="3.5"/><circle cx="21" cy="14" r="2.5"/><path d="M6 25c0-8 12-8 12 0M19 20c4-1 7 1 7 5"/></svg></button><button id="otobtn" aria-label="効果音"><svg viewBox="0 0 32 32"><path d="M6 13v6h4l6 5V8l-6 5z"/><path class="wa" d="M20 12c2 2 2 6 0 8M23.5 9c4 4 4 10 0 14"/><path class="ba" d="M21 13l6 6M27 13l-6 6"/></svg></button><button id="tanbtn"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><path d="M20.5 11.5l-3 6-6 3 3-6z"/></svg>たんけん</button><button id="funebtn">ふねで 行く</button><button id="turibtn"><svg viewBox="0 0 32 32"><path d="M5 28L19 4q9 3 8 13"/><circle cx="27" cy="20.500" r="3.500"/></svg>つり</button><button id="kadobtn"><svg viewBox="0 0 32 32"><rect x="12" y="6" width="14" height="19" rx="3" transform="rotate(10 19 15)"/><path d="M10 9l-4 1.500 4.500 15.500 5-1.500"/></svg>カード</button><button id="tanend" class="mo"><svg viewBox="0 0 32 32"><path d="M19 8l-8 8 8 8"/></svg>たんけんを おわる</button><button id="mebtn" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M3 16q13-17 26 0q-13 17-26 0z"/><circle cx="16" cy="16" r="4.5"/></svg><span id="metx">キャラの目</span></button><div id="zoom"><button id="zin" aria-label="近くで 見る"><svg viewBox="0 0 32 32"><path d="M16 7v18M7 16h18"/></svg></button><button id="zout" aria-label="引いて 見る"><svg viewBox="0 0 32 32"><path d="M7 16h18"/></svg></button></div><button id="seki" hidden></button><div id="stick" aria-label="歩く"><i></i></div><div id="nums"></div><div id="memo" hidden><svg id="mpad" role="img" aria-label="しきを 書く メモ"><g id="mink"></g></svg><b>メモ　しきを 書いてみよう</b><button id="mdel">1つ もどす</button></div><div id="say" role="status" hidden></div><div id="load">島を よみこみ中<i><b id="bar"></b></i></div></div>
+<div id="view"><div id="kiri"></div><h1><button id="d_nm" aria-label="島の名前を かえる"><span id="nm">なかまの島</span><svg viewBox="0 0 32 32"><path d="M7 25l1-6L21 6l5 5L13 24zM18 9l5 5"/></svg></button><small id="lv"></small></h1><button id="oyabtn" aria-label="おうちの人の画面。3秒長押しで開く"><svg viewBox="0 0 32 32"><circle cx="12" cy="12" r="3.5"/><circle cx="21" cy="14" r="2.5"/><path d="M6 25c0-8 12-8 12 0M19 20c4-1 7 1 7 5"/></svg></button><button id="otobtn" aria-label="効果音"><svg viewBox="0 0 32 32"><path d="M6 13v6h4l6 5V8l-6 5z"/><path class="wa" d="M20 12c2 2 2 6 0 8M23.5 9c4 4 4 10 0 14"/><path class="ba" d="M21 13l6 6M27 13l-6 6"/></svg></button><button id="tanbtn"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><path d="M20.5 11.5l-3 6-6 3 3-6z"/></svg>たんけん</button><button id="sorabtn"><svg viewBox="0 0 32 32"><path class="tuki" d="M25 19A10.500 10.500 0 1 1 13 7a8.500 8.500 0 0 0 12 12z"/><g class="hi"><circle cx="16" cy="16" r="5"/><path d="M16 5v2M16 25v2M5 16h2M25 16h2M8.200 8.200l1.400 1.400M22.400 22.400l1.400 1.400M8.200 23.800l1.400-1.400M22.400 9.600l1.400-1.400"/></g></svg><span id="soratx"></span></button><button id="funebtn">ふねで 行く</button><button id="turibtn"><svg viewBox="0 0 32 32"><path d="M5 28L19 4q9 3 8 13"/><circle cx="27" cy="20.500" r="3.500"/></svg>つり</button><button id="kadobtn"><svg viewBox="0 0 32 32"><rect x="12" y="6" width="14" height="19" rx="3" transform="rotate(10 19 15)"/><path d="M10 9l-4 1.500 4.500 15.500 5-1.500"/></svg>カード</button><button id="tanend" class="mo"><svg viewBox="0 0 32 32"><path d="M19 8l-8 8 8 8"/></svg>たんけんを おわる</button><button id="mebtn" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M3 16q13-17 26 0q-13 17-26 0z"/><circle cx="16" cy="16" r="4.5"/></svg><span id="metx">キャラの目</span></button><div id="zoom"><button id="zin" aria-label="近くで 見る"><svg viewBox="0 0 32 32"><path d="M16 7v18M7 16h18"/></svg></button><button id="zout" aria-label="引いて 見る"><svg viewBox="0 0 32 32"><path d="M7 16h18"/></svg></button></div><button id="seki" hidden></button><div id="stick" aria-label="歩く"><i></i></div><div id="nums"></div><div id="memo" hidden><svg id="mpad" role="img" aria-label="しきを 書く メモ"><g id="mink"></g></svg><b>メモ　しきを 書いてみよう</b><button id="mdel">1つ もどす</button></div><div id="say" role="status" hidden></div><div id="load">島を よみこみ中<i><b id="bar"></b></i></div></div>
 <div id="oya" role="dialog" aria-label="おうちの人の画面" hidden></div>
 <div id="hou" role="dialog" aria-modal="true" aria-label="もんだいが へんだと 知らせる" hidden></div>
 <div id="panel"><div><div id="main"></div></div></div>
@@ -159,9 +160,9 @@ rt{font-size:10px;font-weight:500}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="grade.js?v=2edbc77f"></script>
-<script src="mono.js?v=335ab398"></script>
+<script src="mono.js?v=09d98aa7"></script>
 <script src="kotowaza.js?v=5b263d6d"></script>
-<script src="core.js?v=3cb7a0cd"></script>
+<script src="core.js?v=e38528d2"></script>
 <script src="story.js?v=ddcd2ed9"></script>
 <script src="who.js?v=8970da0d"></script>
 <script src="net.js?v=97cd3e53"></script>
@@ -201,26 +202,26 @@ rt{font-size:10px;font-weight:500}
 <script src="chu1/kokugo.js?v=83bee590"></script>
 <script src="chu1/quiz.js?v=228a9ecf"></script>
 <script src="ei/ei.js?v=3f2b6bcb"></script>
-<script src="house.js?v=7129de5d"></script>
-<script src="world.js?v=e0695c0d"></script>
+<script src="house.js?v=01b92c1c"></script>
+<script src="world.js?v=5d87a8db"></script>
 <script src="decor.js?v=2b7ae329"></script>
 <script src="niwa.js?v=fdb0f6b8"></script>
 <script src="build.js?v=3da74de8"></script>
-<script src="heya.js?v=7de20875"></script>
+<script src="heya.js?v=4c878e52"></script>
 <script src="uchi.js?v=6e969b70"></script>
 <script src="okuri.js?v=21cb7b77"></script>
 <script src="fune.js?v=0854885b"></script>
-<script src="turi.js?v=e8880a64"></script>
+<script src="turi.js?v=3bd645c6"></script>
 <script src="soto.js?v=29a7d6ea"></script>
 <script src="mura.js?v=0fb4d818"></script>
 <script src="chara.js?v=16b015c9"></script>
 <script src="pics.js?v=f1197e6d"></script>
 <script src="oto.js?v=e7c07c13"></script>
 <script src="juunin.js?v=133225a1"></script>
-<script src="umi.js?v=9696d4df"></script>
-<script src="scene.js?v=5e060b64"></script>
+<script src="umi.js?v=29cafaaa"></script>
+<script src="scene.js?v=9cc1b30b"></script>
 <script src="dankai.js?v=80a425a1"></script>
 <script src="osirase.js?v=b5106db8"></script>
-<script src="oya.js?v=415ed973"></script>
-<script src="ui.js?v=e486caab"></script>
+<script src="oya.js?v=7419d068"></script>
+<script src="ui.js?v=fa03691e"></script>
 </body></html>

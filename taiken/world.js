@@ -2,7 +2,8 @@
 const T=THREE;T.ColorManagement.legacyMode=false;
 const World=(()=>{
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,ran=(a,b)=>a+rnd()*(b-a);
-const yoru={value:0},time={value:0},V=(x,y,z)=>new T.Vector3(x,y,z);
+// yoru＝空と海の暗さ（花火のときも）、ban＝夜の時間（月・月あかり・ほたる）
+const yoru={value:0},ban={value:0},time={value:0},V=(x,y,z)=>new T.Vector3(x,y,z);
 // edge0＝はじめの広さ、hiroi＝右と手前へ広げた分（西の橋と、うしろの とうだいの所は広げない）。海の fragmentShader にも同じ式がある
 const edge0=a=>8.4+.45*Math.sin(3*a+.6)+.3*Math.sin(5*a+2)+.15*Math.sin(9*a),hiroi=a=>{const t=Math.max(0,Math.min(1,Math.cos(a-.7)+.25));return 6.5*t*t*(3-2*t)},edge=a=>edge0(a)+hiroi(a);
 const HIRO=[8.7,5];
@@ -47,11 +48,11 @@ function make(S,re,G){
  mats.Leaves_NormalTree.alphaTest=.35;
 
  // 空
- const sky=new T.Mesh(new T.SphereGeometry(90,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{uT:time,uN:yoru},vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec3 d;uniform float uT,uN;${NOISE}
+ const sky=new T.Mesh(new T.SphereGeometry(90,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{uT:time,uN:yoru,uB:ban},vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying vec3 d;uniform float uT,uN,uB;${NOISE}
  void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 c=mix(vec3(.80,.93,.97),vec3(.24,.58,.88),pow(y,.5));vec2 p=n.xz/(n.y+.22)*1.5+uT*.006;float f=smoothstep(.5,.78,fbm(p));float s=fbm(p+.25);c=mix(c,mix(vec3(.80,.88,.95),vec3(1.),smoothstep(.3,.6,s)),f*smoothstep(.0,.12,n.y));
- c+=vec3(1.,.8,.5)*pow(max(dot(n,normalize(vec3(-.5,.62,.45))),0.),24.)*.22;vec3 nn=mix(vec3(.13,.19,.42),vec3(.03,.05,.17),pow(y,.6));vec2 q=vec2(atan(n.x,n.z)*22.,n.y*30.);float hs=fract(sin(dot(floor(q),vec2(12.9898,78.233)))*43758.5453);nn+=vec3(1.,.96,.82)*step(.86,hs)*smoothstep(.1,.02,length(fract(q)-.3-.4*fract(hs*vec2(37.,91.))))*(.35+.65*fract(hs*53.));c=mix(c,nn,uN);gl_FragColor=vec4(c,1.);}`}));S.add(sky);
- {const s2=new T.Scene();s2.add(sky.clone());const gnd=new T.Mesh(new T.CircleGeometry(80,24),new T.MeshBasicMaterial({color:'#7ea35a'}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-2;s2.add(gnd);const pm=new T.PMREMGenerator(re);S.environment=pm.fromScene(s2,.03).texture}
+ c+=vec3(1.,.8,.5)*pow(max(dot(n,normalize(vec3(-.5,.62,.45))),0.),24.)*.22;vec3 nn=mix(vec3(.13,.19,.42),vec3(.03,.05,.17),pow(y,.6));vec2 q=vec2(atan(n.x,n.z)*22.,n.y*30.);float hs=fract(sin(dot(floor(q),vec2(12.9898,78.233)))*43758.5453);nn+=vec3(1.,.96,.82)*step(.86,hs)*smoothstep(.1,.02,length(fract(q)-.3-.4*fract(hs*vec2(37.,91.))))*(.35+.65*fract(hs*53.));{float md=max(dot(n,normalize(vec3(-.50,.45,-.80))),0.);nn+=vec3(.30,.36,.55)*pow(md,90.)*.55*uB;nn=mix(nn,vec3(1.,.96,.80)*(.86+.14*smoothstep(.35,.65,fbm(n.xy*26.))),smoothstep(.99885,.9990,md)*uB);}c=mix(c,nn,uN);gl_FragColor=vec4(c,1.);}`}));S.add(sky);
+ {const s2=new T.Scene();s2.add(sky.clone());const gnd=new T.Mesh(new T.CircleGeometry(80,24),new T.MeshBasicMaterial({color:'#7ea35a'}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-2;s2.add(gnd);const pm=new T.PMREMGenerator(re);S.environment=S.userData.hiru=pm.fromScene(s2,.03).texture;yoru.value=1;gnd.material.color.set('#5b7ab4');s2.add(new T.Mesh(new T.SphereGeometry(85,16,12),new T.MeshBasicMaterial({color:'#5f7bc4',side:T.BackSide})));S.userData.yoru=pm.fromScene(s2,.03).texture;yoru.value=0}
  S.fog=new T.Fog('#c3e2ee',30,95);
  const sun=new T.DirectionalLight('#ffe2b0',2.9);sun.position.set(-8,12,7.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-9,near:1,far:34});sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=3;S.add(sun,sun.target);
 
@@ -70,12 +71,12 @@ function make(S,re,G){
   const o=new T.Mesh(g,m);o.receiveShadow=true;o.position.set(ox,0,oz);S.add(o);return o};land(edge,h,19.5,0,0,'.85');const simaG=[],kusa=[];land(()=>7,hi,9.5,ISLE[0],ISLE[1],'.0');
 
  // 海
- {const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:time,uS:US},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-  fragmentShader:`varying vec3 w;uniform float uT;${UMI}
+ {const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:time,uS:US,uN:yoru,uB:ban},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+  fragmentShader:`varying vec3 w;uniform float uT,uN,uB;${UMI}
   void main(){float k,n;vec3 c=umiIro(w.xz,k,n);
   float wv=.5+.5*sin(k*3.4-uT*1.3+n*5.);float fo=smoothstep(.72,.95,wv)*(1.-smoothstep(.4,2.2,k))*smoothstep(.35,.6,fbm(w.xz*2.2+uT*.1)+.12);fo=max(fo,1.-smoothstep(-.02,.2,k-.12+(n-.5)*.35));
   vec3 e=normalize(cameraPosition-w);vec3 nn=normalize(vec3((ns(w.xz*2.+uT*.7)-.5)*.3,1.,(ns(w.zx*2.-uT*.6)-.5)*.3));float sp=pow(max(dot(reflect(-normalize(vec3(-.5,.62,.45)),nn),e),0.),90.);float fr=pow(1.-max(dot(nn,e),0.),4.);
-  c=mix(c,vec3(.75,.90,.97),fr*.6)+sp*.8;c=mix(c,vec3(1.),fo*.9);c=mix(c,vec3(.72,.87,.93),smoothstep(28.,85.,length(w.xz)));gl_FragColor=vec4(c,mix(.78,1.,max(fo,smoothstep(.2,3.,k))));}`});
+  c=mix(c,vec3(.75,.90,.97),fr*.6)+sp*.8;c=mix(c,vec3(1.),fo*.9);c=mix(c,vec3(.72,.87,.93),smoothstep(28.,85.,length(w.xz)));{float mp=pow(max(dot(reflect(-normalize(vec3(-.50,.45,-.80)),nn),e),0.),150.)*(1.-smoothstep(10.,34.,length(w.xz)));c=mix(c,c*vec3(.15,.27,.50)+vec3(1.,.93,.70)*mp*.4*uB,uN);}gl_FragColor=vec4(c,mix(.78,1.,max(fo,smoothstep(.2,3.,k))));}`});
   const o=new T.Mesh(new T.CircleGeometry(88,64),m);o.rotation.x=-Math.PI/2;o.position.y=-.3;S.add(o)}
 
  // 木
@@ -126,18 +127,19 @@ function make(S,re,G){
  // 遠くの島
  [[-26,-40,1.5],[24,-46,1.9],[44,-30,1.3]].forEach(([x,z,s])=>{const g=new T.Group();const m=mesh(g,new T.SphereGeometry(4,24,12),std('#6d9a45'),0,-2.6,0);m.scale.y=.75;const b=mesh(g,new T.CylinderGeometry(4.3,4.8,.7,28),std('#dcc48f'),0,-.2,0);[m,b].forEach(o=>o.castShadow=false);['CommonTree_1','Pine_1','CommonTree_5'].forEach((n,i)=>{const t=tree(n,0,0,.45,'#5e8f2c',i,g);t.position.set((i-1)*1.7,.1,i%2*.8);t.children.forEach(c=>c.castShadow=false)});g.position.set(x,-.2,z);g.scale.setScalar(s);S.add(g)});
  // 光のつぶ
- const dust=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(Array.from({length:180},(_,i)=>i%3===1?ran(.2,3.4):ran(-7,7)),3)),new T.PointsMaterial({color:'#fff3b0',size:.05,transparent:true,opacity:.75,depthWrite:false}));S.add(dust);
+ const maru=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,1,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.35,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return new T.CanvasTexture(c)})();
+ const dust=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(Array.from({length:180},(_,i)=>i%3===1?ran(.2,3.4):ran(-7,7)),3)),new T.PointsMaterial({color:'#fff3b0',map:maru,size:.06,transparent:true,opacity:.75,depthWrite:false}));S.add(dust);
 
  // ── 家 ──
  const home=new T.Group();home.position.set(0,0,-3.35);S.add(home);
  const tx=t=>{const c=t.clone();c.wrapS=c.wrapT=T.RepeatWrapping;c.needsUpdate=true;return c};
  const wood=std('#a87447',{roughness:.85,normalMap:tx(bark.normalMap),normalScale:new T.Vector2(.5,.5)}),dark=std('#6b4327',{roughness:.85,normalMap:wood.normalMap,normalScale:new T.Vector2(.6,.6)});
  const house=House.make(home,{wood,dark,mats,parts});
- const tick=(t,calm)=>{time.value=calm?0:t;house.tick(t,calm);if(!calm){dust.position.y=Math.sin(t*.4)*.25;dust.rotation.y=t*.02}};
+ const HOTA=new T.Color('#d4ff5c'),tick=(t,calm)=>{time.value=calm?0:t;house.tick(t,calm);if(!calm){dust.position.y=Math.sin(t*.4)*.25;dust.rotation.y=t*.02}const b=ban.value;dust.material.color.set('#fff3b0').lerp(HOTA,b);dust.material.size=.06+.12*b;dust.material.opacity=.75+(calm?0:.25*Math.sin(t*1.7)*b)};
  return{simas,kusa,trees,sets,home,house,tick,wood,dark,sun,tree,mats,parts,h}}
 // 動かない部品を、材質ごとに1つの形へまとめる（スマホで重くならないように）。動く物は userData.move を付けておく
 const bake=(g,ok=()=>true)=>{g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),lots=new Map();
  (function look(o){for(const c of o.children){if(c.userData.move){if(c.isGroup&&g!==c)bake(c,ok);continue}if(c.isMesh&&!c.isInstancedMesh&&!c.renderOrder&&ok(c.material)){const k=c.material.uuid+c.castShadow;lots.has(k)||lots.set(k,[]);lots.get(k).push(c)}look(c)}})(g);
  for(const l of lots.values()){if(l.length<2)continue;const P=[],N=[],U=[];for(const m of l){const q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();q.applyMatrix4(inv.clone().multiply(m.matrixWorld));const a=q.attributes,n=a.position.count;for(const v of a.position.array)P.push(v);for(const v of a.normal.array)N.push(v);if(a.uv)for(const v of a.uv.array)U.push(v);else for(let i=0;i<n*2;i++)U.push(0);m.parent.remove(m)}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('normal',new T.Float32BufferAttribute(N,3));q.setAttribute('uv',new T.Float32BufferAttribute(U,2));mesh(g,q,l[0].material).castShadow=l[0].castShadow}};
-return{yoru,make,bake,mesh,rb,std,scatter,edge,edge0,hiroi,HIRO,UMI,US,h,hi,ISLE,SIMA}})();
+return{yoru,ban,make,bake,mesh,rb,std,scatter,edge,edge0,hiroi,HIRO,UMI,US,h,hi,ISLE,SIMA}})();

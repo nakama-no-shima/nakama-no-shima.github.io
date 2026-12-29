@@ -385,6 +385,8 @@ function koukan(){if(mode!=='home')return;const M=!TK&&save.mura;mode='hosi';loc
  $('owari').onclick=()=>home('');$('x_fuku').onclick=()=>{mode='home';kyara()};$('x_kagu').onclick=()=>{mode='home';lock=false;ie();if(mode==='ie')kagu();else mode='hosi'}}
 // 横に ならべて、左右の やじるしで 送る
 const YA=['l','r'].map(q=>`<button id="ar_${q}" class="ar" aria-label="${q==='l'?'左':'右'}を 見る"><svg viewBox="0 0 32 32"><path d="${q==='l'?'M19 8l-8 8 8 8':'M13 8l8 8-8 8'}"/></svg></button>`).join(''),yaji=x=>`<div class="scw"><div class="pic sc">${x}</div>${YA}</div>`,yajiT=sc=>{const ar=()=>{$('ar_l').hidden=sc.scrollLeft<6;$('ar_r').hidden=sc.scrollLeft+sc.clientWidth>sc.scrollWidth-6};sc.onscroll=ar;ar();for(const q of['l','r'])$('ar_'+q).onclick=()=>sc.scrollBy({left:(q==='l'?-1:1)*sc.clientWidth*.7,behavior:'smooth'})};
+// ためし中のまま 画面をはなれたら、元にもどして 知らせる（もらったと まちがえないように）
+let tamesi=null;
 function narabe({modo,title:ti,keys:ks,k,head,pic,show,end,again,note,M=save.mono}){const L=Mono.LIST[k],keys=ks.filter(Mono.erabe);let c=null;
  const draw=()=>{const sl=q=>document.querySelector(q)?.scrollLeft||0,a=sl('.sc'),b=sl('.tabs.s'),same=draw.k;draw.k=1;const cost=c===null?0:L[c][1],few=cost-M.star;
   $('main').innerHTML=`<div class="top">${mo(modo)}<h2>${ti}</h2>${hosi()}</div><div class="tabs s">${keys.map(q=>`<button id="t_${q}" aria-pressed="${q===k}">${head(q)}</button>`).join('')}</div><div class="scw"><div class="pic sc">${L.map((x,i)=>{if(!Mono.deru(k,i))return'';const h=Mono.has(M,k,i),u=pic(i);return`<button id="p${i}" aria-pressed="${c===i||(h&&(c===null||k==='deco')&&(i||k!=='deco')&&Mono.isOn(M,k,i))}">${u?`<img alt="" src="${u}">`:'<i>－</i>'}${x[0]}${h?'':`<small class="ne">★ ${x[1]}</small>`}</button>`}).join('')}</div>${YA}</div><button id="kime" ${c===null||few>0?'disabled':''}>${c===null?'すきな ものを おしてね':few>0?`あと ★${few}こで もらえるよ`:`★${cost}こで もらう`}</button>`;
@@ -392,7 +394,8 @@ function narabe({modo,title:ti,keys:ks,k,head,pic,show,end,again,note,M=save.mon
   if(same){sc.scrollLeft=a;if(c!==null)fitX(sc,$('p'+c))}fitX(tb,$('t_'+k));yajiT(sc);
   $('owari').onclick=()=>{const n=c!==null&&L[c][0];if(n)show(M.on);end();if(n)say(`「${n}」は まだ もらって いないよ`)};for(const q of keys)$('t_'+q).onclick=()=>{if(q===k)return;if(c!==null)show(M.on);again(q)};
   L.forEach((x,i)=>{if(Mono.deru(k,i))$('p'+i).onclick=()=>{if(Mono.has(M,k,i)){c=null;Mono.put(M,k,i);keep();show(M.on)}else{c=i;show(Mono.trial(M,k,i))}say(note?.(k,i,c!==null)||(mode!=='kagu'?x[0]:c===null?`「${x[0]}」に したよ`:'ためしに おいてみたよ<br>もらうと ずっと つかえるよ'));draw()}});
-  $('kime').onclick=()=>{if(c===null||!Mono.buy(M,k,c))return;keep();const n=L[c][0];c=null;show(M.on);Scene.cheer(1.3);say(`「${n}」を もらった！`);draw()}};
+  $('kime').onclick=()=>{if(c===null||!Mono.buy(M,k,c))return;save.mono.kau=[[k+c,today()],...save.mono.kau].slice(0,40);keep();const n=L[c][0];c=null;show(M.on);Scene.cheer(1.3);say(`「${n}」を もらった！`);draw()}};
+ tamesi=()=>{if(c===null||$('t_'+k)?.getAttribute('aria-pressed')!=='true')return;const n=L[c][0];c=null;show(M.on);draw();say(`「${n}」は まだ もらって いないよ`)};
  draw()}
 let uchi=false;function kyara(k='fuku'){if(!['home','kyara','ie'].includes(mode))return;const enter=mode!=='kyara';if(enter)uchi=mode==='ie';mode='kyara';lock=true;title();$('panel').className='';if(enter){uchi?Scene.nearIn(true):Scene.near(true);say('しごとを 1つ すると<br>ほしが 1こ もらえるよ')}Scene.behind(k==='back');Scene.kao(k==='mi');if(k==='mi'){say('');return kaoE()}
  const keys=[...Mono.FUKU,'mi','sei'].filter(Mono.erabe),head=q=>q==='sei'?'女の子・男の子':q==='mi'?'かみ・かお':Mono.HEAD[q],modo=uchi?'へやへ もどる':undefined,end=()=>{if(uchi){Scene.behind(false);Scene.nearIn(false);return naka('')}Scene.near(false);home('')};
@@ -476,6 +479,9 @@ Scene.hook.turiNow=(n,v)=>{if(mode!=='turi')return;if(n==='hajime'||n==='modoru'
  $('t_tu').onclick=()=>{hush();turiG(turiHima())};if($('k_yo'))$('k_yo').onclick=()=>kadoYomu(r.i)};
 // カードちょう：島からも たんけんからも すぐ開ける。もどると 元の所へ
 $('kadobtn').hidden=TK;$('kadobtn').onclick=()=>{if(!save.turi||!(mode==='tanken'||mode==='home'&&!lock))return;const f=mode;if(f==='tanken')home('');kadoT(f)};
+// ── 夜と昼 ── ふだんは時計のとおり。ボタンで かえた分は、つぎに時計の夜・昼が かわるまで
+let soraT=null,soraJ=null;const soraYoru=()=>soraT===null?soraJ:soraT,sora=sugu=>{const j=Core.yoruJi(new Date().getHours());if(j!==soraJ){soraJ=j;soraT=null}const y=soraYoru();Scene.setYoru(y,sugu);document.body.classList.toggle('yoru',y);$('soratx').textContent=y?'朝にする':'夜にする'};
+$('sorabtn').onclick=()=>{if(!(mode==='tanken'||mode==='home'&&!lock))return;soraT=!soraYoru();sora();Oto.play('kira');say(soraT?'夜に なったよ<br>ほたるが とんでいるよ':'朝に なったよ')};setInterval(()=>sora(),30000);
 $('turibtn').hidden=TK;$('turibtn').onclick=()=>{if(['home','tanken'].includes(mode)&&!(mode==='home'&&lock)&&save.turi){if(Scene.turi.iku())say('つりばまで あるくよ');else say(Scene.sima()>1?'つりばは じぶんの島に あるよ':'いまは 行けないよ')}};
 // ── カードちょう ── d＝もどる先、n＝めずらしさ
 let kadoD='',kadoN=0;
@@ -525,9 +531,9 @@ const enter=s=>{use(s);apply()};
 Oya.hold($('oyabtn'),()=>mode==='home'||(mode!=='load'&&!lock&&say('さきに しごとを おわらせてね'),false),()=>{mode='oya';hush();
  Oya.open({save:()=>save,keep,canSave:who.ok,hasPrev:()=>!!who.prev(),who,net,osirase,okuru,yomu:yomitoru,DAME,pick:id=>{okuru();enter(who.pick(id))},add:()=>{okuru();enter(who.add())},drop:()=>{okuru();enter(who.drop())},sub:(k,g)=>{Core.setSub(save,k,g);keep();enter(save)},replace:swap,prev:()=>{const r=Core.parseSave(who.prev());if(!r.bad)swap(r.save,'mae')},close:()=>{apply();home('')}})},()=>say('おうちの人が 3びょう おすと ひらくよ'));
 // 開いたまま次の日になったら、しごとを新しくする
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();okuru()}else if(sinsen())return;else{osh();if(mode==='home'&&save.today.day!==today())home()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();if(mode==='kagu'||mode==='kyara')tamesi?.();okuru()}else if(sinsen())return;else{sora();osh();if(mode==='home'&&save.today.day!==today())home()}});
 
 // おためし版（tameshi.js）にだけ、早送りに使う物をわたす
 TS?.({toiDan,get save(){return save},get mode(){return mode},set mode(v){mode=v},set lock(v){lock=v},today,keep,apply,title,kita,home,finish,say,mo,job:()=>{job={day:today(),before:dans()}},tomeru:()=>{hush();memo(false,true);Scene.clear()}});
-Scene.load(p=>$('bar').style.width=p*100+'%').then(()=>{apply();Scene.start();const c=link();if(!c||!iku(c))home();$('load').hidden=true;okuru();osh()}).catch(e=>{console.error(e);$('load').textContent='よみこめませんでした。ページを ひらきなおしてね。'});
+Scene.load(p=>$('bar').style.width=p*100+'%').then(()=>{apply();sora(true);Scene.start();const c=link();if(!c||!iku(c))home();$('load').hidden=true;okuru();osh()}).catch(e=>{console.error(e);$('load').textContent='よみこめませんでした。ページを ひらきなおしてね。'});
 }

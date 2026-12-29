@@ -41,14 +41,18 @@ const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',duo
 const niwaS=o=>Object.entries(fixNiwa(o)).map(([k,[x,z,r]])=>duo(NIWA.indexOf(k)*8+r)+duo(x+900)+duo(z+900)).join('');
 const niwaO=s=>{const r={};if(typeof s==='string')for(let i=0;i+5<s.length&&i<900;i+=6){const n=nuo(s,i);r[NIWA[n>>3]]=[nuo(s,i+2)-900,nuo(s,i+4)-900,n&7]}return fixNiwa(r)};
 const zero=()=>({up:zeroUp(),niwa:{},mi:[0,0,0,0],...Object.fromEntries(Object.keys(LIST).map(k=>[k,k==='deco'?[]:0])),pos:{}});
-const newMono=()=>({star:0,got:[],on:zero()});
+// kau＝もらった物と日にち（新しい順に40まで。おうちの人の画面で見る）
+const newMono=()=>({star:0,got:[],on:zero(),kau:[]});
 // 前の版で手に入れた服（工事1〜3回）と、それまでのしごとの分のほしを引きつぐ
 const OLD=[['hat1','back1'],['hat2','back2'],['hat3','fuku1','back3']],SET=[{},{hat:1,back:1},{hat:2,back:2},{hat:3,fuku:1,back:3}];
 const has=(m,k,i)=>LIST[k]?.[i]?.[1]===0||m.got.includes(k+i),num=v=>Number.isInteger(v)&&v>0?v:0;
 // 0番も 選んだ物のうち（2階は「なし」が 0番ではない）
 function fixOn(o,ok,r=zero()){if(o&&typeof o==='object')for(const k in LIST){if(!(k in r))continue;if(k==='deco'){if(Array.isArray(o.deco))r.deco=[...new Set(o.deco)].filter(i=>num(i)&&LIST.deco[i]&&ok(k,i))}else if(Number.isInteger(o[k])&&LIST[k][o[k]]&&ok(k,o[k]))r[k]=o[k]}r.pos=fixPos(o?.pos);if(r.up){r.mi=fixMi(o?.mi);r.niwa=fixNiwa(o?.niwa);r.up=fixOn(o?.up,ok,zeroUp())}return r}
 function fixMono(o,s={}){if(!o||typeof o!=='object'||Array.isArray(o)){const st=num(Number(s.steps)),m=newMono();m.star=Math.min(30,st*3);m.got=OLD.slice(0,st).flat();m.on=fixOn(SET[s.wear]||{},(k,i)=>has(m,k,i));return m}
- const m=newMono();m.star=Math.min(9999,num(o.star));m.got=[...new Set(Array.isArray(o.got)?o.got:[])].filter(x=>{const q=/^([a-z]+)([1-9]\d*)$/.exec(x);return q&&LIST[q[1]]?.[q[2]]});m.on=fixOn(o.on,(k,i)=>has(m,k,i));return m}
+ const m=newMono();m.star=Math.min(9999,num(o.star));m.got=[...new Set(Array.isArray(o.got)?o.got:[])].filter(x=>{const q=/^([a-z]+)([1-9]\d*)$/.exec(x);return q&&LIST[q[1]]&&q[2]<1000});// まだ知らない番号も残す（新しい版で もらった物を、古い版の画面が捨てないように）
+ m.kau=(Array.isArray(o.kau)?o.kau:[]).filter(x=>Array.isArray(x)&&m.got.includes(x[0])&&/^\d{4}-\d\d-\d\d$/.test(x[1])).slice(0,40).map(x=>[x[0],x[1]]);m.on=fixOn(o.on,(k,i)=>has(m,k,i));return m}
+// 持っている物の一覧：[分け, [[名前, 日にち]…]]。日にちは、わかる分だけ
+const mochi=m=>Object.keys(LIST).map(k=>[HEAD[k],LIST[k].map((x,i)=>i&&x[1]&&m.got.includes(k+i)?[x[0],m.kau.find(q=>q[0]===k+i)?.[1]||'']:0).filter(Boolean)]).filter(x=>x[1].length);
 const isOn=(m,k,i)=>k==='deco'?m.on.deco.includes(i):m.on[k]===i;
 // つける。かざりは いくつでも置けて、もう一度えらぶと しまう
 function put(m,k,i){if(!LIST[k]?.[i]||!has(m,k,i))return false;if(k==='deco'){const d=m.on.deco;m.on.deco=!i?[]:d.includes(i)?d.filter(x=>x!==i):[...d,i]}else m.on[k]=i;return true}
@@ -71,6 +75,6 @@ const fixTomo=l=>(Array.isArray(l)?l:[]).filter(x=>x&&typeof x.n==='string'&&vis
 const addTomo=(l,n,c)=>fixTomo([{n,c},...l.filter(x=>x.n!==n&&x.c!==c)]);
 // 送られた文の中から、行き先の文字だけ取り出す
 const codeOf=t=>/[#&]t=([\w-]+)/.exec(t||'')?.[1]||'';
-const api={NIWA,fixTomo,addTomo,codeOf,LIST,HEAD,FUKU,HEYA,POS,MIH,MI,miList,miName,miCol,newMono,fixMono,has,isOn,put,buy,trial,deru,erabe,left,invite,visit};
+const api={NIWA,fixTomo,addTomo,codeOf,LIST,HEAD,FUKU,HEYA,POS,MIH,MI,miList,miName,miCol,newMono,fixMono,mochi,has,isOn,put,buy,trial,deru,erabe,left,invite,visit};
 if(typeof module!=='undefined')module.exports=api;else root.Mono=api;
 })(typeof window!=='undefined'?window:globalThis);

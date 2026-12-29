@@ -5,11 +5,12 @@ const memo={},M=(c,o={})=>{const k=c+JSON.stringify(o);return memo[k]||(memo[k]=
 const plank=c=>memo['w'+c]||(memo['w'+c]=World.std(c,{roughness:.85,normalMap:wood.normalMap,normalScale:new T.Vector2(.45,.45)}));
 const white=M('#fbf4e4'),cream=M('#f3e2bd',{roughness:.95}),stone=M('#a39d92',{roughness:.92}),black=M('#3a3a3d',{metalness:.6,roughness:.45}),gold=M('#e0b34a',{metalness:.8,roughness:.3}),hole=M('#4b3a2c'),green=M('#4f9a3a'),soil=M('#6d4a2f',{roughness:1}),inst=M('#ffffff',{roughness:.82});
 // ガラスの絵：空のうつりこみ・部屋の明かり・カーテン。cur＝カーテンの色（''＝なし）
-const mado=cur=>memo['g'+cur]||(memo['g'+cur]=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),l=x.createLinearGradient(0,0,0,256);l.addColorStop(0,'#2f7fb8');l.addColorStop(.55,'#6fb9de');l.addColorStop(1,'#ffd98a');x.fillStyle=l;x.fillRect(0,0,256,256);
- x.fillStyle='rgba(255,255,255,.38)';for(const[a,b]of[[96,34],[146,12]]){x.beginPath();x.moveTo(a+60,0);x.lineTo(a+60+b,0);x.lineTo(a-60+b,256);x.lineTo(a-60,256);x.fill()}
+const MD=[],HIRU=new T.Color('#ffffff'),AME=new T.Color('#ffc774'),akari=b=>MD.forEach(m=>{m.emissive.lerpColors(HIRU,AME,b);m.emissiveIntensity=.04+1.15*b});
+const mado=cur=>memo['g'+cur]||(memo['g'+cur]=(()=>{const e=yo=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),l=x.createLinearGradient(0,0,0,256);(yo?['#ffcf73','#ffdc8e','#ffe9b4']:['#2f7fb8','#6fb9de','#ffd98a']).forEach((q,i)=>l.addColorStop([0,.55,1][i],q));x.fillStyle=l;x.fillRect(0,0,256,256);
+ x.fillStyle=`rgba(255,255,255,${yo?.12:.38})`;for(const[a,b]of[[96,34],[146,12]]){x.beginPath();x.moveTo(a+60,0);x.lineTo(a+60+b,0);x.lineTo(a-60+b,256);x.lineTo(a-60,256);x.fill()}
  if(cur){const k=new T.Color(cur),sh='#'+k.clone().multiplyScalar(.8).getHexString();for(const q of[0,1]){x.save();if(q){x.translate(256,0);x.scale(-1,1)}x.fillStyle=cur;x.beginPath();x.moveTo(0,0);x.lineTo(112,0);x.quadraticCurveTo(100,110,40,150);x.quadraticCurveTo(58,200,62,256);x.lineTo(0,256);x.fill();x.strokeStyle=sh;x.lineWidth=5;for(const e of[26,54,82]){x.beginPath();x.moveTo(e,0);x.quadraticCurveTo(e*.9,100,e*.36,150);x.quadraticCurveTo(e*.5,200,e*.52,256);x.stroke()}x.fillStyle='#fff6e6';x.beginPath();x.ellipse(20,150,24,8,0,0,7);x.fill();x.restore()}
   x.fillStyle=cur;x.fillRect(0,0,256,22);for(let i=0;i<8;i++){x.beginPath();x.arc(16+i*32,22,16,0,PI);x.fill()}}
- const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return World.std('#c4c4c4',{map:t,emissiveMap:t,emissive:'#ffffff',emissiveIntensity:.06,roughness:.3})})());
+ const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t},m=World.std('#c4c4c4',{map:e(),emissiveMap:e(1),emissive:'#ffffff',emissiveIntensity:.04,roughness:.3});MD.push(m);return m})());
 const put=(g,geo,m,p=[0,0,0],r,s)=>{const o=World.mesh(g,geo,m,...p);if(r)o.rotation.set(...r);if(s)typeof s==='number'?o.scale.setScalar(s):o.scale.set(...s);return o};
 const bar=(g,a,b,r,m)=>{const A=V(...a),B=V(...b),o=World.mesh(g,cy(r,r,A.distanceTo(B),8),m);o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(V(0,1,0),B.sub(A).normalize());return o};
 let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,ran=(a,b)=>a+rnd()*(b-a),pal=a=>a[Math.floor(rnd()*a.length)];
@@ -135,4 +136,4 @@ const frame=part=>{const D=DIM[now.size]||DIM[3],X=D.w/2;if(part==='extra'&&now.
 const top=()=>{if(now.roof!==2||now.size<0)return null;const{w,d,H}=DIM[now.size],p=-w*.2;return{L:dan(now.size).L,y:Y+H+.2,w:w/2-.08,d:d/2-.02,ob:[[p,0,.45],[p-.45,.12,.3],[p+.45,.12,.3],[w*.38,d*.33,.33],[w*.38,-d*.05,.33],[w*.33,-d*.36,.42]],seat:[[p-.45,.12],[p+.45,.12]]}};
 // 家のすべり台：U＝上がる点、S＝すべる点
 const sube=()=>{if(now.size!==2||now.extra!==2)return null;const{w,H}=DIM[2],x0=w/2+.3,yT=Y+H/2+.05;return{U:[[x0+1.1,0,-.45],[x0+.98,0,-.45],[x0+.62,yT,-.45],[x0+.3,yT+.05,-.45]],S:Array.from({length:15},(_,i)=>suberu(i/14,x0,yT)).map(([x,y,z])=>[x,y+.03,z]),E:[x0+.3,0,2.15]}};
-return{sube,set,tick,st,frame,top,half:()=>half}}};
+return{akari,sube,set,tick,st,frame,top,half:()=>half}}};

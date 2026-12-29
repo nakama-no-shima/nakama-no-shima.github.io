@@ -30,6 +30,8 @@ const uniBox=(s,k)=>`<section><h3>${CHU1.NAME[k]}</h3><p>単元を押すたび�
 const weakU=(s,k)=>Core.weak(s[k],i=>{const x=CHU1.ITEM[i];return!x||CHU1.st(s,x.u)===1}).map(([i,m])=>{const x=CHU1.ITEM[i];return`<b>${x.gen?x.q.replace(/\(.*?\)/g,''):k!=='eng'?CHU1.ruby(x.a):x.en&&x.u.g==='tango'?x.en:x.u.name}</b>（${m}回）`}).join('、');
 // 今の段階の進みぐあいと、止める所
 const danBox=(s,k)=>{if(TK)return'';const l=Dan.susumi(s,k),n=Dan.jun(k).filter(g=>g>=s.sub[k]),t=s.dan.tome[k];return`${l.length?`<p class="s">今の進みぐあい：${l.map(([a,b,m])=>`${a} ${b} / ${m}`).join('、')}</p>`:''}${n.length>1&&n[0]===s.sub[k]?`<label for="o_t${k}">どこまで進んでよいか</label><select id="o_t${k}"><option value="">止めない</option>${n.map((g,i)=>`<option value="${g}" ${t&&(t===g||!i&&t<g)?'selected':''}>${i?Dan.mei(g)+'まで':'今の段階で止める'}</option>`).join('')}</select>`:''}`};
+// もらった服と家具。「買ったのに ない」と言われたとき、ここで確かめる
+const motiBox=s=>{const l=Mono.mochi(s.mono);return`<section><h3>★でもらった服と家具</h3>${l.length?`<p>${l.map(([h,a])=>`<b>${h}</b>：${a.map(([n,d])=>n+(d?`（${md(d)}）`:'')).join('、')}`).join('<br>')}</p>`:'<p>まだ ありません。</p>'}<p class="s">「ためしに おいてみた」だけの物は入りません。日にちは、この一覧ができてからの分だけ出ます。</p></section>`};
 function whoBox(s){const l=c.who.list(),cur=c.who.cur(),p=l.find(x=>x.id===cur);
  return`<section><h3>使う人</h3>${l.length>1?`<p>使う人を押すと、島と記録がその人のものに変わります。</p><div class="dan two">${l.map(x=>`<button id="o_p${x.id}" aria-pressed="${x.id===cur}">${esc(x.label)}${x.g?'':'<small>まだ はじめていません</small>'}</button>`).join('')}</div>`:''}
 <label for="o_name">よび名（入れなくても使えます）</label><input id="o_name" maxlength="10" autocomplete="off" value="${esc(p.name)}"><p class="s">よび名は、このスマホの中だけに残ります。</p>
@@ -41,6 +43,7 @@ function draw(){const s=c.save();S4=s.sub.calc!==2;const E7=s.sub.calc===7,Z7=s.
  const top=el.scrollTop,id=document.activeElement?.id,paste=$('o_in')?.value||'';
  el.innerHTML=`<div class="in"><header><h2>おうちの人の画面</h2><button id="o_close">閉じる</button></header>${c.canSave()?'':'<p class="msg">この画面では記録が残りません。設定も、閉じると消えます。</p>'}
 ${netBox()}
+${motiBox(s)}
 <section><h3>${c.net.on?'控えと、島を戻す所':'記録の控え'}</h3><p>${TK?'本編を始めるとき、この文字を貼ると、島と記録をそのまま引きつげます。':c.net.on&&!c.net.info(c.who.cur())?.off?'合言葉のほかに、記録そのものを文字にして残すこともできます。島の名前と友達の島も入ります。':'島と記録は、このスマホの中だけにあります。ときどき控えを取り、LINEやメモに残しておくと、消えたときや別のスマホに移すときに戻せます。'}</p>${TK?'':`<p><b>${s.hikae?`前の控え：${md(s.hikae)}`:'控えは まだありません。'}</b>${Core.hikaeDue(s)&&!(c.net.on&&!c.net.info(c.who.cur())?.off)?' そろそろ取っておくと安心です。':''}</p>`}
 <div class="pens">${navigator.share?'<button id="o_okuru">LINEなどに送る</button>':''}<button id="o_copy">コピーする</button></div><textarea id="o_out" aria-label="記録の控え" readonly rows="3" ${code?'':'hidden'}>${code}</textarea>${msg('out')}${BASHO}<div${TK?' hidden':''}><label for="o_in">${c.net.on?'合言葉か控えから戻す（ここに入れる）':'控えから戻す（ここに貼り付け）'}</label><textarea id="o_in" rows="3"></textarea><button id="o_load">${got?'この記録に入れかえる':c.net.on?'確かめる':'控えを確かめる'}</button>${msg('in')}</div></section>
 ${whoBox(s)}
