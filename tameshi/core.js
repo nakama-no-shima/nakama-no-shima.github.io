@@ -123,7 +123,7 @@ async function unpack(t){try{const m=String(t).replace(/\s/g,'').match(/SHIMA2\.
  const s=r.save,n=newSave();for(const k in n)if(typeof s[k]!==typeof n[k]||Array.isArray(s[k])!==Array.isArray(n[k])||s[k]===null)return null;s.today={day:String(s.today.day||''),done:s.today.done||{},built:!!s.today.built};return s}catch{return null}}
 // 3つ終わるたびに1周。1日に何周でもできる（built は、前の版で1周終わったしるし）
 const roll=(s,day)=>{if(s.today.day!==day||s.today.built)s.today={day,done:{},built:false};return s.today};
-function finishJob(s,job,day){const t=roll(s,day);t.done[job]=true;s.mono.star++;if(s.turi)Koto.esa(s.turi);if(!s.days.includes(day))s.days.push(day);if(jobs(s).filter(j=>t.done[j]).length>=3){t.done={};s.steps++;if(!s.ie.n){s.ie.wait=true;return{built:true,pick:true}}const koji=erabi(s).length>0;if(koji)s.mura.wait=true;return{built:true,koji,gift:nextSlot(s)?'':gift(s)}}return{built:false}}
+function finishJob(s,job,day){const t=roll(s,day);t.done[job]=true;s.mono.star++;if(!s.days.includes(day))s.days.push(day);if(jobs(s).filter(j=>t.done[j]).length>=3){t.done={};s.steps++;if(!s.ie.n){s.ie.wait=true;return{built:true,pick:true}}const koji=erabi(s).length>0;if(koji)s.mura.wait=true;return{built:true,koji,gift:nextSlot(s)?'':gift(s)}}return{built:false}}
 const SITES=[['花畑',5],['ツリーハウス',5],['とうだい',5],['つぎの島',3]];
 // はしが できたら、つぎの島に住む子たち（家を建てる前の版の島）
 const TONARI=['K','Ne','Si'];
@@ -172,8 +172,10 @@ const erabi=s=>{if(TK||!s.mura)return[];const n=nokoru(s);return['i','j','s'].fi
 // 選んだ物を建てる。住人の家には、まだ家のない子から だれか1人。neu＝はじめて来た子、hiraku＝新しく行けるようになった島
 function koji(s,q,rnd=Math.random){const m=s.mura;if(!m?.wait||!erabi(s).includes(q))return null;m.wait=false;if(q==='i'){s.ie.wait=true;return{q}}if(q==='s'){s.ie.isl++;return{q}}
  const L=JUU.filter(x=>!m.l.includes(x)),who=L[Math.floor(rnd()*L.length)],neu=!m.iru.includes(who),i=aki(m);m.l[i]=who;if(neu)m.iru=JUU.filter(x=>x===who||m.iru.includes(x));return{q,who,neu,i,hiraku:hiraku(m)}}
-// ── ほしで買う きのこの家 ── 1けん目は5こ、あとは10こ。同じ しゅるいは1つまで。中の家具は、家ごとに買う
-const kieNe=s=>s.mura.l.some(kie)?10:5;
+// ── ほしで買う きのこの家 ── 1けん目は50こ、あとは100こ。同じ しゅるいは1つまで。中の家具は、家ごとに買う
+// つりの えさ：ほし1こで 3こ
+const esaKau=s=>{if(!s.turi||s.mono.star<1||s.turi.e+Koto.ESA>999)return false;s.mono.star--;Koto.esa(s.turi);return true};
+const kieNe=s=>s.mura.l.some(kie)?100:50;
 function kieKau(s,t){const m=s.mura,x='k'+t,c=m&&kieNe(s);if(!m||!s.ie.n||!KIE[t]||m.l.includes(x)||nokoru(s).k<1||s.mono.star<c)return null;const i=aki(m);s.mono.star-=c;m.l[i]=x;m.kg[x]=[];return{who:x,i,hiraku:hiraku(m)}}
 function kaguKau(s,x,i){const m=s.mura;if(!x||!m?.l.includes(x))return false;const g=m.kg[x]||[],c=uri(x)[i]?.[1];if(!c||g.includes(i)||s.mono.star<c)return false;s.mono.star-=c;m.kg[x]=[...g,i];return true}
 // ── 住人 ── 水素と酸素は はじめから。あとの子は、住人の家を建てると 住みつく（mura.iru）。juuIe＝前の版の決まり（自分の家の形から）。体験版と、前の版の記録に使う
@@ -195,6 +197,6 @@ const T={1:'いんいちが いち,いんにが に,いんさんが さん,い�
 8:'はちいちが はち,はちに じゅうろく,はちさん にじゅうし,はちし さんじゅうに,はちご しじゅう,はちろく しじゅうはち,はちしち ごじゅうろく,はっぱ ろくじゅうし,はっく しちじゅうに',
 9:'くいちが く,くに じゅうはち,くさん にじゅうしち,くし さんじゅうろく,くご しじゅうご,くろく ごじゅうし,くしち ろくじゅうさん,くは しちじゅうに,くく はちじゅういち'};
 const READ={};for(const a in T){READ[a]={};T[a].split(',').forEach((t,i)=>READ[a][i+1]=t)}
-const api={SOTO,SORA,sotoIe,sotoTame,sotoOku,sotoKau,hanabi,niji,nijiAru,OKURI,uri,basho,erabi,nokoru,koji,ie,naosu,kie,simaOf,SAKAI,KIE,KAGU,kieNe,kieKau,kaguKau,MURA,ISL,GR,tumi,nakama,juu,TONARI,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
+const api={esaKau,SOTO,SORA,sotoIe,sotoTame,sotoOku,sotoKau,hanabi,niji,nijiAru,OKURI,uri,basho,erabi,nokoru,koji,ie,naosu,kie,simaOf,SAKAI,KIE,KAGU,kieNe,kieKau,kaguKau,MURA,ISL,GR,tumi,nakama,juu,TONARI,nega,kanau,hikaeDue,ORDER,SUB,QK,mark,jobs,setSub,setGrade,dayKey,addDays,newSave,parseSave,nameFix,nameIdeas,learned,danDone,pickKuku,answerKuku,roll,finishJob,site,IE,look,slotKey,nextSlot,choose,owned,change,giftName,giftLeft,READ,knows,pickKanji,answerKanji,answerCalc,dueList,weakOne,pickStory,answerStory,setLevel,repick,weak,pack,unpack};
 if(typeof module!=='undefined')module.exports=api;else root.Core=api;
 })(typeof window!=='undefined'?window:globalThis);
