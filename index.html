@@ -47,7 +47,7 @@ h1 small{display:block;font-size:13px;font-weight:500}h1 small:empty{display:non
 #memo b{position:absolute;left:16px;top:14px;font-size:15px;color:var(--m);pointer-events:none}#mdel{position:absolute;right:12px;top:10px;min-height:44px;font-size:15px}#mbtn[aria-expanded=true]{font-size:14px}
 #kiri{position:absolute;inset:0;background:#eaf6ff;opacity:0;pointer-events:none;transition:opacity .5s}#kiri.on{opacity:1}#funebtn{display:none;position:absolute;right:14px;top:126px;min-height:46px;padding:0 15px;border-radius:16px;background:#fffffff0;font-size:15px;box-shadow:0 3px 12px #2b3f7826}.tan.funa #funebtn{display:block}
 #turibtn{display:none;position:absolute;left:14px;top:82px;min-height:42px;padding:0 14px 0 9px;align-items:center;gap:5px;border-radius:16px;background:#fffffff0;font-size:14px;box-shadow:0 3px 12px #2b3f7826}#turibtn svg{width:24px;height:24px}.tan #turibtn:not([hidden]),body:has(#panel.home) #turibtn:not([hidden]){display:flex}
-#t_go{width:100%;margin-top:12px;min-height:64px;font-size:23px;background:var(--n);color:#fff}#t_go.kita{background:#e8483a;animation:kita .35s infinite alternate}@keyframes kita{to{transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){#t_go.kita{animation:none}}
+#t_go{width:100%;margin-top:12px;min-height:64px;font-size:23px;background:var(--n);color:#fff}#t_go{touch-action:none;-webkit-touch-callout:none}#t_go.hiku{background:#2f9e5b}#t_go.abare{background:#fff;color:#c8321f;box-shadow:inset 0 0 0 4px #e8483a}#t_ge{margin-top:10px}#t_ge[hidden],#main .row[hidden]{display:none}#t_ge p{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px;font-weight:800}#t_ge span{width:44px}#t_ge i{position:relative;flex:1;height:14px;border-radius:7px;background:var(--l)}.ito b{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:#43b06c}.ito b.tyu{background:#f2b51d}.ito b.abu{background:#e8483a}#t_ge .kyo{margin-right:9px;background:linear-gradient(90deg,#7cc4e6 88%,#c99863 88%)}.kyo b{position:absolute;top:-4px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--n);box-shadow:0 0 0 3px #fff}.tm{margin:12px 0 4px;text-align:center;font-size:19px;font-weight:800}.tm small{font-size:14px;color:var(--m)}#t_tu{min-height:56px}.tm+#t_tu{width:100%;margin-top:8px}@media(max-height:480px){#main:has(.tg) .row{display:none}#main:has(.tg) #t_go{min-height:52px;margin-top:6px}#t_ge:not([hidden]){display:flex;gap:18px;margin-top:4px}#t_ge p{flex:1;margin:2px 0}#t_ge span{width:auto}}#t_go.kita{background:#e8483a;animation:kita .35s infinite alternate}@keyframes kita{to{transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){#t_go.kita{animation:none}}
 /* ことわざカード */
 #panel.kdp{max-height:80%}.r0{--w:linear-gradient(140deg,#6fbf6a,#c9efb0 30%,#5aa758 55%,#a9dd92 78%,#4c9850)}.r1{--w:conic-gradient(from 210deg at 40% 35%,#8fa3bd,#fff 9%,#9fb6d3 18%,#e6f0ff 30%,#8ea6c7 43%,#fff 55%,#a6bbd6 66%,#eaf3ff 78%,#8fa3bd)}.r2{--w:conic-gradient(from 210deg at 40% 35%,#b87a12,#fff3b8 9%,#e0a226 18%,#ffe98f 30%,#c98a16 43%,#fffbe0 55%,#e2a52c 66%,#ffeb9a 78%,#b87a12)}.kd{--cw:clamp(216px,31vh,290px);max-width:420px;margin:0 auto}.kfu{position:relative;width:var(--cw);height:calc(var(--cw)*1.397);margin:4px auto 0}.kf,.kb{position:absolute;inset:0;border-radius:calc(var(--cw)*.068);padding:calc(var(--cw)*.03);background:var(--w);box-shadow:0 9px 20px #1d2c5a4d,0 1px 3px #1d2c5a66}
 .ki{position:relative;isolation:isolate;width:100%;height:100%;overflow:hidden;border-radius:calc(var(--cw)*.045);background:#cfe3f4}.ki:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #fffc}.kte{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none}.ki .kte{height:100%;object-fit:cover}.ki u{position:absolute;inset:0;pointer-events:none}
@@ -160,7 +160,7 @@ rt{font-size:10px;font-weight:500}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="grade.js?v=2edbc77f"></script>
 <script src="mono.js?v=335ab398"></script>
-<script src="kotowaza.js?v=7a85a306"></script>
+<script src="kotowaza.js?v=5b263d6d"></script>
 <script src="core.js?v=09497f54"></script>
 <script src="story.js?v=ddcd2ed9"></script>
 <script src="who.js?v=8970da0d"></script>
@@ -210,7 +210,7 @@ rt{font-size:10px;font-weight:500}
 <script src="uchi.js?v=6e969b70"></script>
 <script src="okuri.js?v=21cb7b77"></script>
 <script src="fune.js?v=0854885b"></script>
-<script src="turi.js?v=c1cbf6bd"></script>
+<script src="turi.js?v=e8880a64"></script>
 <script src="soto.js?v=29a7d6ea"></script>
 <script src="mura.js?v=0fb4d818"></script>
 <script src="chara.js?v=16b015c9"></script>
@@ -218,9 +218,9 @@ rt{font-size:10px;font-weight:500}
 <script src="oto.js?v=e7c07c13"></script>
 <script src="juunin.js?v=133225a1"></script>
 <script src="umi.js?v=9696d4df"></script>
-<script src="scene.js?v=33d7324b"></script>
+<script src="scene.js?v=5e060b64"></script>
 <script src="dankai.js?v=80a425a1"></script>
 <script src="osirase.js?v=b5106db8"></script>
 <script src="oya.js?v=415ed973"></script>
-<script src="ui.js?v=a22b3c68"></script>
+<script src="ui.js?v=b9dce7e6"></script>
 </body></html>

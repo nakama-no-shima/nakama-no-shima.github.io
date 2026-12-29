@@ -61,15 +61,24 @@ const L=`{猿|さる}も_{木|き}から_{落|お}ちる｜どんなに じょ�
 {人事|じんじ}を{尽|つ}くして_{天命|てんめい}を{待|ま}つ｜できる ことを 全部 したら、あとは けっかを しずかに 待つ。｜たくさん れんしゅうした。人事を尽くして天命を待とう。｜2
 {初心|しょしん}_{忘|わす}るべからず｜はじめた ころの、まじめで しんけんな 気もちを わすれては いけない。｜上手に なっても、初心忘るべからずだ。｜2
 {終|お}わりよければ_すべてよし｜とちゅうに しっぱいが あっても、さいごが うまく いけば それで よい。｜げきは さいごに 大きな はくしゅ。終わりよければすべてよしだ。｜2`.split('\n').map(l=>{const[k,i,r,n]=l.split('｜');return{k,i,r,n:+n}});
-const NAMAE=['ふつう','めずらしい','でんせつ'],WARI=[70,25,5],ESA=3,URU=3;// URU＝かぶり何まいで ほし1こ
+const NAMAE=['ふつう','めずらしい','でんせつ'],ESA=3,URU=3,GOMI=5,// URU＝かぶり何まいで ほし1こ。GOMI＝ゴミ何こで ほし1こ
+// かげの大きさ（0小 1中 2大）の出やすさ と、その中身：えさ・ゴミ・ふつう・めずらしい・でんせつ
+KAGE=[45,38,17],NAKA=[[35,35,30,0,0],[0,0,80,20,0],[0,0,0,70,30]],GOMIMEI=['ながぐつ','あきかん','ペットボトル'],ESAN=2;
+const erabu=(w,q)=>{let n=0;q*=w.reduce((a,b)=>a+b);while(n<w.length-1&&q>=w[n])q-=w[n++];return w[n]?n:w.findIndex(x=>x)};
 const hira=t=>t.replace(/_/g,'').replace(/\{[^|]*\|([^}]*)\}/g,'$1'),kanji=t=>t.replace(/_/g,'').replace(/\{([^|]*)\|[^}]*\}/g,'$1'),kugiri=t=>kanji(t.replace(/_/g,'<wbr>')),ruby=t=>t.replace(/_/g,'<wbr>').replace(/\{([^|]*)\|([^}]*)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
-// ── 記録 ── e＝えさ、c＝{番号:まい数}、n＝つった回数。はじめは えさ3こ
-const atarasii=()=>({e:ESA,c:{},n:0}),kazu=(v,m)=>Number.isInteger(v)&&v>=0?Math.min(m,v):0;
-const fix=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return atarasii();const c={};for(let i=0;i<L.length;i++){const v=kazu(o.c?.[i],999);if(v)c[i]=v}return{e:kazu(o.e,999),c,n:kazu(o.n,1e6)}};
+// ── 記録 ── e＝えさ、c＝{番号:まい数}、n＝つった回数、g＝ひろったゴミの数、z＝さっき ゴミだった。はじめは えさ3こ
+const atarasii=()=>({e:ESA,c:{},n:0,g:0,z:0}),kazu=(v,m)=>Number.isInteger(v)&&v>=0?Math.min(m,v):0;
+const fix=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return atarasii();const c={};for(let i=0;i<L.length;i++){const v=kazu(o.c?.[i],999);if(v)c[i]=v}return{e:kazu(o.e,999),c,n:kazu(o.n,1e6),g:kazu(o.g,1e6),z:o.z===1?1:0}};
 const esa=t=>{t.e=Math.min(999,t.e+ESA);return ESA};
 // 1まい引く。もう持っている物が出たら、1回だけ引き直す（あたらしいカードが 出やすい）
-const hitotu=ran=>{let q=ran()*100,n=0;while(n<2&&q>=WARI[n])q-=WARI[n++];const l=L.map((x,i)=>i).filter(i=>L[i].n===n);return l[Math.min(l.length-1,Math.floor(ran()*l.length))]};
-const hiku=(t,ran=Math.random)=>{if(t.e<1)return null;let i=hitotu(ran);if(t.c[i])i=hitotu(ran);t.e--;t.n++;const hajime=!t.c[i];t.c[i]=Math.min(999,(t.c[i]||0)+1);return{i,hajime}};
+const hitotu=(n,ran)=>{const l=L.map((x,i)=>i).filter(i=>L[i].n===n);return l[Math.min(l.length-1,Math.floor(ran()*l.length))]};
+// k＝かげの大きさ。m＝つれた物（card／esa／gomi）。ゴミは つづけて 出ない
+const hiku=(t,k=1,ran=Math.random)=>{if(t.e<1)return null;const w=NAKA[k];let n=erabu(w,ran());if(n===1&&t.z)n=0;t.e--;t.n++;t.z=n===1?1:0;
+ if(n===0){t.e=Math.min(999,t.e+ESAN);return{m:'esa',n:ESAN}}
+ if(n===1){t.g++;return{m:'gomi',i:Math.min(GOMIMEI.length-1,Math.floor(ran()*GOMIMEI.length)),hosi:t.g%GOMI===0}}
+ let i=hitotu(n-2,ran);if(t.c[i])i=hitotu(erabu([0,0,...w.slice(2)],ran())-2,ran);const hajime=!t.c[i];t.c[i]=Math.min(999,(t.c[i]||0)+1);return{m:'card',i,hajime}};
+// つぎに 来る かげ。はじめの1回は 中。にがした あとは、にがした物より 大きいのは 来ない（max）
+const kage=(t,max=2,ran=Math.random)=>Math.min(max,t.n?erabu(KAGE,ran()):1);
 const aru=t=>Object.keys(t.c).length;
 // かぶり：1まいは かならず 手もとに のこす
 const kaburi=t=>Object.values(t.c).reduce((s,n)=>s+n-1,0),nedan=t=>Math.floor(kaburi(t)/URU);
@@ -77,6 +86,6 @@ const kaburi=t=>Object.values(t.c).reduce((s,n)=>s+n-1,0),nedan=t=>Math.floor(ka
 const uru=t=>{const h=nedan(t);for(let z=h*URU;z>0;z--){const i=Object.keys(t.c).reduce((a,b)=>t.c[b]>t.c[a]?b:a);t.c[i]--}return h};
 // 絵：kado/番号.webp（大）と kado/s番号.webp（一覧用の小）。もとは 道具/カードの絵 の3D
 const e=(i,s)=>`<img class="kte" src="kado/${s?'s':''}${i}.webp" alt="${kanji(L[i].k)}の 絵" width="63" height="88"${s?' loading="lazy"':''} draggable="false">`;
-const api={L,NAMAE,WARI,ESA,URU,hira,kanji,kugiri,ruby,atarasii,fix,esa,hiku,aru,kaburi,nedan,uru,e};
+const api={L,NAMAE,KAGE,NAKA,GOMI,GOMIMEI,ESAN,kage,ESA,URU,hira,kanji,kugiri,ruby,atarasii,fix,esa,hiku,aru,kaburi,nedan,uru,e};
 if(typeof module!=='undefined')module.exports=api;else root.Koto=api;
 })(typeof window!=='undefined'?window:globalThis);
