@@ -10,7 +10,7 @@ const show=k=>k.replace(/(.{4})(?=.)/g,'$1・');
 const find=t=>{t=String(t).normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));const g=`([${KANA}]{4})`,m=t.match(new RegExp(`(?<![ぁ-ん])${g}[・･\\s.,、。-]*${g}[・･\\s.,、。-]*${g}(?![ぁ-ん])`));return m?m[1]+m[2]+m[3]:null};
 const omosa=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+'.'+h};
 // 名前の入る所を抜く
-const nuku=s=>JSON.stringify({...s,nm:'',tomo:[]});
+const nuku=s=>JSON.stringify({...s,nm:'',tomo:[],rev:0});
 function make(raw,url=URL_,send=(...a)=>root.fetch(...a)){
  const key=id=>'shima.net.'+id,mem={},get=k=>{if(!url)return null;try{return JSON.parse(raw.getItem(k))||null}catch{return mem[k]||null}},set=(k,v)=>{if(!url)return;mem[k]=v;try{v?raw.setItem(k,JSON.stringify(v)):raw.removeItem(k)}catch{}};
  const info=id=>get(key(id)),atarashi=()=>({k:aikotoba(),d:hex(),r:0,h:'',at:'',mita:0});
