@@ -3,7 +3,7 @@
 (root=>{
 const HI='tamesi.v1.hi',ls=root.localStorage;
 const T=root.TAMESI=u=>{const $=i=>document.getElementById(i),st=document.createElement('style');
- st.textContent='#tmbtn{position:absolute;left:14px;top:132px;min-height:42px;padding:0 14px;border-radius:16px;background:var(--n);color:#fff;font-size:14px;box-shadow:0 3px 12px #2b3f7826}#tmbtn[hidden],.tan #tmbtn{display:none}#tml{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#tml button{min-height:52px;padding:6px 4px;font-size:15px;line-height:1.35}@media(max-height:480px){#tmbtn{top:78px}}';document.head.append(st);
+ st.textContent='#tmbtn{position:absolute;left:14px;top:182px;min-height:42px;padding:0 14px;border-radius:16px;background:var(--n);color:#fff;font-size:14px;box-shadow:0 3px 12px #2b3f7826}#tmbtn[hidden],.tan #tmbtn{display:none}#tml{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#tml button{min-height:52px;padding:6px 4px;font-size:15px;line-height:1.35}@media(max-height:480px){#tmbtn{top:78px}}';document.head.append(st);
  const b=document.createElement('button');b.id='tmbtn';b.hidden=true;$('view').append(b);
  const LES=['kuku','tani','calc','kanji','story','eng','math','koku','sci','soc'],day=u.today;
  const miru=()=>{const m=u.mode;b.hidden=!(m==='home'||LES.includes(m));b.textContent=m==='home'?'はやおくり':'この しごとを とばす'};
