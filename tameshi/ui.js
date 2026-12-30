@@ -52,7 +52,7 @@ $('d_nm').onclick=()=>{if(mode==='home')nameIsle()};
 function title(){const l=who.list();$('lv').textContent=TS?'おためし版':TK?'体験版':l.length>1&&!save.nm?l.find(x=>x.id===who.cur()).label:''}
 Scene.hook.walk=()=>{if(mode==='home'||mode==='tanken')say('')};
 // たんけん：下の画面を消して、島を広く見ながら歩く
-function tanken(){if(lock||mode!=='home')return;mode='tanken';document.body.classList.add('tan');Scene.explore(true);say(save.mono.on.fuku===7?'海を おすと およげるよ<br>島を おすと もどれるよ':`じめんを おすと 歩くよ<br>なぞると まわりが 見えるよ${Core.look(save).size<0?'':'<br>'+(L=>L[Math.floor(Math.random()*L.length)])(['家の ドアを おすと 入れるよ',...Scene.suberu()?['すべり台を おすと すべれるよ']:[],...okuAru(save)?['外の かいだんを おすと 屋上だよ']:[]])}`)}
+function tanken(){if(lock||mode!=='home')return;mode='tanken';document.body.classList.add('tan');Scene.explore(true);say(save.mono.on.fuku===7?'海を おすと およげるよ<br>島を おすと もどれるよ':`じめんを おすと 歩くよ<br>なぞると まわりが 見えるよ${Core.look(save).size<0?'':'<br>'+(L=>L[Math.floor(Math.random()*L.length)])(['家の ドアを おすと 入れるよ',...Scene.suberu()?['すべり台を おすと すべれるよ']:[],...Scene.bura()?['ブランコを おすと のれるよ']:[],...okuAru(save)?['外の かいだんを おすと 屋上だよ']:[]])}`)}
 // 目線の切りかえ：島・家の中・屋上・友達の島で、キャラの目から見る
 // ── 住人と話す ── [名前, ことば…]。まちがったことは書かない。順番に出す
 const JUU={H:['すいそ','ぼくは すいそ。げんその 1番だよ！','げんその 中で いちばん かるいんだ。ふわふわ〜','さんそと くっつくと、水に なるんだよ。','たいようは、ほとんど ぼくの なかまで できてるんだって。'],
@@ -73,8 +73,10 @@ Scene.hook.juu=(k,uchi)=>{if(!['home','tanken','visit','houmon'].includes(mode))
 let meOn=false,meCan=false;Scene.hook.me=()=>{const c=['tanken','ie','oku','visit','houmon'].includes(mode);if(c!==meCan){meCan=c;document.body.classList.toggle('mesel',c)}return c&&meOn};
 Scene.hook.mesen=on=>{document.body.classList.toggle('me',on);$('mebtn').setAttribute('aria-pressed',on);$('metx').textContent=on?'はなれて 見る':'キャラの目';nub(0,0)};
 Scene.hook.zoom=()=>meCan;const zm=k=>{Oto.play('tap');Scene.zoom(k)};$('zin').onclick=()=>zm(1.35);$('zout').onclick=()=>zm(1/1.35);
-Scene.hook.seki=n=>{$('seki').textContent=n;$('seki').hidden=!n};$('seki').onclick=()=>{Oto.play('tap');say('');Scene.seki()};
-$('mebtn').onclick=()=>{meOn=!meOn;Oto.play('tap');say(meOn?'なぞると まわりが 見えるよ<br>左下の まるを うごかすと 歩くよ':'')};
+Scene.hook.seki=n=>{document.body.classList.toggle('bura',n==='おりる');$('seki').textContent=n;$('seki').hidden=!n};$('seki').onclick=()=>{Oto.play('tap');say('');Scene.seki()};
+// ブランコ：ほかの ボタンを おしたら、先に おりる
+Scene.hook.bura=m=>say(m?'わあ、いちばん たかい！':'画面を おすと 大きく ゆれるよ');document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!['seki','mebtn','otobtn','tanbtn'].includes(b.id))Scene.buraOriru()},true);
+$('mebtn').onclick=()=>{meOn=!meOn;Oto.play('tap');say(!meOn?'':'なぞると まわりが 見えるよ<br>'+(document.body.classList.contains('bura')?'おすと 大きく ゆれるよ':'左下の まるを うごかすと 歩くよ'))};
 const nub=(x,y)=>{$('stick').firstChild.style.transform=`translate(${x*34}px,${y*34}px)`;Scene.stick(x,-y)};
 {const el=$('stick');let id=null;const mv=e=>{const b=el.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/40,y=(e.clientY-b.top-b.height/2)/40,n=Math.max(1,Math.hypot(x,y));nub(x/n,y/n)};
  el.onpointerdown=e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;el.setPointerCapture(id);say('');mv(e)};el.onpointermove=e=>{if(e.pointerId===id)mv(e)};el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId===id){id=null;nub(0,0)}}}
@@ -100,7 +102,8 @@ let tan=false;
 const jobNm=j=>CHU1.NAME[j]||{kuku:'九九',tani:'かさ・長さ',calc:save.sub.calc===1?'けいさん':'計算',kanji:jiSel()?'もじ':save.sub.kanji===1?'かん字':'漢字',story:'おはなし'}[j];
 const nokori=()=>{const l=Core.jobs(save),d=save.today.done,r=l.filter(j=>!d[j]);return{n:3-(l.length-r.length),names:l.length>3?'':r.map(j=>`「${jobNm(j)}」`).join('')}};
 const ato=()=>{const{n,names}=nokori();return n>2?'3しゅるい すると':names?`あと${names}で`:`ちがう ${save.sub.calc===2?'しごと':'きょうか'}を あと ${n}つで`};
-function home(msg){tan=false;document.body.classList.remove('tan');Scene.explore(false);kb.blur();memo(false,true);mode='home';lock=false;job=null;hush();Scene.clear();$('panel').className='';if(!save.g)return chooseGrade();if(!save.sei)return chooseSei();Core.roll(save,today());Scene.setNiji(Core.nijiAru(save,today()));keep();title();if(Scene.sima()>2&&!tan)Scene.home();if(save.ie.wait)return erabu();if(save.mura?.wait)return koujiE();negai();
+// noko＝部屋から出た所に そのまま いる（たんけんの つづき）
+function home(msg,noko){tan=false;document.body.classList.remove('tan');Scene.explore(false);kb.blur();memo(false,true);mode='home';lock=false;job=null;hush();Scene.clear();$('panel').className='';if(!save.g)return chooseGrade();if(!save.sei)return chooseSei();Core.roll(save,today());Scene.setNiji(Core.nijiAru(save,today()));keep();title();if(Scene.sima()>2&&!noko)Scene.home();if(save.ie.wait)return erabu();if(save.mura?.wait)return koujiE();negai();
  const d=save.today.done,left=(q,n)=>q?q.list.length-q.i:n,N0=save.sub.calc===3?7:6,n=left(S4?save.today.c:save.today.q,N0),k=left(save.today.k,kanjiN),jobs=Core.jobs(save),[first,,last]=jobs,some=jobs.some(j=>d[j]),p=Core.site(save),card=(id,pic,name,left)=>app('j_'+id,pic,name,d[id]?'もっと やる':left,d[id]?'done':some?'tugi':''),
   // 中1の教科は q5、ほかは けいさん・漢字・おはなし。出すのは、今の設定にあるものだけ
   q5=(k,pic=k)=>{if(!jobs.includes(k))return'';const N=CHU1.N(k),z=left(save.today[Core.QK[k]],N);return card(k,pic,CHU1.NAME[k],z<N?`あと ${z}問`:z+'問')},
@@ -422,7 +425,7 @@ const okuAru=s=>{const l=Core.look(s);return l.size>=0&&l.roof===2};
 function okujo(){const v=mode==='visit',s=v?saki:save;if(!Scene.okuUp())return;if(!v){mode='oku';title()}$('panel').className='';$('main').innerHTML=`${v?`<h2>${esc(saki.nm)}の 屋上</h2>`:''}<div class="row two">${mo('外へ 出る','u_out')}<button id="u_in">家の 中へ</button></div>`;say('かいだんを 上がるよ');
  $('u_in').onclick=()=>{const z=Core.look(s).size;kai=z===2?1:0;Scene.goIn(kai?s.mono.on.up:s.mono.on,z,kai);if(v)tomoNaka(true);else naka('')};$('u_out').onclick=()=>{if(!Scene.okuDown())deru()}}
 function naka(msg=''){mode='ie';title();$('panel').className='';$('main').innerHTML=`<div class="row heya">${mo('外へ 出る','h_out')}<button id="h_kiga">きがえ</button><button id="h_kagu">家具</button><button id="h_nara">ならべかえ</button>${hirosa()===2||okuAru(save)?'</div><div class="row">':''}${hirosa()===2?`<button id="h_kai">${kai?'1かいへ 下りる':'2かいへ 上がる'}</button>`:''}${okuAru(save)?'<button id="h_oku">屋上へ 上がる</button>':''}</div>`;say(msg);if($('h_kai'))$('h_kai').onclick=()=>Scene.kaidan();if($('h_oku'))$('h_oku').onclick=okujo;$('h_nara').onclick=()=>naraberu();$('h_kiga').onclick=()=>kyara();$('h_kagu').onclick=()=>kagu();$('h_out').onclick=deru}
-const deru=()=>{if(mode==='ie'||mode==='oku'||mode==='houmon'){const t=tan;Scene.goOut();home('');if(t)tanken()}else if(mode==='visit')tomoSoto()};
+const deru=()=>{if(mode==='ie'||mode==='oku'||mode==='houmon'){const t=tan;Scene.goOut();home('',t);if(t)tanken()}else if(mode==='visit')tomoSoto()};
 // 家具の ならべかえ：指で動かす、まわす。1つずつ戻せる
 function naraberu(){mode='nara';$('panel').className='';const P=heya(),old=[],put=(p,s)=>{old.push(P.pos);P.pos={...p};keep();Oto.play(s);bt()},show=()=>Scene.setRoom(P,hirosa());Scene.arrange(true);
  $('main').innerHTML=`<div class="top">${mo('へやへ もどる')}<h2>ならべかえ</h2></div>`+'<div class="row"><button id="mawasu">まわす</button><button id="modosu">1つ もどす</button><button id="hajime">はじめから</button></div>';
